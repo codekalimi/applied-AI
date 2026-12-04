@@ -90,3 +90,70 @@ window.CONCEPTS = [
  hook: "The confident uncle at the wedding: sounds the same whether he knows or not."
 }
 ];
+
+/* Analogy pictures (drawn with shared/illustrations.js). */
+{
+const bar = (x, y, w, pct, on) => `<rect x="${x}" y="${y}" width="${w}" height="12" rx="6" class="f-panel"/><rect x="${x}" y="${y}" width="${w * pct}" height="12" rx="6" class="${on ? "f-orange" : "f-sky"}"/>`;
+const P = {
+ "next-token": {
+  alt: "Left: a phone keyboard suggests 'birthday' after 'Happy'. Right: an LLM suggests 'return' after a line of Python, with a probability for each choice.",
+  key: [["Keyboard suggestions", "next-word prediction learned from what people type"], ["LLM's suggestion list", "a probability for every possible next token"], ["Picking one, then repeating", "generation: one token at a time"]],
+  draw: I => [
+   I.box(18, 24, 250, 190, "Phone keyboard"),
+   I.text(40, 82, "Happy ___", {size: 18, anchor: "start", weight: 600}),
+   ...["birthday", "new year", "Diwali"].map((t, i) => [`<rect x="${34 + i * 76}" y="120" width="70" height="34" rx="8" class="${i === 0 ? "box-o" : "box"}"/>`, I.text(69 + i * 76, 137, t, {size: 12.5, weight: i === 0 ? 700 : null})]),
+   I.text(143, 190, "learned from your typing", {size: 12.5, cls: "t soft"}),
+   I.box(300, 24, 282, 190, "LLM", {accent: true}),
+   I.text(320, 76, "def add(a, b): ___", {size: 15, anchor: "start", weight: 600}),
+   ...[["return", 0.82], ["print", 0.09], ["pass", 0.04]].map(([t, p], i) => [I.text(320, 116 + i * 30, t, {size: 13.5, anchor: "start"}), bar(380, 108 + i * 30, 140, p, i === 0), I.text(552, 116 + i * 30, Math.round(p * 100) + "%", {size: 12.5})]),
+   I.text(441, 200, "learned from the internet", {size: 12.5, cls: "t soft"}),
+   I.tag(300, 262, "autocomplete that read the library", {w: 260})
+  ]},
+ "scaling": {
+  alt: "A chart of a batsman's skill against balls practised: 1,000, 10,000, 100,000. Skill keeps rising but each step needs ten times more practice.",
+  key: [["Balls practised", "training data and compute"], ["Talent", "model size (parameters)"], ["Rising but flattening curve", "scaling laws: predictable gains that need ~10× more each time"], ["Good, varied bowling", "data quality matters as much as quantity"]],
+  draw: I => [
+   `<path d="M70 236 H570 M70 236 V30" class="thick"/>`,
+   I.text(320, 270, "balls practised (data + compute) →", {size: 13, cls: "t soft"}),
+   I.text(40, 130, "skill", {size: 13, cls: "t soft"}),
+   `<path d="M90 222 Q230 80 560 52" class="ar-o nofill thick"/>`,
+   ...[["1k", 130, 187], ["10k", 300, 100], ["100k", 520, 56]].map(([t, x, y]) => [`<circle cx="${x}" cy="${y}" r="7" class="f-orange"/>`, I.text(x, 254, t, {size: 13, weight: 600})]),
+   I.box(250, 150, 300, 56, null, {dim: true}), I.text(400, 170, "each gain needs ~10× more", {size: 14, weight: 600}), I.text(400, 192, "predictable, but expensive", {size: 12.5, cls: "t soft"})
+  ]},
+ "emergence": {
+  alt: "Learning to ride a bicycle: falling on days 1 to 5 with no visible progress, then suddenly riding on day 6.",
+  key: [["Falling every day", "small models: the ability isn't visible yet"], ["Skills building underneath", "steady improvement the test can't see"], ["Suddenly riding", "an emergent ability appearing past a certain scale"]],
+  draw: I => [
+   `<path d="M60 220 H570" class="thick"/>`,
+   ...[1, 2, 3, 4, 5].map(d => [I.cross(60 + d * 76, 196), I.text(60 + d * 76, 244, "Day " + d, {size: 12.5, cls: "t soft"})]),
+   I.tick(516, 70), I.text(516, 244, "Day 6", {size: 12.5, weight: 600}),
+   `<path d="M80 200 H470 Q500 200 510 90" class="ar-o nofill thick"/>`,
+   I.text(516, 40, "just rides!", {size: 14, weight: 600}),
+   I.text(270, 160, "skills building underneath", {size: 13, cls: "t soft"}),
+   I.tag(300, 280, "emergence: seems to switch on at scale", {w: 280})
+  ]},
+ "pretrain-finetune": {
+  alt: "Years of school give general knowledge; a few weeks of bank training teach the specific job; the result is a ready bank employee.",
+  key: [["Years of school", "pre-training: huge general text, very expensive"], ["Weeks of bank training", "fine-tuning: a small set of task examples"], ["Ready employee", "a model good at your specific task"]],
+  draw: I => [
+   I.box(18, 40, 190, 160, "School (years)"), ...["reading", "maths", "science"].map((t, i) => I.text(113, 90 + i * 30, t, {size: 14})),
+   I.arrow(212, 120, 248, 120, {accent: true}),
+   I.box(252, 40, 190, 160, "Bank training", {accent: true}), I.text(347, 90, "(a few weeks)", {size: 13, cls: "t soft"}), I.text(347, 126, "handling customers", {size: 14}), I.text(347, 154, "bank forms", {size: 14}),
+   I.arrow(446, 120, 482, 120),
+   I.person(530, 120, {c: "orange", label: "Ready employee"}),
+   I.tag(113, 250, "pre-training", {w: 120}), I.tag(347, 250, "fine-tuning", {w: 120})
+  ]},
+ "hallucination": {
+  alt: "A confident uncle at a wedding answers two questions about a fort: one answer is right, one is made up, and both sound exactly the same.",
+  key: [["Confident uncle", "the LLM: always fluent"], ["Right answer and made-up answer sound the same", "hallucination: confidence doesn't signal truth"], ["Checking the facts that matter", "grounding with sources, citations and verification"]],
+  draw: I => [
+   I.person(100, 170, {c: "orange", label: "Confident uncle"}),
+   I.bubble(160, 30, 250, 48, "\"Akbar built it in 1570!\"", {size: 14}), I.tick(430, 54),
+   I.bubble(160, 100, 250, 48, "\"Tipu built it in 1650!\"", {size: 14}), I.cross(430, 124),
+   I.text(290, 190, "both sound exactly the same", {size: 14, weight: 600}),
+   I.person(520, 170, {c: "sky", label: "You"}),
+   I.tag(300, 262, "fluent ≠ correct: check facts that matter", {w: 300})
+  ]}
+};
+window.CONCEPTS.forEach(c => { if (P[c.id]) c.picture = P[c.id]; });
+}
