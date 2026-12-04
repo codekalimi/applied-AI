@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tool Use and RAG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">Tool Use &amp; RAG</span>
+  <nav class="nav" id="nav">
+    <a href="#map">Map</a><a href="#tools">Tools</a><a href="#schema">Schema</a><a href="#parallel">Parallel</a><a href="#hybrid">Hybrid</a><a href="#rrf">RRF</a><a href="#metadata">Metadata</a><a href="#rerank">Rerank</a><a href="#rewrite">HyDE</a><a href="#cache">Cache</a><a href="#system">System design</a><a href="#appendix">Appendix</a><a href="#interview">Interview</a>
+  </nav>
+</div></div>
+
+<!-- HERO -->
+<header class="band hero" id="map">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>Tool Use and RAG in Production, explained simply</h1>
+    <p class="lead" style="margin-top:14px">A visual guide to Arpit Bhayani's Applied AI Masterclass, lesson 002. It covers the slides, the 3-hour lecture, the live demos and the class Q&amp;A, with an analogy, a working demo and an interview answer for every idea.</p>
+   </div>
+   <div class="box">
+    <h4>The whole lesson in three sentences</h4>
+    <p>An LLM only turns text into text. <b>Tools</b> let it ask <i>your code</i> to do things it can't do itself, like checking live weather or running a bash command. <b>RAG</b> means fetching the right pages from your own documents and handing them to the model, so it answers from facts instead of guessing. Everything else in this lesson is about making those two things <b>reliable, fast and cheap</b> at scale.</p>
+   </div>
+  </div>
+
+  <div class="map">
+   <div class="maptitle">
+    <h3 style="margin:0">The journey of one question through a production RAG system</h3>
+    <span class="small muted">Click any station to jump to its lesson</span>
+   </div>
+   <div class="stations" id="stations">
+    <a class="st" href="#system"><i></i><b>Ask</b><span>User question arrives over an API (streamed with SSE)</span></a>
+    <a class="st" href="#metadata"><i></i><b>Guard</b><span>Access checks (RBAC), prompt-injection and safety checks</span></a>
+    <a class="st" href="#cache"><i></i><b>Cache</b><span>Asked something like this before? Return the saved answer</span></a>
+    <a class="st" href="#rewrite"><i></i><b>Rewrite</b><span>Fix the wording, or imagine the answer (HyDE)</span></a>
+    <a class="st" href="#metadata"><i></i><b>Filter</b><span>Hard rules first: year, quarter, who may see it</span></a>
+    <a class="st" href="#hybrid"><i></i><b>Search ×2</b><span>Keyword search (BM25) and meaning search (vectors) at once</span></a>
+    <a class="st" href="#rrf"><i></i><b>Merge</b><span>Combine both ranked lists fairly with RRF</span></a>
+    <a class="st" href="#rerank"><i></i><b>Rerank</b><span>A cross-encoder reads query and chunk together</span></a>
+    <a class="st tool" href="#tools"><i></i><b>Generate</b><span>LLM writes the answer, calling tools if needed</span></a>
+    <a class="st tool" href="#parallel"><i></i><b>Handle failures</b><span>Retries, timeouts, partial tool results</span></a>
+    <a class="st" href="#system"><i></i><b>Verify</b><span>Every claim must be backed by a retrieved passage</span></a>
+    <a class="st" href="#system"><i></i><b>Answer</b><span>Stream tokens, show sources, or say "not found"</span></a>
+   </div>
+   <div class="maplegend">
+    <span><em>White stations</em>: finding the right information (RAG)</span>
+    <span><em>Blue stations</em>: the model acting through your code (tool use)</span>
+    <span><em>Orange dot</em>: where the question is right now</span>
+   </div>
+  </div>
+ </div>
+</header>
+
+<!-- WARMUP -->
+<section class="band">
+ <div class="wrap two even">
+  <div>
+   <p class="part">Start here</p>
+   <h2>Think of the LLM as a brilliant person locked in a room</h2>
+   <p>The person is smart and can read and write anything, but they <b>cannot leave the room</b>. They don't know what happened after their training (the <i>knowledge cutoff</i>), they have never seen your company's private files, and they are weirdly bad at exact work like arithmetic or counting the R's in "strawberry".</p>
+   <p>You can help them in two ways, and this lesson is about both:</p>
+   <ul class="clean">
+    <li><b>Tool use</b>: slip a note under the door saying "you may ask me to run these functions." They write back "please run <code>get_weather("Tokyo")</code>", you run it and pass the result in.</li>
+    <li><b>RAG (Retrieval-Augmented Generation)</b>: before they answer, you search your filing cabinet and slide the <b>most relevant pages</b> under the door, so they answer like an open-book exam.</li>
+   </ul>
+  </div>
+  <div class="analogy">
+   <h4>Why "production" is the hard word in this lesson</h4>
+   <p>A demo is "call the LLM once, it works." Production is everything around that call: what if the tool fails, what if the model picks the wrong tool, what if vector search returns the wrong page, what if 200 people ask every second, what if a document changes?</p>
+   <p>Arpit's repeated message: <b>the model only gives you text. Correctness, retries, filtering, caching and scale are all your engineering job.</b> His other repeated line: the answer to almost every design question is <b>"it depends"</b>, and a good engineer can say <i>on what</i>.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 1 TOOLS -->
+<section class="band alt" id="tools">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 1 · Tool use</p>
+   <h2>The model never calls a function. Your code does.</h2>
+   <p class="lead">This is the single most important idea of the first half. The model only <b>writes a request</b> ("call get_weather with city = Tokyo"). Your application reads that request, runs the real function, and sends the result back.</p>
+  </div>
+  <div class="two">
+   <div>
+    <div class="analogy">
+     <h4>Analogy: the boss and the assistant</h4>
+     <p>The LLM is a boss sitting at a desk with no phone. The boss writes on a sticky note: <i>"Call the weather office, ask about Tokyo."</i> The assistant (your code) makes the call, writes the answer on the note and hands it back. The boss then writes the final reply to the customer.</p>
+     <p>The boss decides <b>what</b> to ask and <b>with what details</b> (reasoning and building the arguments). The assistant does the <b>actual work</b> and has to deal with busy lines, wrong numbers and rate limits.</p>
+    </div>
+    <h3>How it works, step by step</h3>
+    <ol class="steps">
+     <li>You send the model your prompt <b>plus a list of tools</b>. Each tool is a name, a description and a JSON schema of its parameters. This list travels with the request as part of the model's input.</li>
+     <li>The model reads the message and decides: can I answer now, or do I need an external call? If it needs one, it replies with a <b>tool call</b> (tool name + arguments as text/JSON) instead of normal text.</li>
+     <li>Your application <b>intercepts</b> that response, finds the matching function in your code and runs it.</li>
+     <li>You append the result to the conversation as a <b>tool-result message</b> and call the model again.</li>
+     <li>The model either asks for more tools or writes the final answer. This repeats in a loop, and that loop is the heart of every "agent".</li>
+    </ol>
+    <div class="say">
+     <h4>Say it in an interview (30 seconds)</h4>
+     <p>"Tool calling extends an LLM to external systems. We pass function definitions (name, description, JSON schema) with the request. The model never executes anything. It outputs a structured request with the tool name and arguments. The application parses it, executes the function, handles errors and rate limits, and sends the result back as a tool-result message. The model's role is reasoning and argument construction only. Frameworks like the Claude Agent SDK hide this loop, but it is always there."</p>
+    </div>
+   </div>
+
+   <div class="demo" id="loopdemo">
+    <h4><span>Try it: the tool-call loop</span><span class="small muted">recreation of the class's get_weather demo</span></h4>
+    <div class="who">
+     <div class="actor" data-a="user"><b>User</b>asks</div>
+     <div class="actor" data-a="app"><b>Your code</b>runs things</div>
+     <div class="actor" data-a="llm"><b>LLM</b>only writes text</div>
+     <div class="actor" data-a="tool"><b>Weather API</b>external</div>
+    </div>
+    <div class="stepcap" id="loopcap"></div>
+    <div class="row" style="margin-bottom:12px">
+     <button id="loopprev" class="ghost">Back</button>
+     <button id="loopnext">Next step</button>
+     <button id="loopreset" class="ghost">Reset</button>
+     <label class="chk"><input type="checkbox" id="loopfail"> London's API returns 503</label>
+    </div>
+    <div class="small muted" style="margin-bottom:6px">The conversation (the "messages" list) your code keeps sending to the model:</div>
+    <div class="msgs" id="loopmsgs"></div>
+   </div>
+  </div>
+
+  <h3>The minimal loop in code</h3>
+  <p>The class used the Gemini SDK, but every SDK (Claude, OpenAI, open-source) follows the same shape. This is SDK-neutral pseudocode:</p>
+  <div><button class="ghost copybtn" data-copy="code-loop">Copy</button>
+<pre id="code-loop"><code>TOOLS = [{
+  "name": "get_weather",
+  "description": "Get CURRENT weather for one city. Use only for questions about now/today.",
+  "parameters": {"type": "object",
+                 "properties": {"city": {"type": "string", "description": "City name, e.g. 'Tokyo'"}},
+                 "required": ["city"]}
+}]
+
+messages = [{"role": "user", "content": "What is the weather in Tokyo and London?"}]
+
+for step in range(MAX_STEPS):                    # always cap the loop
+    reply = llm.generate(system=SYSTEM_PROMPT, messages=messages, tools=TOOLS)
+    messages.append(reply)
+
+    calls = reply.tool_calls                     # can be 0, 1 or MANY (parallel)
+    if not calls:
+        return reply.text                        # model is done: final answer
+
+    for call in calls:                           # YOUR code executes, not the model
+        try:
+            fn = REGISTRY[call.name]             # unknown name? that's a model mistake
+            result = fn(**call.args)             # args are model-written: validate them!
+        except Exception as e:
+            result = {"error": str(e)}           # report errors explicitly, never hide them
+        messages.append({"role": "tool", "tool_call_id": call.id, "content": result})</code></pre></div>
+
+  <div class="grid3" style="margin-top:18px">
+   <div class="card">
+    <h4>Errors are your decision</h4>
+    <p>In the demo, London failed with a 503. With no error guidance the model still wrote a polite partial answer. That can be fine, or it can be a disaster. Tell the model explicitly in the system prompt: <i>"If a tool returns an error, say so. Do not guess."</i> Otherwise it may <b>hallucinate</b> "London is sunny."</p>
+   </div>
+   <div class="card">
+    <h4>Sometimes guessing is OK</h4>
+    <p>Arpit's photosynthesis example: if a web-search tool fails while writing a general article on photosynthesis, the model's own knowledge is good enough. "If the tool fails, ignore it and answer from what you know" is a valid policy <b>for that use case</b>.</p>
+   </div>
+   <div class="card">
+    <h4>Too many tools = confusion and cost</h4>
+    <p>Every tool definition is sent on every call and fills the context window. With 200+ tools, use <b>just-in-time tool discovery</b>: a single "search tools" tool or a tool registry, so only the 5–10 relevant ones get loaded.</p>
+   </div>
+  </div>
+
+  <div class="class">
+   <h4>From the class Q&amp;A: 100s of APIs behind one chatbot?</h4>
+   <ul class="clean">
+    <li><b>Option A: route by intent to specialist agents</b> (Pratik). An orchestrator detects intent and sends the request to one agent (trip planning, trip support…). Each agent knows only its own few tools, like microservices instead of a monolith.</li>
+    <li><b>Option B: dynamic tool loading</b> (Ajay and Pratik). Treat tool choice as a <b>search problem</b>. Index all tool descriptions, expose one "tool search" tool, and load only the matches into the prompt. You pay an extra round trip but save a lot of tokens. Tools can also be clustered hierarchically ahead of time.</li>
+    <li>Which one? <b>It depends</b>. Both are used in practice, and multi-agent orchestration is covered in week 2.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- 2 SCHEMA -->
+<section class="band" id="schema">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 2 · Tool schema design</p>
+   <h2>A vague tool description is the #1 hidden cause of tool failures</h2>
+   <p class="lead">The JSON schema is a <b>contract</b> between your intent and the model's behaviour. The model sees only the name, the description and the parameters. If a description is ambiguous, nothing crashes in testing. It quietly picks the wrong tool in production.</p>
+  </div>
+  <div class="two">
+   <div>
+    <div class="analogy">
+     <h4>Analogy: labels on a hospital's medicine drawers</h4>
+     <p>Three drawers labelled "Medicine", "Medicines" and "Medical items" will get the wrong pill handed out. Good labels say what is inside, <b>when to use it and when not to</b>: "Painkiller, adults only, not with blood thinners. For children use drawer 4." <b>If a human would be confused by your tool list, the LLM will be too.</b></p>
+    </div>
+    <h3>The three rules (plus one)</h3>
+    <ol class="steps">
+     <li><b>Describe the semantics, not just the name.</b> Say what it does, which inputs it takes, <i>when to use it</i>, <i>when NOT to use it</i>, and which other tool to use instead.<br><span class="small muted">Weak: "Search for products." Strong: "Search for products by name, category, or SKU. Use only when the user is explicitly looking to find or filter catalog items. Do not use for pricing questions or stock checks. Those have other dedicated tools."</span></li>
+     <li><b>Mark required vs optional parameters.</b> If an optional parameter isn't explained, the model may <b>invent a value</b>. If a required one isn't marked, the model may <b>leave it out</b>. Give optional parameters defaults, for example "date defaults to today" in your function code, and state the format (YYYY-MM-DD).</li>
+     <li><b>Use enums wherever possible.</b> Enums are the "cheapest reliability primitive". <code>"unit": {"enum": ["celsius","fahrenheit"]}</code> is readable and gives the model nothing to hallucinate.</li>
+     <li><b>Don't overload the model with tools.</b> A large number of tools confuses it ("which category of tool? which specific tool?"), so load tools dynamically.</li>
+    </ol>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: loose vs tight descriptions</span><span class="small muted">class demo, 50 test queries</span></h4>
+    <div class="seg" role="group" aria-label="Description style" style="margin-bottom:12px">
+     <button id="sLoose" class="on">Loose descriptions</button><button id="sTight">Tight descriptions</button>
+    </div>
+    <div class="docs" id="schemaTools"></div>
+    <h4 style="margin-top:16px">Model picked the correct tool</h4>
+    <div class="bars">
+     <div class="bar"><span>Loose</span><div class="t"><i id="barLoose" style="width:64%"></i></div><span class="v">32 / 50</span></div>
+     <div class="bar"><span>Tight</span><div class="t"><i id="barTight" class="o" style="width:92%"></i></div><span class="v">46 / 50</span></div>
+    </div>
+    <p class="note">Results as reported in the class demo (Gemini, three weather tools). Adding today's date to the prompt helps even more, because the model doesn't know what "today" is.</p>
+   </div>
+  </div>
+
+  <div class="grid2" style="margin-top:20px">
+   <div class="card bad">
+    <h4>Classic production bug: hallucinated IDs</h4>
+    <p>A student's agent had to pass a SKU or UUID from one tool result into another tool, and the model sometimes <b>changed a character</b>. LLMs cannot be trusted to copy long random strings exactly.</p>
+   </div>
+   <div class="card good">
+    <h4>The fix: keep deterministic data out of the model</h4>
+    <p>(1) Anything your code already knows (user id, product id from the request) stays in the <b>agent layer</b>. Inject it yourself and don't ask the model for it. (2) If the model must choose from a list, show items as <b>0, 1, 2, 3…</b> and ask for the <b>index</b>. Small numbers are single tokens, so the model rarely gets them wrong. Your code maps the index back to the real UUID.</p>
+   </div>
+  </div>
+  <div class="class">
+   <h4>From the class Q&amp;A: what if the model passes a wrong argument, like "cities" instead of "city"?</h4>
+   <p>Your function raises a runtime error. Catch it in your loop and retry, or send a <b>helpful error message</b> back as the tool result so the model can correct itself. Modern models mostly respect the schema (similar to structured output), but your code must still validate. Follow the exact tool-definition format of whichever SDK you use.</p>
+  </div>
+  <div class="say">
+   <h4>Say it in an interview</h4>
+   <p>"I treat tool schemas like API contracts. Each description says what the tool does, when to use it, when not to, and which tool to use instead. Required parameters are marked, optional ones have defaults handled in code, and any closed set of values is an enum. I keep the tool count small per call with dynamic loading or intent routing, and I never ask the model to copy IDs. I pass indexes or inject IDs from code. In our tests, tightening descriptions took tool selection from 64% to 92% correct."</p>
+  </div>
+ </div>
+</section>
+
+<!-- 3 PARALLEL -->
+<section class="band alt" id="parallel">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 3 · Parallel tool calls and partial failures</p>
+   <h2>Fan out independent calls at once, and decide in advance what to do when some fail</h2>
+   <p class="lead">The model can ask for <b>several tool calls in one turn</b>, for example weather for Tokyo <i>and</i> London. Your orchestration layer runs them <b>concurrently</b>, collects every result and sends them back together. This saves wall-clock time because each call is a slow network request.</p>
+  </div>
+  <div class="two">
+   <div>
+    <div class="analogy">
+     <h4>Analogy: sending friends shopping</h4>
+     <p>You need milk, bread, eggs and fruit from four different shops. Sending one friend to all four is slow. Sending four friends at once is fast. Use parallel calls <b>only when the jobs are independent</b>: you can't buy the cake topping before you know which cake you're making.</p>
+     <p>Now one friend comes back empty-handed. What do you do? That depends on what you're cooking. That's partial-failure handling.</p>
+    </div>
+    <h3>The three failure strategies</h3>
+    <div class="grid3" style="grid-template-columns:minmax(0,1fr)">
+     <div class="card"><h4>Use what succeeded</h4><p>Send only the successful results and let the answer say what's missing. Good when each piece is useful on its own.</p></div>
+     <div class="card"><h4>Abort the whole thing</h4><p>Retry if the error is retryable (rate limit, timeout). If it still fails, stop and tell the user. Good when the answer is meaningless without every piece.</p></div>
+     <div class="card"><h4>Prevent → absorb → fail gracefully</h4><p>Prevent with good schemas and validation, absorb with retries, backoff and fallbacks, and fail gracefully with a clear message, never a made-up value.</p></div>
+    </div>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: what should happen when one call fails?</span></h4>
+    <div class="seg" id="pscen" role="group" aria-label="Scenario" style="margin-bottom:14px">
+     <button data-s="0" class="on">Compare 4 cities</button><button data-s="1">Trip planner</button><button data-s="2">Research 4 sources</button><button data-s="3">Article</button>
+    </div>
+    <div id="pfan"></div>
+    <div class="answer" id="pverdict"></div>
+   </div>
+  </div>
+  <div class="class">
+   <h4>From the class Q&amp;A: who should do the retry, my code or the agent loop?</h4>
+   <ul class="clean">
+    <li><b>Retry in code</b> (simple, cheap). You can see exactly which calls came back by checking each call's <code>args</code>, e.g. "I asked for 4 cities, I have 3, so Delhi failed." Retry that call with exponential backoff and jitter, and respect the API's rate-limit headers (e.g. GitHub tells you when to retry).</li>
+    <li><b>Let the agent loop decide</b> (flexible, expensive). Put a policy in the system prompt ("if a city is not found, try the closest spelling"). Every retry now re-sends the <b>whole context window</b>, which costs tokens. A typo in a city name can cause an <b>infinite loop</b>, so you need a <b>max-steps</b> limit. You also give up control: whatever the model decides is now "correct".</li>
+    <li>Rule of thumb: known, limited error types are handled in code. Judgement calls can go to the model, always with a step cap.</li>
+   </ul>
+  </div>
+  <div class="say">
+   <h4>Say it in an interview</h4>
+   <p>"Parallel tool calls cut latency when operations are independent, like fan-out and gather. The tricky part is partial failure, and the right policy depends on the use case. If every result is required, like a 4-city comparison or a booking flow, I retry with backoff and abort if it still fails. If partial results are useful, I return what succeeded and state what's missing. I never let the model fill gaps silently. I track which calls succeeded by their arguments, cap retries, and assume every external call can fail or be rate-limited."</p>
+  </div>
+ </div>
+</section>
+
+<!-- 4 HYBRID -->
+<section class="band" id="hybrid">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 4 · Hybrid search</p>
+   <h2>Vector search understands meaning but misses exact codes, so run keyword search too</h2>
+   <p class="lead">Most people think RAG means "put everything in a vector database". Vector (dense) search is great when the query and the document <i>mean</i> the same thing in different words. It is weak on exact strings like error codes, SKUs, names and jargon your company invented. Keyword (sparse) search such as <b>BM25</b> is the opposite. <b>Hybrid search runs both and merges the results.</b> This improves <b>recall</b>: the chance the right document is somewhere in your top 20–50.</p>
+  </div>
+  <div class="two">
+   <div>
+    <div class="analogy">
+     <h4>Analogy: two librarians</h4>
+     <p><b>Librarian A (vector search)</b> understands ideas. Ask "how do I reset my password?" and she brings the "Account Recovery Steps" booklet even though the words don't match.</p>
+     <p><b>Librarian B (BM25)</b> doesn't understand anything, but has a perfect index of every word. Ask about <code>1099-MISC</code> and he finds the one page containing that exact code, while Librarian A shrugs because the code "means nothing" to her.</p>
+     <p>You hire <b>both</b>, then merge their piles fairly (next part: RRF).</p>
+    </div>
+   </div>
+   <div class="demo">
+    <h4>Who wins which query?</h4>
+    <div class="scroll"><table class="stack">
+     <thead><tr><th>Query</th><th>Vector (dense)</th><th>BM25 (sparse)</th></tr></thead>
+     <tbody>
+      <tr><td data-l="Query">How do I reset my password?</td><td data-l="Vector"><span class="pill g">finds "Account Recovery Steps"</span></td><td data-l="BM25"><span class="pill r">no shared words</span></td></tr>
+      <tr><td data-l="Query">error code 1099-MISC</td><td data-l="Vector"><span class="pill r">code has no "meaning"</span></td><td data-l="BM25"><span class="pill g">exact match</span></td></tr>
+      <tr><td data-l="Query">SKU AX-4471 stock</td><td data-l="Vector"><span class="pill r">fuzzy</span></td><td data-l="BM25"><span class="pill g">exact match</span></td></tr>
+      <tr><td data-l="Query">my laptop feels sluggish</td><td data-l="Vector"><span class="pill g">"performance tuning"</span></td><td data-l="BM25"><span class="pill o">only if the word appears</span></td></tr>
+     </tbody>
+    </table></div>
+    <h4 style="margin-top:16px">Why merging order matters: "lost in the middle"</h4>
+    <div class="fig" id="litm" style="min-height:190px" aria-label="Chart: model attention is highest at the start and end of the prompt and lowest in the middle"></div>
+    <p class="note">LLMs pay most attention to the start and end of a long context and less to the middle. So you can't just concatenate both result lists. The best documents must go <b>first</b>, which is why we rank and rerank.</p>
+   </div>
+  </div>
+  <div class="grid3" style="margin-top:18px">
+   <div class="card"><h4>Dense / vector</h4><p>Text → embedding (a list of ~768–1536 numbers). Similar meanings land near each other, and you compare with cosine similarity. Stored in Qdrant, Pinecone, pgvector…</p></div>
+   <div class="card"><h4>Sparse / BM25</h4><p>Classic keyword scoring: rare words that appear often in a document score high. Lives in Elasticsearch/OpenSearch as an inverted index. It has two tuning knobs, <code>k1</code> and <code>b</code>.</p></div>
+   <div class="card"><h4>Where to run it</h4><p>Weaviate, Elasticsearch, Pinecone and Azure AI Search support hybrid <b>natively</b>. Otherwise you do <b>scatter-gather</b> yourself: query both in parallel, then merge.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- 5 RRF -->
+<section class="band alt" id="rrf">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 5 · Reciprocal Rank Fusion (RRF)</p>
+   <h2>Merge two ranked lists using only positions: score = Σ 1 / (k + rank)</h2>
+   <p class="lead">BM25 scores (like 12.7) and cosine scores (like 0.83) are on different scales, so you can't add them. RRF ignores the scores and uses <b>only each document's rank</b> in each list. No LLM call and no maths beyond division, so it runs in microseconds.</p>
+  </div>
+  <div class="two">
+   <div>
+    <div class="analogy">
+     <h4>Analogy: two judges at a talent show</h4>
+     <p>Each judge hands in a ranked list. A contestant who is <b>#2 with both judges</b> is probably better than one who is <b>#1 with one judge but missing from the other's list</b>. Both judges agreeing is strong evidence. RRF turns that intuition into one formula.</p>
+    </div>
+    <h3>Why the "k = 60"?</h3>
+    <p>Without k, scores are 1/1, 1/2, 1/3 = 1.0, 0.5, 0.33. Rank #1 would crush everything, so a single judge's favourite would dominate. Adding k = 60 gives 1/61, 1/62, 1/63, which are still ordered but <b>close together</b>, so agreement across lists matters more than one top spot. Make k huge (10,000) and everything becomes nearly equal.</p>
+    <p>Ajay called 60 an "engineering jugaad": a magic number that works well. Most teams use something in the 40–70 range. If you have time, tune it on your own <b>eval dataset</b>.</p>
+    <div class="say">
+     <h4>Say it in an interview</h4>
+     <p>"For hybrid search I run BM25 and vector search in parallel and fuse them with Reciprocal Rank Fusion: each document scores the sum of 1/(k + rank) across lists, with k around 60. It's scale-free because it only uses ranks, it costs microseconds, and it rewards documents that both retrievers agree on. If evals show the order still isn't good enough, I add a cross-encoder reranker on the fused top-N."</p>
+    </div>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: the class's "speed fix" example</span><span class="small muted">recreated from the live demo</span></h4>
+    <div class="grid2" style="margin-bottom:10px">
+     <div><b class="small">Keyword (BM25) list</b><ol id="rrfKw" class="small" style="margin:6px 0 0;padding-left:20px"></ol></div>
+     <div><b class="small">Semantic (vector) list</b><ol id="rrfSem" class="small" style="margin:6px 0 0;padding-left:20px"></ol></div>
+    </div>
+    <label class="field"><span>k = <b id="kval">60</b> <span class="muted">(drag towards 1 to see rank #1 dominate)</span></span><input type="range" id="kslide" min="1" max="200" value="60"></label>
+    <div class="scroll"><table id="rrfTable"><thead><tr><th>Fused rank</th><th>Document</th><th class="n">RRF score</th></tr></thead><tbody></tbody></table></div>
+    <label class="chk"><input type="checkbox" id="rrfCE"> Add a cross-encoder rerank after RRF</label>
+    <p class="note" id="rrfNote"></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 METADATA -->
+<section class="band" id="metadata">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 6 · Metadata filtering</p>
+   <h2>Apply hard rules before searching for "similar" text</h2>
+   <p class="lead">"What was our Q1 2026 revenue?" Similarity search will happily return Q2 2026 or Q1 2025 reports, because they <i>look</i> almost identical. Metadata filtering applies <b>hard constraints</b> (year = 2026 AND quarter = 1, or "user may see this file") so the model only ever sees allowed, relevant documents.</p>
+  </div>
+  <div class="two">
+   <div>
+    <div class="analogy">
+     <h4>Analogy: the right drawer before the right page</h4>
+     <p>If your accountant asks for the Q1 2026 invoice, you open the <b>2026 → Q1 drawer first</b> and only then look for the invoice. You don't spread every year's paperwork on the floor and pick whatever looks most "invoice-like". Similarity is fuzzy. A filter is exact, like a SQL <code>WHERE</code> clause.</p>
+    </div>
+    <h3>The recipe</h3>
+    <ol class="steps">
+     <li><b>At ingestion</b>: extract metadata for each document <i>and attach it to every chunk</i> (year, quarter, source, tags, ACL/owner). The chunk that holds the revenue number may not mention "Q1 2026"; that may be only in the title.</li>
+     <li><b>At query time</b>: a small LLM call extracts filters from the question as JSON, e.g. <code>{"year":2026,"quarter":1}</code>. Ask for exact formats ("convert Q1 / first quarter → 1").</li>
+     <li>Pass the filters to the vector store / Elasticsearch, then do semantic search <b>inside</b> the filtered set.</li>
+     <li>Only those chunks go into the prompt. This is more correct and <b>cheaper</b>, because there are fewer tokens.</li>
+    </ol>
+    <div class="grid2">
+     <div class="card good"><h4>Pre-filter</h4><p>Filter first, then vector search. Faster and safe. Needs a vector DB that supports metadata filters.</p></div>
+     <div class="card bad"><h4>Post-filter</h4><p>Vector search top-K, then drop rows that don't match. <b>Wastes the retrieval budget</b>: all 40 "similar" results might fail the filter, leaving you with nothing.</p></div>
+    </div>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: "What was our Q1 2026 revenue?"</span><span class="small muted">recreated class demo</span></h4>
+    <label class="chk"><input type="checkbox" id="mdOn"> Extract filters and pre-filter</label>
+    <div class="answer" id="mdFilter" style="margin:6px 0 12px"></div>
+    <div class="docs" id="mdDocs"></div>
+    <div class="answer" id="mdAns"></div>
+   </div>
+  </div>
+  <div class="class">
+   <h4>Enterprise RAG: access control (RBAC) is a metadata filter you must never skip</h4>
+   <p>Index all of a company's Google Docs into one RAG bot and, without filters, anyone can ask about anything, including the confidential deal doc they've never had access to. Arpit told a real story: years ago he searched his own name in a company's internal docs and found a confidential discussion of how much they planned to offer him, plus other people's numbers. <b>Filter by "who is asking" first, then search, then generate</b>, so sensitive text can never even enter the model's context.</p>
+   <p class="small muted">Q&amp;A notes: metadata is a pure filter and does <b>not</b> change relevance scores. Keeping ACLs as separate metadata is safer than baking user info into chunk text. If a document is very long, some teams embed a summary, but <b>summaries are lossy</b>, so make sure critical facts survive.</p>
+  </div>
+  <div class="say">
+   <h4>Say it in an interview</h4>
+   <p>"Similarity is not correctness. For anything with hard constraints, like time periods, tenants or permissions, I store metadata on every chunk at ingestion, extract filters from the query with a small structured-output LLM call, and pre-filter in the vector store and search engine before ranking. Pre-filtering avoids empty result sets and guarantees RBAC: unauthorized text never reaches the prompt."</p>
+  </div>
+ </div>
+</section>
+
+<!-- 7 RERANK -->
+<section class="band alt" id="rerank">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 7 · Re-ranking: bi-encoders vs cross-encoders</p>
+   <h2>Fetch broadly with a fast bi-encoder, then order precisely with a slow cross-encoder</h2>
+   <p class="lead">A <b>bi-encoder</b> embeds the query and each document <b>separately</b> and compares the vectors. Document vectors are computed offline, so it's fast and scales to millions. A <b>cross-encoder</b> reads the <b>query and document together</b> as one input. Every query token attends to every document token, and it outputs one relevance score. It's much more accurate, but too slow to run on everything.</p>
+  </div>
+  <div class="two">
+   <div>
+    <div class="analogy">
+     <h4>Analogy (Ajay's): Hanuman and the Sanjeevani herb</h4>
+     <p>Hanuman couldn't identify the herb, so he carried <b>the whole mountain</b>, making sure Sanjeevani was in there somewhere. That's stage one: optimize for <b>recall</b>. Then the healer searched the mountain carefully and put the right herb on top. That's stage two: optimize for <b>precision</b>.</p>
+    </div>
+    <div class="analogy">
+     <h4>Analogy 2: résumé screen vs interview</h4>
+     <p>A bi-encoder is like matching résumés to a job ad by keyword profile: fast, and the résumés were summarised before the job ad was even written. A cross-encoder is a <b>real interview</b>: the question and the candidate meet face to face. Far better judgement, but you can only interview a shortlist.</p>
+    </div>
+    <h3>Why bi-encoders miss nuance</h3>
+    <p>A whole chunk of maybe 1,000 words is squashed into <b>one vector</b>, which loses the meaning of individual words. Query and document "never see each other". So bi-encoders are weaker on <b>negation</b> ("headaches are <i>not</i> caused by a lack of aspirin"), exact terms, and junk documents that just repeat the query's words. Ajay's example: "COVID-19 symptoms are bad. COVID-19 has many symptoms" scores high on cosine similarity but contains no useful information.</p>
+    <h3>Why bi-encoders are fast: approximate nearest neighbours</h3>
+    <p>Comparing a query to 80 million vectors one by one is too slow, so vector DBs do <b>ANN</b> (HNSW graphs, or locality-sensitive hashing). Ajay's picture: draw random lines through the vector space, give each region an address like a PIN code ("0,1"), and search only the query's neighbourhood. It's like asking "who lives in Malleshwaram?" instead of knocking on every door in the city. You might occasionally miss the true nearest neighbour, which is a small loss for a huge speed-up.</p>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: "Does aspirin treat headaches?"</span><span class="small muted">class demo, orderings illustrative</span></h4>
+    <div class="seg" id="ceSeg" role="group" aria-label="Ranker" style="margin-bottom:12px">
+     <button data-m="bi" class="on">Bi-encoder (cosine)</button><button data-m="ce">Cross-encoder</button>
+    </div>
+    <div class="docs" id="ceDocs"></div>
+    <p class="note" id="ceNote"></p>
+    <h4 style="margin-top:18px">The cost: why you can't cross-encode everything</h4>
+    <div class="stats">
+     <div class="stat"><div class="l">Time per (query, doc) pair</div><div class="big">~20 ms</div></div>
+     <div class="stat"><div class="l">Over 1M docs, one query</div><div class="big" style="color:var(--orange)">~5.5 h</div></div>
+     <div class="stat"><div class="l">Over 40 candidates</div><div class="big">~0.8 s</div></div>
+    </div>
+    <p class="note">1,000,000 × 20 ms = 20,000 s ≈ 5.5 hours, and there's no offline indexing because the query is only known at runtime. That's why the cross-encoder runs only on the <b>shortlist</b>. Model used in class: <code>cross-encoder/ms-marco-MiniLM-L-6-v2</code>.</p>
+   </div>
+  </div>
+
+  <h3>The retrieval funnel: each stage is slower, smarter and runs on fewer documents</h3>
+  <div class="funnel" id="funnel"></div>
+
+  <div class="grid3" style="margin-top:18px">
+   <div class="card"><h4>Bi-encoder</h4><p>Fast at query time, scales, offline indexing. Relevance = vector closeness. Good enough for most first stages.</p></div>
+   <div class="card"><h4>Cross-encoder</h4><p>A small transformer, about 10 ms or more per pair. Handles negation and exact matches. Can be <b>fine-tuned</b> on your domain, so "fix" means software, not faucets.</p></div>
+   <div class="card"><h4>LLM as reranker</h4><p>Works great but costs far more tokens and latency. The cross-encoder is "the best cheap substitute for LLM reranking": faster than an LLM, slower than a bi-encoder.</p></div>
+  </div>
+  <div class="class">
+   <h4>From the class Q&amp;A</h4>
+   <ul class="clean">
+    <li><b>"If the cross-encoder is better, why use the bi-encoder at all?"</b> Speed. The bi-encoder does the transformer work for documents offline, leaving one embedding and one cheap ANN search per query. The cross-encoder needs N transformer runs per query.</li>
+    <li><b>"Can I skip RRF and send both lists straight to the cross-encoder?"</b> Yes, if the lists are small. RRF is basically free, so a common pipeline is to fuse, keep the top ~40–100, and cross-encode those. "Build your own smoothie."</li>
+    <li><b>"Do I even need a cross-encoder?"</b> Only if your <b>evals</b> say RRF isn't good enough. "If a junior engineer solves the problem, why hire a senior?" Measure rank-aware metrics like <b>MRR</b> and <b>NDCG</b> before and after reranking. Precision and recall don't change when you only reorder.</li>
+    <li><b>Rule</b>: the first stage must have <b>high recall</b> (the right doc is somewhere in the pile). The reranker can only reorder what it's given.</li>
+   </ul>
+  </div>
+  <div class="say">
+   <h4>Say it in an interview</h4>
+   <p>"Retrieval is two-stage: recall, then precision. Stage one uses bi-encoder ANN plus BM25 to get a few dozen candidates from millions in milliseconds, because document embeddings are precomputed. Stage two runs a cross-encoder, which feeds query and document jointly through a transformer so tokens attend to each other. It's far more accurate on negation and exact terms but O(N) transformer calls per query, so it only sees the top ~40. I verify that it earns its latency with MRR and NDCG on an eval set."</p>
+  </div>
+ </div>
+</section>
+
+<!-- 8 HYDE -->
+<section class="band" id="rewrite">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 8 · Query rewriting and HyDE</p>
+   <h2>Users ask in casual words and documents are written in expert words, so close the gap before searching</h2>
+   <p class="lead">The <b>query–document gap</b> is the most persistent failure in RAG. Queries are short and conversational ("why is my pipeline slow?"). Documents are long and formal ("throughput degradation is…"). They sit far apart in vector space even when one perfectly answers the other.</p>
+  </div>
+  <div class="two">
+   <div>
+    <div class="analogy">
+     <h4>Analogy: describing the book instead of the title</h4>
+     <p>You walk into a library and ask for "the thing about liquid trees". The librarian has no idea. So you describe what the book would probably <i>say</i>: "something about glass tanks of algae on city streets that absorb CO₂ like trees do". Now she knows exactly which shelf to check. <b>HyDE makes the LLM write that description for you.</b></p>
+    </div>
+    <h3>Two techniques. Start with the first.</h3>
+    <ol class="steps">
+     <li><b>Expand or rephrase the query.</b> "Generate 3 alternate phrasings of this question." Search with all of them, which catches documents that use different words.</li>
+     <li><b>HyDE: Hypothetical Document Embedding.</b> Prompt: <i>"Write a short document that would answer this question. Be factual. If you don't know the answer, write what the answer would typically look like."</i> Embed <b>that fake answer</b> and search for real documents near it (similarity between d̂ and the real docs d ∈ D).</li>
+    </ol>
+    <p>HyDE uses the model's "hallucination" on purpose. The fake answer may be wrong, but it's written in <b>the vocabulary of answers</b>, so it lands near real answers in your corpus. The final answer still comes <b>only from your retrieved documents</b>.</p>
+    <p><b>Works best when</b> the corpus vocabulary is very different from how users talk: scientific papers, legal text, jargon-heavy internal docs. <b>Costs</b> one extra LLM call per query, which adds latency.</p>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: "How do liquid trees work to clean the smog in our city streets?"</span></h4>
+    <div class="seg" id="hySeg" role="group" aria-label="Search strategy" style="margin-bottom:12px">
+     <button data-m="std" class="on">Standard search</button><button data-m="hyde">HyDE search</button>
+    </div>
+    <div class="answer" id="hyText" style="margin:0 0 12px"></div>
+    <div class="docs" id="hyDocs"></div>
+    <p class="note">Recreated from the class demo: "liquid trees" are really algae photobioreactors. Standard search is pulled towards "trees" and "liquid". The HyDE pseudo-answer brings the algae document to the top.</p>
+   </div>
+  </div>
+  <div class="say">
+   <h4>Say it in an interview</h4>
+   <p>"To close the query–document gap I first try query expansion, generating a few paraphrases and searching all of them. For jargon-heavy corpora I use HyDE: the LLM writes a hypothetical answer, I embed that instead of the raw query, and retrieve real documents near it. The fake answer is only a search key and is never shown to the user. Both improve recall at the cost of one extra LLM call, so I check the gain on evals."</p>
+  </div>
+ </div>
+</section>
+
+<!-- 9 CACHE -->
+<section class="band alt" id="cache">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 9 · Semantic caching</p>
+   <h2>Reuse answers for questions that mean the same thing, if you set the threshold carefully</h2>
+   <p class="lead">Every LLM call costs <b>time and money</b>. A normal cache needs the exact same string. A <b>semantic cache</b> embeds the incoming query, finds the most similar past query in a vector index, and if it's similar enough returns the stored answer <b>without calling the LLM</b>.</p>
+  </div>
+  <div class="two">
+   <div>
+    <div class="analogy">
+     <h4>Analogy: the help-desk FAQ sheet</h4>
+     <p>A help-desk worker hears "How do I integrate libX?", "I want help integrating libX" and "libX setup steps?" all day. After the third time they keep a sheet of written answers. But they must <b>listen carefully</b>: "Who wrote libX?" sounds similar and needs a completely different answer. Answering it from the sheet would be a <b>wrong cached answer</b>.</p>
+    </div>
+    <h3>Use it when</h3>
+    <ul class="clean">
+     <li>Data is <b>static</b> and there's <b>no personalization</b>: an "Ask AI" bot over API or integration docs (Arpit proposed this for Razorpay's docs search), or a customer-support bot with a <b>bounded</b> query space (around 60% repeats).</li>
+    </ul>
+    <h3>Don't use it (or be careful) when</h3>
+    <ul class="clean">
+     <li><b>Answers depend on the user</b>: RBAC or personal data. A cached answer for an admin must never reach an intern. Per-user caches are possible but explode in storage.</li>
+     <li>Data changes often. Always set a <b>TTL</b>.</li>
+    </ul>
+    <h3>Implementation</h3>
+    <ol class="steps">
+     <li>Incoming query: <b>normalize</b> it (fix typos and grammar, drop irrelevant details like "I bought an HP laptop yesterday"), or store it as is. Normalizing raises precision but is lossy.</li>
+     <li>Index the query embedding in a vector DB with a pointer to its response, stored in Redis or Postgres.</li>
+     <li>On lookup, find the nearest cached query. If similarity ≥ threshold, it's a hit: return the stored answer.</li>
+    </ol>
+    <p>The hard part is the <b>threshold</b>. Too low gives <b>wrong answers</b>. Too high and the <b>hit rate collapses</b>. Plot hit rate vs accuracy on <i>your</i> query distribution, find the sweet spot, and <b>start around 0.85 cosine</b>.</p>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: calibrate the threshold</span><span class="small muted">seed / paraphrase / near-miss test</span></h4>
+    <p class="small" style="margin-bottom:8px">Cached seed: <b>"Explain the ending of the movie Arrival"</b>. Paraphrases should hit and near-misses (same words, different intent) should miss.</p>
+    <label class="field"><span>Similarity threshold = <b id="thv">0.85</b></span><input type="range" id="thr" min="0.70" max="0.98" step="0.01" value="0.85"></label>
+    <div class="stats">
+     <div class="stat"><div class="l">Hit rate</div><div class="big" id="cHit">–</div></div>
+     <div class="stat"><div class="l">Accuracy of hits</div><div class="big" id="cAcc">–</div></div>
+     <div class="stat"><div class="l">Wrong answers served</div><div class="big" id="cBad" style="color:var(--orange)">–</div></div>
+    </div>
+    <div class="scroll"><table id="cTable"><thead><tr><th>Incoming query</th><th>Type</th><th class="n">Similarity</th><th>Result</th></tr></thead><tbody></tbody></table></div>
+    <p class="note">Similarity values are illustrative. Accuracy = correct hits ÷ total hits. A near-miss hit is a <b>false positive</b>. In class, Arpit's 2,000-query test showed the crossover near 0.79, with about a 25% hit rate at an acceptable accuracy.</p>
+   </div>
+  </div>
+  <div class="class">
+   <h4>From the class Q&amp;A</h4>
+   <ul class="clean">
+    <li><b>Search queries follow a long-tail distribution</b>: one typo in "Arnold Schwarzenegger" and an exact cache misses. That's why we normalize queries and use similarity, not string equality.</li>
+    <li><b>Store several paraphrases per answer?</b> Yes. It costs more storage but gives more hits, and you can refine over time as a feedback loop. Even better (Pratik): extract <b>structured entities and intent</b> from the query and match on those.</li>
+    <li><b>Use a cheap, small model</b> for normalization so the cache doesn't cost as much as the call it saves.</li>
+    <li><b>Invalidation when documents change</b>: the cache is keyed by query, so finding every query that used a changed document needs a reverse (inverted) index from document to queries. That's painful. The simpler answer: a <b>TTL of ~15 minutes</b> to match the system's freshness SLA.</li>
+   </ul>
+  </div>
+  <div class="say">
+   <h4>Say it in an interview</h4>
+   <p>"A semantic cache sits before the LLM. It normalizes the query, embeds it, and does a nearest-neighbour lookup over past queries. Above a calibrated cosine threshold, it returns the stored answer. I calibrate with a seed, paraphrase and near-miss test set, plotting hit rate against precision, starting around 0.85. It only fits static, non-personalized content like docs bots and support FAQs. With RBAC or per-user answers I skip it or scope it per group, and I always set a TTL matching our staleness SLA."</p>
+  </div>
+ </div>
+</section>
+
+<!-- 10 SYSTEM DESIGN -->
+<section class="band" id="system">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 10 · System design</p>
+   <h2>RAG over 10 million documents with zero hallucinations</h2>
+   <p class="lead">The second half of class was a full system-design interview. The guarantee: <b>the system must not assert any claim that can't be traced to a retrieved passage.</b> If nothing relevant is found, it says <i>"Sorry, I could not find anything relevant."</i> High correctness needs two things: <b>high-quality retrieval</b> (precision and recall) and <b>answer faithfulness</b> (no unsupported claims).</p>
+  </div>
+
+  <div class="two even">
+   <div>
+    <h3 style="margin-top:0">Requirements</h3>
+    <div class="scroll"><table>
+     <tbody>
+      <tr><td>Corpus</td><td>10M documents × ~2 KB = <b>20 GB</b> raw text</td></tr>
+      <tr><td>Load</td><td><b>200 QPS</b> (design for 250), very read-heavy</td></tr>
+      <tr><td>Updates</td><td>~1,000 docs/day ≈ 0.7 per minute (5/min with a 5× burst)</td></tr>
+      <tr><td>Freshness</td><td>Eventual consistency, ~15-minute SLO after an update</td></tr>
+      <tr><td>Latency</td><td>Time to first token: p50 1.5 s, p99 5 s. The long pole is the LLM inference call.</td></tr>
+      <tr><td>Out of scope</td><td>Not a document management system and not the authoring pipeline. Users use a web UI.</td></tr>
+     </tbody>
+    </table></div>
+    <h3>APIs</h3>
+    <div class="flow"><span><code>query(q)</code></span><span><code>ingest(doc)</code></span><span><code>get_doc(id)</code></span><span><code>get_passages(doc_id)</code></span></div>
+    <p>The query response streams via <b>Server-Sent Events (SSE)</b>. Because retrieval and reranking take seconds, stream <b>status events</b> first ("searching…", "re-ranking…") so the user isn't staring at a spinner. Time to first token is the UX metric.</p>
+    <div><button class="ghost copybtn" data-copy="code-api">Copy</button>
+<pre id="code-api"><code>POST /query            (response: text/event-stream)
+{ "question": "...",
+  "filters": { "date_from": "...", "date_to": "...",
+               "source_domains": [...], "tags": [...], "topics": [...] } }
+
+final event:
+{ "answer": "...",
+  "refused": false,
+  "refusal_reason": null,          // "low_retrieval_confidence" | "unverified_claim" ...
+  "passages": [ {"doc_id","passage_id","text","score","highlight_idx"} ],
+  "confidence": 0.82,
+  "query_id": "q_7f3a..."  }       // for tracing and debugging</code></pre></div>
+   </div>
+   <div>
+    <h3 style="margin-top:0">Capacity estimation: try your own numbers</h3>
+    <div class="demo">
+     <div class="grid2">
+      <label class="field"><b>Documents (millions)</b><input type="number" id="cDocs" value="10" min="0.1" step="0.1"></label>
+      <label class="field"><b>Chunks per doc</b><input type="number" id="cChunks" value="8" min="1"></label>
+      <label class="field"><b>Embedding dimensions</b><select id="cDim"><option>384</option><option>768</option><option>1024</option><option selected>1536</option><option>3072</option></select></label>
+      <label class="field"><b>Bytes per number</b><select id="cBytes"><option value="4" selected>4 (float32)</option><option value="2">2 (float16)</option><option value="1">1 (int8)</option><option value="0.5">≈0.5 (product quantization 8×)</option></select></label>
+      <label class="field"><b>Index overhead (HNSW)</b><input type="number" id="cOver" value="1.5" min="1" step="0.1"></label>
+      <label class="field"><b>RAM per vector node (GB)</b><input type="number" id="cNode" value="256" min="8"></label>
+     </div>
+     <div class="stats">
+      <div class="stat"><div class="l">Raw vectors</div><div class="big" id="oRaw">–</div></div>
+      <div class="stat"><div class="l">With index, in RAM</div><div class="big" id="oRam" style="color:var(--orange)">–</div></div>
+      <div class="stat"><div class="l">Vector nodes needed</div><div class="big" id="oNodes">–</div></div>
+     </div>
+     <p class="note" id="oSum"></p>
+     <h4 style="margin-top:14px">Queries per second</h4>
+     <div class="grid3">
+      <label class="field"><b>Daily active users</b><input type="number" id="qDau" value="500000" min="1"></label>
+      <label class="field"><b>Queries / user / day</b><input type="number" id="qPer" value="8" min="1"></label>
+      <label class="field"><b>Peak multiplier</b><input type="number" id="qPeak" value="4.5" min="1" step="0.5"></label>
+     </div>
+     <p class="answer" id="qOut"></p>
+     <p class="note">Heads-up: the handwritten slide shows "50k DAU × 8 / 86,400 × 4.5 = 200 QPS", but that works out to about 21 QPS. 200 QPS needs about 500k DAU. Spotting this kind of slip is exactly what interviewers look for.</p>
+    </div>
+   </div>
+  </div>
+
+  <h3>The datastores and why each one exists</h3>
+  <div class="arch">
+   <div class="node"><b>S3: source of truth</b><span>Raw documents (20 GB). Git-style layout: <code>s3://bucket/ab/abcd1234.md</code>, where the first 2 chars of the id are the folder. Keeps the top level clean and lets ingesters split work by prefix.</span></div>
+   <div class="node"><b>Postgres</b><span>Passages (chunks) and metadata, ~20 GB + 3 replicas ≈ 60–80 GB. Holds doc ↔ passage integrity, JSONB metadata, and a status flag. Replication lag &lt;100 ms.<br><code>docs: id, text, title, url, date, tags, is_deleted</code><br><code>passages: id, doc_id, chunk_index, text, char_start, char_end, token_count</code></span></div>
+   <div class="node k"><b>Qdrant: vector DB</b><span>80M vectors × 1536 × 4 B ≈ <b>491 GB</b>, × 1.5 HNSW ≈ <b>~700 GB RAM</b>. Too big for one machine, so a <b>distributed</b> cluster (e.g. 4 nodes × 256 GB), sharded by a custom key or consistent hashing, queried by scatter-gather. Product quantization can cut memory about 8×, at the cost of some recall.</span></div>
+   <div class="node"><b>Elasticsearch</b><span>BM25 inverted index. 20 GB × 1.5 ≈ 30 GB per copy. A 3-node cluster for high availability = 90 GB, ~30 GB RAM each. English analyzer with stemming and stop words.</span></div>
+   <div class="node s"><b>Redis</b><span>3-node cluster. Semantic or query cache and hot passages. Only valid if there's no personalization and data is mostly static. TTL around 15 minutes.</span></div>
+   <div class="node"><b>LLM + embedding model</b><span>Embeddings from OpenAI or open-source models (Qwen3 8B, BGE-M3…). Generation at temperature 0, streaming.</span></div>
+   <div class="node"><b>Ingesters + queue</b><span>Workers that chunk, embed and write to all three stores. Fed by S3 events → SQS.</span></div>
+   <div class="node"><b>API servers</b><span>Behind a load balancer with auth and TLS. Stateless and horizontally scaled. They run the read path below.</span></div>
+  </div>
+
+  <div class="two even" style="margin-top:10px">
+   <div>
+    <h3>Read path: what happens on every question</h3>
+    <div class="flow"><span>Auth / RBAC / injection checks</span><b>→</b><span>Cache?</span><b>→</b><span>Embed</span><b>→</b><span>Qdrant ANN top-40 ∥ ES BM25 top-40</span><b>→</b><span>RRF</span><b>→</b><span>Cross-encoder top-40</span><b>→</b><span>Score &gt; 0.4?</span><b>→</b><span>Top 5 → LLM</span><b>→</b><span>Verify claims</span><b>→</b><span>Stream</span></div>
+    <div><button class="ghost copybtn" data-copy="code-read">Copy</button>
+<pre id="code-read"><code>function respond(question) -&gt; {answer, passages[], refused}:
+
+    if cached = semantic_cache.get(question): return cached   # optional
+
+    query_vector   = embed(question)
+    dense_results  = qdrant_ann_search(query_vector, top_k=40)  # run these two
+    sparse_results = elasticsearch_bm25(question, top_k=40)     # IN PARALLEL
+
+    candidates = rrf_fusion(dense_results, sparse_results)
+    ranked     = cross_encoder_rerank(question, candidates, top_k=40)
+
+    if no passage in ranked has score &gt; 0.4:
+        return refused_response("low_retrieval_confidence")    # say "not found"
+
+    top_passages = ranked[:5]
+    prompt       = build_prompt(question, top_passages)        # "answer ONLY from these;
+    raw_answer   = llm_generate(prompt, temperature=0)         #  else say INSUFFICIENT_CONTEXT"
+
+    if raw_answer starts with "INSUFFICIENT_CONTEXT":
+        return refused_response("no_relevant_passages")
+
+    for claim in extract_atomic_claims(raw_answer):            # fact-check (lesson 001)
+        if not nli_entailed(claim, top_passages):
+            return refused_response("unverified_claim")
+
+    return {answer: raw_answer, passages: top_passages, refused: false}</code></pre></div>
+    <p class="note">Full-answer guardrails like claim checking need the <b>whole</b> answer, so with verification on you buffer instead of streaming the answer token by token. Stream status updates meanwhile.</p>
+   </div>
+   <div>
+    <h3>Failures on the read path</h3>
+    <div class="scroll"><table class="stack">
+     <thead><tr><th>What fails</th><th>What to do</th></tr></thead>
+     <tbody>
+      <tr><td data-l="Fails">Redis (cache) down</td><td data-l="Do"><span class="pill g">fall back</span> Skip the cache and compute normally. Slower, still correct.</td></tr>
+      <tr><td data-l="Fails">Qdrant or Elasticsearch times out</td><td data-l="Do"><span class="pill r">cascade the error</span> Answering from only one retriever lowers accuracy, and this system promises correctness. (A low-stakes app might choose otherwise.)</td></tr>
+      <tr><td data-l="Fails">LLM rate limit / 5xx</td><td data-l="Do"><span class="pill o">retry</span> Exponential backoff with jitter and a max attempts cap, then a clear error.</td></tr>
+      <tr><td data-l="Fails">Bad input: injection, abuse</td><td data-l="Do"><span class="pill b">block early</span> Guardrails before the cache and the search.</td></tr>
+      <tr><td data-l="Fails">Tool calls inside generation</td><td data-l="Do"><span class="pill o">tool loop</span> Same handling as Parts 1–3, with timeouts, cascades and fallbacks.</td></tr>
+     </tbody>
+    </table></div>
+    <h3>Write path: how documents get in</h3>
+    <ol class="steps">
+     <li><b>Ingester</b>: list files → download → read → <b>chunk</b> (hierarchical, sentence boundaries with spaCy, <b>32-token overlap</b>) → <b>embed</b> → write to Postgres, Qdrant and Elasticsearch.</li>
+     <li><b>Live updates</b>: an S3 event → Lambda/SQS queue → ingester processes that one document. At ~5 docs/min peak, 2–3 small workers are plenty.</li>
+     <li><b>Full re-index or backfill</b> (e.g. monthly): many ingesters in parallel, each owning a set of S3 <b>prefixes</b>. A coordinator (Zookeeper) records who owns what, so they don't all list the same 10M files.</li>
+     <li><b>Partial write failure</b>: write with status <code>in_progress</code> and flip to <code>live</code> only when all three stores succeed. Retry from SQS and send repeated failures to a <b>dead-letter queue</b> for on-call.</li>
+     <li><b>Updates</b>: delete all chunks with ids <code>docid_chunkid</code> and re-ingest the whole document. Never patch a diff, because chunk boundaries shift. <b>Deletes</b> are rare, so do hard deletes in all stores with retries. Tombstones aren't worth it at this scale.</li>
+    </ol>
+   </div>
+  </div>
+  <div class="class">
+   <h4>What the class added at the end ("what are we missing?")</h4>
+   <ul class="clean">
+    <li><b>Today's date in the prompt</b> (a student's newspaper RAG), so "articles from last month" works. Pick one fixed format like YYYY-MM-DD.</li>
+    <li><b>Overlapping chunks</b>, so an article split across chunks still has one good chunk.</li>
+    <li><b>Top-K choice, chunking strategy, evals for hallucination, logging and tracing</b> (the <code>query_id</code>).</li>
+    <li><b>Structured data?</b> Flatten rows into <code>key: value</code> text for the LLM, use metadata filters as <code>WHERE</code> clauses, or use text-to-SQL. Hybrid stores like pgvector blur the line, and "every database is a vector database now", even S3.</li>
+    <li>Real-world twin: a student built the same design on Azure (SharePoint → Logic Apps → Blob → Data Factory → Azure AI Search → retrieval).</li>
+   </ul>
+  </div>
+  <div class="say">
+   <h4>Say it in an interview (system design summary)</h4>
+   <p>"S3 is the source of truth. An event-driven ingester chunks with overlap, embeds, and writes passages to Postgres, vectors to a sharded Qdrant (about 700 GB RAM for 80M 1536-d float32 vectors with HNSW overhead), and text to a 3-node Elasticsearch. The read path does guardrails, optional semantic cache, parallel ANN + BM25, RRF, cross-encoder rerank, a confidence threshold that refuses below 0.4, generation at temperature 0 from the top 5 passages, then claim-level NLI verification. It streams status over SSE, retries the LLM with backoff, and fails loudly if a retriever is down, because correctness beats availability here."</p>
+  </div>
+ </div>
+</section>
+
+<!-- APPENDIX -->
+<section class="band alt" id="appendix">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Appendix · From the notes (self-study topics)</p>
+   <h2>Streaming tool calls and evaluating RAG with RAGAS</h2>
+  </div>
+  <div class="two even">
+   <div>
+    <h3 style="margin-top:0">Streaming tool calls: buffer until the input is complete</h3>
+    <p>With streaming, text arrives piece by piece for good time to first token. Tool <b>arguments</b> also arrive as <b>partial JSON fragments</b>. You must <b>accumulate</b> them and run the tool only when the block is complete. Firing on half-baked input is dangerous: imagine a <code>delete_record</code> tool running with a partial or empty id.</p>
+    <div class="analogy"><h4>Analogy</h4><p>Someone dictating a phone number one digit at a time: you don't dial after the first three digits.</p></div>
+    <div class="demo">
+     <h4>Try it: fragments of <code>get_weather</code> input arriving</h4>
+     <div class="row" style="margin-bottom:10px"><button id="stPlay">Receive next fragment</button><button id="stReset" class="ghost">Reset</button></div>
+     <div class="buf" id="stBuf"></div>
+     <div class="answer" id="stState"></div>
+    </div>
+    <pre style="margin-top:12px"><code>for event in stream:
+    if event.type == "content_block_start" and event.content_block.type == "tool_use":
+        name, buf = event.content_block.name, ""
+    elif event.type == "content_block_delta":
+        if event.delta.type == "input_json_delta":
+            buf += event.delta.partial_json          # ACCUMULATE
+        elif event.delta.type == "text_delta":
+            print(event.delta.text, end="")          # stream normal text to the user
+    elif event.type == "content_block_stop" and name:
+        result = execute_tool(name, json.loads(buf)) # input complete → EXECUTE
+        name = None</code></pre>
+   </div>
+   <div>
+    <h3 style="margin-top:0">RAGAS: automatic RAG evaluation without human labels</h3>
+    <p>Naive evaluation is "does it seem right?", which is qualitative and slow. <b>RAGAS</b> uses an LLM as a judge, so you can run <b>regression tests</b>: every optimization (new chunking, new k, new reranker) must not lower quality.</p>
+    <h4>Context precision: did the retriever put relevant chunks on top?</h4>
+    <p class="small">Click chunks to mark them relevant or not. The score averages precision@k over the positions where a relevant chunk sits, which penalizes relevant chunks buried under noise (the lost-in-the-middle problem again).</p>
+    <div class="demo">
+     <div class="chunks" id="cpChunks"></div>
+     <div class="answer" id="cpOut"></div>
+    </div>
+    <h4 style="margin-top:16px">Faithfulness: a hallucination score</h4>
+    <p class="small">Break the answer into atomic claims (with an LLM). Each claim scores 1 if the context supports it, else 0. Faithfulness = supported claims ÷ total claims.</p>
+    <div class="demo">
+     <div id="fClaims"></div>
+     <div class="answer" id="fOut"></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- INTERVIEW -->
+<section class="band" id="interview">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Interview prep</p>
+   <h2>Questions you should be able to answer cold</h2>
+   <p class="lead">Read the answer out loud. If you can explain it without looking, you understand it. Flashcards first, then the full list.</p>
+  </div>
+  <div class="two">
+   <div class="flash">
+    <div class="fc" id="fc"><div class="q" id="fcQ"></div><div class="a" id="fcA" hidden></div></div>
+    <div class="row"><button id="fcShow">Show answer</button><button id="fcNext" class="ghost">Next card</button><span class="small muted" id="fcN"></span></div>
+    <div class="card">
+     <h4>Mental model to carry into any RAG or agent question</h4>
+     <p><b>1. Recall</b> (did we fetch the right stuff? hybrid search, HyDE, filters) → <b>2. Precision</b> (is the best stuff on top? RRF, cross-encoder) → <b>3. Faithfulness</b> (does the answer stick to it? prompt, temperature 0, claim checks) → <b>4. Reliability</b> (retries, timeouts, partial failures, fallbacks) → <b>5. Cost and latency</b> (caching, tool count, top-K, streaming). Then say "it depends on…" and name the trade-off.</p>
+    </div>
+   </div>
+   <div id="qaList"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt">
+ <div class="wrap">
+  <h2>Glossary in one line each</h2>
+  <div class="scroll"><table class="stack" id="gloss"><thead><tr><th>Term</th><th>Plain meaning</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap">
+  <p><b>Source:</b> Arpit Bhayani, The Applied AI Masterclass, session 002 "Tool Use and RAG in Production" (handwritten notes plus a full transcript of the 3h 32m recording). Demos on this page are small recreations of the class demos. Numbers marked "illustrative" are for teaching, and class-reported results are labelled as such.</p>
+  <p class="small" style="opacity:.8;margin:0">Next lesson preview from the class: single agents (ReAct, plan-and-execute, checkpoint and resume, human-in-the-loop as a tool call) and multi-agent systems with memory.</p>
+ </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

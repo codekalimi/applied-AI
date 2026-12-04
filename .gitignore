@@ -1,0 +1,7 @@
+# Paid course materials and large binaries: keep local only
+*.mp4
+*.pdf
+*.zip
+# Raw lecture transcript (verbatim course content)
+**/lecture-transcript.txt
+.DS_Store
