@@ -88,3 +88,66 @@ window.CONCEPTS = [
  hook: "The sandpit: dig freely, the living room stays clean."
 }
 ];
+
+/* Analogy pictures (drawn with shared/illustrations.js). */
+{
+const P = {
+ "code-vs-tool": {
+  alt: "Left: four separate request forms, one per country, each a round trip. Right: one note saying 'for each of these 4 countries, look up the price, convert to dollars, tell me the cheapest'.",
+  key: [["One form at a time", "tool calling: one JSON call per LLM step"], ["One note with a loop", "code agent: a short program with loops and variables"], ["Fewer trips", "fewer LLM calls, so less cost and latency"]],
+  draw: I => [
+   I.box(18, 20, 270, 220, "Tool calling"),
+   ...["Germany", "France", "Japan", "India"].map((c, i) => [`<rect x="40" y="${58 + i * 42}" width="160" height="32" rx="6" class="box"/>`, I.text(120, 74 + i * 42, "Form: price, " + c, {size: 12.5}), I.text(246, 74 + i * 42, "trip " + (i + 1), {size: 12, cls: "t soft"})]),
+   I.box(312, 20, 270, 220, "Code agent", {accent: true}),
+   I.text(330, 70, "for c in countries:", {size: 13.5, anchor: "start", weight: 600}), I.text(350, 98, "p = price(c)", {size: 13.5, anchor: "start"}), I.text(350, 126, "usd = convert(p)", {size: 13.5, anchor: "start"}), I.text(330, 154, "print(min(...))", {size: 13.5, anchor: "start"}),
+   I.text(447, 208, "one trip", {size: 14, weight: 700}),
+   I.tag(153, 270, "4 LLM steps", {w: 110, soft: true}), I.tag(447, 270, "1 LLM step", {w: 110})
+  ]},
+ "smolagents": {
+  alt: "Instant noodles: noodles plus masala plus hot water make a meal in minutes; you can add vegetables later.",
+  key: [["Noodles", "the model"], ["Masala", "the tools"], ["Hot water", "the agent loop (CodeAgent)"], ["Vegetables added later", "extras: memory, more tools, planning"]],
+  draw: I => [
+   ...[["Noodles", "model", "the brain"], ["Masala", "tools", "what it can do"], ["Hot water", "CodeAgent loop", "makes it run"]].map(([h, tag, sub], i) => [
+     I.box(18 + i * 150, 60, 120, 90, h, {accent: i === 2}), I.text(78 + i * 150, 116, sub, {size: 12.5, cls: "t soft"}), I.tag(78 + i * 150, 186, tag, {w: 120, soft: i !== 2}),
+     i < 2 ? I.text(150 + i * 150, 106, "+", {size: 24, weight: 700}) : ""
+   ]),
+   I.text(462, 106, "=", {size: 24, weight: 700}),
+   I.pot(530, 116), I.text(530, 166, "a working agent", {size: 13, weight: 600}),
+   I.text(300, 252, "in a few lines of code; add more later", {size: 14, cls: "t soft"})
+  ]},
+ "observability": {
+  alt: "A shop owner checks the CCTV recording frame by frame to see what happened, instead of arguing and guessing.",
+  key: [["CCTV recording", "traces of every step: prompts, tool calls, outputs, tokens, time"], ["Frame by frame", "spans you can step through"], ["Seeing what actually happened", "debugging from evidence instead of guessing"]],
+  draw: I => [
+   `<rect x="30" y="30" width="50" height="26" rx="5" class="f-ink"/><path d="M80 43 l20 -10 v20 z" class="f-ink"/>`, I.text(110, 46, "CCTV = tracing", {size: 14, anchor: "start", weight: 600}),
+   ...[["Step 1", "Thought: search prices"], ["Step 2", "Tool: search(...) 1.2s"], ["Step 3", "Error: bad JSON"], ["Step 4", "Retry → answer"]].map(([h, b], i) => [
+     I.box(18 + i * 144, 90, 132, 100, h, {accent: i === 2}), I.text(84 + i * 144, 150, b.split(": ").length > 1 ? [b.split(": ")[0] + ":", b.split(": ")[1]] : b, {size: 12.5})
+   ]),
+   I.person(520, 236, {c: "orange"}), I.text(470, 244, "owner sees what happened", {size: 13.5, anchor: "end", weight: 600})
+  ]},
+ "context-growth": {
+  alt: "A phone call where before every sentence you repeat the whole conversation so far: each turn's bar is longer than the last.",
+  key: [["Repeating everything before each sentence", "the full history is sent to the model on every step"], ["Bars getting longer", "input tokens grow each step"], ["Minute 20 takes ages", "cost and latency rise; old details get lost"]],
+  draw: I => [
+   ...[1, 2, 3, 4, 5].map(i => [
+     I.text(60, 34 + i * 40, "Turn " + i, {size: 13.5, anchor: "start"}),
+     `<rect x="130" y="${22 + i * 40}" width="${i * 70}" height="22" rx="5" class="f-sky"/>`,
+     `<rect x="${130 + i * 70 - 34}" y="${22 + i * 40}" width="34" height="22" rx="5" class="f-orange"/>`
+   ]),
+   `<rect x="130" y="258" width="30" height="14" rx="3" class="f-sky"/>`, I.text(168, 266, "repeated history", {size: 12.5, anchor: "start", cls: "t soft"}),
+   `<rect x="320" y="258" width="30" height="14" rx="3" class="f-orange"/>`, I.text(358, 266, "new sentence", {size: 12.5, anchor: "start", cls: "t soft"})
+  ]},
+ "sandbox": {
+  alt: "Kids dig, build and knock things over in a sandpit; a wall keeps the living room clean whatever they do.",
+  key: [["Sandpit", "an isolated sandbox (container, E2B, Docker, WASM)"], ["Kids knocking things over", "model-written code that may be buggy or unsafe"], ["Clean living room", "your real machine, files and secrets, untouched"]],
+  draw: I => [
+   I.box(18, 40, 300, 200, "Sandpit = sandbox", {accent: true}),
+   I.person(90, 150, {c: "orange"}), I.person(220, 150, {c: "orange"}),
+   `<rect x="130" y="190" width="40" height="30" rx="4" class="box-d"/><rect x="150" y="168" width="40" height="22" rx="4" class="box-d" transform="rotate(20 170 179)"/>`,
+   I.text(168, 230, "model's code runs here", {size: 12.5, cls: "t soft"}),
+   `<rect x="334" y="30" width="12" height="220" rx="3" class="f-ink"/>`, I.text(340, 270, "wall", {size: 12.5, cls: "t soft"}),
+   I.box(362, 40, 220, 200, "Living room"), I.text(472, 120, "your files", {size: 14}), I.text(472, 146, "your secrets", {size: 14}), I.tick(472, 196)
+  ]}
+};
+window.CONCEPTS.forEach(c => { if (P[c.id]) c.picture = P[c.id]; });
+}
