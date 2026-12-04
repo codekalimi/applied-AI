@@ -26,6 +26,7 @@ Course index: [ai-agents-bootcamp/index.html](ai-agents-bootcamp/index.html)
 | 03 How Agents Work: Tools and ReAct | [Lesson notes](ai-agents-bootcamp/03-How-Agents-Work-ReAct-Visual-Guide/index.html) · [How I'd teach it](ai-agents-bootcamp/03-How-Agents-Work-ReAct-Visual-Guide/instructor.html) |
 | 04 Agentic Frameworks | [Lesson notes](ai-agents-bootcamp/04-Agentic-Frameworks-Visual-Guide/index.html) · [How I'd teach it](ai-agents-bootcamp/04-Agentic-Frameworks-Visual-Guide/instructor.html) |
 | 05 smolagents: Code Agents and Langfuse | [Lesson notes](ai-agents-bootcamp/05-Smolagents-Code-Agents-Visual-Guide/index.html) · [How I'd teach it](ai-agents-bootcamp/05-Smolagents-Code-Agents-Visual-Guide/instructor.html) |
+| 06 Multi-Agent Systems and Browser Agents | [Lesson notes](ai-agents-bootcamp/06-Multi-Agent-and-Browser-Agents-Visual-Guide/index.html) · [How I'd teach it](ai-agents-bootcamp/06-Multi-Agent-and-Browser-Agents-Visual-Guide/instructor.html) |
 
 ## After the courses
 

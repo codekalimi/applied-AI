@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-Agent Systems and Browser Agents with smolagents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Bootcamp lecture 06 additions */
+.st4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:860px){.st4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.term{font:13.5px/1.6 ui-monospace,Menlo,monospace;background:var(--code);color:var(--codeink);border-radius:10px;padding:12px 14px;min-height:60px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:380px;overflow:auto}
+.term .o{color:#8fd0f5}.term .t{color:#ffb070}.term .a{color:#9be3b0}.term .e{color:#ff8f8f}.term .d{color:#8a9bb0}.term .y{color:#ffe08a}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.vs{grid-template-columns:minmax(0,1fr)}}
+.ctxcol{border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--panel2)}
+.ctxcol h4{margin:0 0 6px}
+.tstack{display:flex;flex-direction:column-reverse;gap:3px;min-height:150px;justify-content:flex-start}
+.tk{height:12px;border-radius:3px;background:var(--sky)}
+.tk.s{background:var(--ink);opacity:.55}
+.tk.o{background:var(--orange)}
+.team{display:grid;gap:10px}
+.agbox{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2)}
+.agbox.mgr{border-color:var(--orange)}
+.agbox .tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.agbox .tools span{font-size:12.5px;border:1px dashed var(--line);border-radius:6px;padding:2px 6px}
+.sub{margin-left:22px;border-left:3px solid var(--orange);padding-left:12px}
+.keys{display:grid;gap:6px}
+.keys label{display:flex;gap:10px;align-items:center;min-height:40px;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--panel2);cursor:pointer}
+.browser{border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.browser .burl{display:flex;gap:6px;align-items:center;padding:6px 10px;background:var(--panel);font:13px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.browser .pg{padding:12px;min-height:120px;font-size:14px}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">Multi-agent + browser</span>
+  <nav class="nav" id="nav">
+    <a href="../index.html">Bootcamp</a><a href="#map">Map</a><a href="#task">The task</a><a href="#setup">Keys</a><a href="#tool">Custom tool</a><a href="#single">Single agent</a><a href="#planning">Planning</a><a href="#why">Why multi-agent</a><a href="#team">Manager + web agent</a><a href="#eval">LLM-as-judge</a><a href="#browser">Browser agent</a><a href="#interview">Interview</a><a href="instructor.html"><b>How I'd teach it →</b></a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="map">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>Split a big job between agents, so each one keeps a small, focused memory.</h1>
+    <p class="lead" style="margin-top:14px">Lecture 06 of the Vizuara AI Agents bootcamp, explained simply. One hard task (find every Harry Potter filming location, flight time from Pune, nearby cricket stadiums, and plot it all on a world map) solved first by <b>one agent</b>, then by a <b>manager agent</b> that delegates to a <b>web agent</b>. Along the way: your first <b>custom tool</b>, <b>planning steps</b>, a vision-based <b>final-answer check</b>, <b>LLM-as-a-judge evaluation</b> in Langfuse, and a <b>browser agent</b> that drives a real Chrome window.</p>
+   </div>
+   <div class="box">
+    <h4>The whole lecture in three sentences</h4>
+    <p>When one agent does everything, every tool output piles into one context, so it costs more, gets slower and starts to hallucinate. A <b>manager</b> that hands sub-tasks to <b>specialist agents</b> keeps each memory separate and only receives their final answers. Then you <b>observe</b> the run in Langfuse and <b>evaluate</b> it automatically with an LLM judge.</p>
+   </div>
+  </div>
+  <div class="map">
+   <div class="maptitle"><h3 style="margin:0">The path through the lecture</h3><span class="small muted">Click any box to jump to it</span></div>
+   <div class="stations st4">
+    <a class="st" href="#task"><i></i><b>The task</b><span>Films, stadiums, map</span></a>
+    <a class="st" href="#tool"><i></i><b>Custom tool</b><span>@tool travel time</span></a>
+    <a class="st" href="#planning"><i></i><b>Planning</b><span>planning_interval</span></a>
+    <a class="st" href="#why"><i></i><b>Why split</b><span>Memory overload</span></a>
+    <a class="st tool" href="#team"><i></i><b>Manager + web agent</b><span>managed_agents</span></a>
+    <a class="st tool" href="#team"><i></i><b>Map check</b><span>final_answer_checks</span></a>
+    <a class="st tool" href="#eval"><i></i><b>LLM-as-judge</b><span>Langfuse evaluators</span></a>
+    <a class="st tool" href="#browser"><i></i><b>Browser agent</b><span>helium + selenium</span></a>
+   </div>
+  </div>
+ </div>
+</header>
+
+<!-- TASK -->
+<section class="band" id="task">
+ <div class="wrap two even">
+  <div>
+   <p class="part">Part 1 · The problem</p>
+   <h2>Three chained tasks, from first principles: which tools does the agent need?</h2>
+   <ol class="steps">
+    <li>List all places in the world where <b>Harry Potter was filmed</b>.</li>
+    <li>For each, the <b>flight time</b> from where you are (Pune, 18.52° N, 73.86° E), plus any <b>cricket stadiums</b> nearby.</li>
+    <li><b>Plot</b> everything on a world map, coloured by travel time.</li>
+   </ol>
+   <p>The class worked out the tools together:</p>
+   <ul class="clean">
+    <li><b>Search</b>: <code>GoogleSearchTool</code> (via SerpAPI or Serper) to find pages.</li>
+    <li><b>Read pages</b>: <code>VisitWebpageTool</code> to scrape what's on them. Search ≠ visit: one finds pages, the other reads one.</li>
+    <li><b>Travel-time calculator</b>: doesn't exist, so we <b>write a custom tool</b>.</li>
+    <li><b>Plotting</b>: no tool needed. It's a code agent, so allow <code>plotly</code>, <code>geopandas</code>… as imports.</li>
+   </ul>
+   <p>"Even for a human this takes time": search, list, look up coordinates, compute distances, search again, plot. Expect many loop steps.</p>
+  </div>
+  <div class="analogy">
+   <h4>Analogy: a travel agency</h4>
+   <ul class="clean">
+    <li><b>One agent</b> = a single travel agent with 40 browser tabs, a calculator and a map, all on one desk. By hour three the desk is chaos and they start mixing up stadiums with castles.</li>
+    <li><b>Multi-agent</b> = a <b>manager</b> who asks a <b>researcher</b>: "bring me a clean list of locations with coordinates and flight times". The researcher's 40 tabs stay on <i>their</i> desk; the manager receives one neat page and draws the map.</li>
+    <li>The manager also <b>double-checks</b> the researcher's work with their own reasoning, a second loop catching errors.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- SETUP -->
+<section class="band alt" id="setup">
+ <div class="wrap two">
+  <div>
+   <p class="part">Part 2 · Setup</p>
+   <h2>Real projects need many API keys. This one needs five (plus an optional sixth)</h2>
+   <p>"As we go towards more complicated projects, all tools need API keys." SerpAPI and Serper sound alike but are <b>two different Google-search APIs</b>; the notebook uses both on purpose so you meet both. Packages: <code>smolagents[litellm]</code> (LiteLLM gives one interface to many LLM providers), plus <code>plotly geopandas shapely kaleido</code> for the map.</p>
+   <div class="card bad"><h4>Key hygiene</h4><p>Don't paste keys into a shared notebook. In Colab use the <b>Secrets</b> panel (<code>userdata.get("SERPER_API_KEY")</code>); locally use environment variables or a <code>.env</code> file that's never committed.</p></div>
+  </div>
+  <div class="demo">
+   <h4><span>Checklist: tick each key as you get it</span><span class="small muted" id="keyN"></span></h4>
+   <div class="keys" id="keys"></div>
+  </div>
+ </div>
+</section>
+
+<!-- TOOL -->
+<section class="band" id="tool">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 3 · Your first custom tool</p>
+   <h2>"The tools we want are often not given to us by default, so we write functions for them"</h2>
+   <p class="lead">Put <code>@tool</code> on a Python function and smolagents turns it into a tool. The <b>name, type hints and docstring</b> become the tool description the LLM reads, so write them carefully. The tool takes <b>coordinates</b>, which is why the task gives Pune as latitude/longitude: "if we don't, the agent will have a hard time".</p>
+  </div>
+  <div class="two">
+   <div class="term" id="toolCode"></div>
+   <div class="demo">
+    <h4><span>Try it: the same maths, in your browser</span></h4>
+    <label class="field"><span>Destination</span><select id="dest"></select></label>
+    <label class="field"><span>Cruising speed: <b id="spdV">750</b> km/h</span><input type="range" id="spd" min="500" max="950" step="10" value="750"></label>
+    <div class="answer" id="toolOut"></div>
+    <p class="small muted">Great-circle (haversine) distance on a sphere of radius 6,371 km, +10% for indirect routes, +1 h for take-off and landing, exactly as in the notebook. <span class="muted">(The lecture described it as √(Δx²+Δy²); the code actually uses haversine, which is correct on a globe.)</span></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- SINGLE -->
+<section class="band alt" id="single">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 4 · Attempt 1: one agent does everything</p>
+   <h2>It works, sometimes, and Langfuse shows how much it struggled</h2>
+  </div>
+  <div class="two">
+   <div class="term" id="singleCode"></div>
+   <div>
+    <ul class="clean">
+     <li>The agent searched, converted place names to coordinates itself, called the travel tool and built a <b>pandas DataFrame</b> (allowed via <code>additional_authorized_imports=["pandas"]</code>).</li>
+     <li>Result: locations, coordinates, travel times of ~11.9–12.2 h to Pune, and stadiums, some clearly <b>hallucinated</b>.</li>
+     <li>Runs differed per student: from one minute to 7–8 minutes; some errored.</li>
+     <li>In Langfuse, students saw <b>2 to 65 observation levels</b> (spans). "65–70 are actually needed to solve this; otherwise answers won't be good."</li>
+     <li>Spans showed many <code>GoogleSearchTool</code> calls, the custom tool (listed as "SimpleTool"), occasional <code>visit_webpage</code> errors the agent recovered from, and tokens per call (e.g. 3,206 in + 676 out).</li>
+    </ul>
+    <div class="say"><h4>Errors are part of the loop</h4><p>"When an agent visits a web page and can't parse it, it gets an error, but it doesn't stop there. It goes into the thought-action-observation loop again and usually resolves the error on its own."</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- PLANNING -->
+<section class="band" id="planning">
+ <div class="wrap two even">
+  <div>
+   <p class="part">Part 5 · Attempt 2: add planning and a detailed prompt</p>
+   <h2>Better answers from two small changes</h2>
+   <ul class="clean">
+    <li><code>agent.planning_interval = 4</code>: a planning step at the start and then every 4 steps. The agent writes down known facts, facts to look up, and a step-by-step plan, then updates it as it learns.</li>
+    <li>A persona and instructions prepended to the task: "You're an expert analyst. You make comprehensive reports after visiting many websites. Don't hesitate to search for many queries at once in a for loop. For each data point, visit the source URL to confirm numbers."</li>
+   </ul>
+   <p>Result: hallucinated stadiums gone, "not available" where none exist, and real grounds like <b>Lord's</b> and <b>Edgbaston</b>. It takes longer, though.</p>
+   <p class="note">Precisely: <code>planning_interval</code> is <i>how often</i> the agent re-plans (every N steps), not a fixed number of extra loops.</p>
+  </div>
+  <div class="term" id="planView"></div>
+ </div>
+</section>
+
+<!-- WHY -->
+<section class="band alt" id="why">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 6 · Why multiple agents?</p>
+   <h2>One context holding everything vs separate memories that only share final answers</h2>
+   <p class="lead">Students answered "specialization" and "parallel execution". The instructor added the token argument: every observation is appended to the agent's memory, and an LLM has a limited <b>context window</b>. Overloaded context → lost information → <b>hallucination</b>, plus higher <b>cost</b> and <b>latency</b>.</p>
+  </div>
+  <div class="demo">
+   <h4><span>Try it: add sub-tasks and watch the contexts</span><span class="small muted">each block ≈ 1,000 tokens (illustrative)</span></h4>
+   <label class="field"><span>Sub-tasks: <b id="stV">3</b></span><input type="range" id="st" min="1" max="6" value="3"></label>
+   <div class="vs" style="margin-top:8px">
+    <div class="ctxcol"><h4>Single agent</h4><div class="tstack" id="ctxSingle"></div><p class="small" id="ctxSingleT"></p></div>
+    <div class="ctxcol"><h4>Manager + specialists</h4><div class="tstack" id="ctxMulti"></div><p class="small" id="ctxMultiT"></p></div>
+   </div>
+   <p class="small muted" style="margin:8px 0 0"><i class="tk s" style="display:inline-block;width:14px;height:10px;vertical-align:middle"></i> system prompt · <i class="tk " style="display:inline-block;width:14px;height:10px;vertical-align:middle"></i> tool observations · <i class="tk o" style="display:inline-block;width:14px;height:10px;vertical-align:middle"></i> a specialist's final answer.</p>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+   <div class="card good"><h4>The two reasons, as the instructor summarised</h4><ol class="steps"><li><b>Separate memories</b> → fewer tokens per context → lower cost, lower latency, less hallucination.</li><li><b>Focus</b> → each agent works on its core task with fewer tools → more performant. Plus: the manager's own loop re-checks the specialist's answer.</li></ol></div>
+   <div class="card"><h4>From the chat</h4><ul class="clean"><li><b>"Won't the combined memory cause hallucination?"</b> No: each agent has its own context; the manager receives only the web agent's <b>final answer</b>, not its whole thinking. <span class="muted">(Separate contexts, not necessarily separate models: you could use the same model for both.)</span></li><li><b>"Can agents run in parallel?"</b> Yes: fetch in parallel, merge after (shown later with CrewAI).</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<!-- TEAM -->
+<section class="band" id="team">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 7 · Attempt 3: a manager agent with a managed web agent</p>
+   <h2>Two code agents, two different models, and an automatic check on the final map</h2>
+  </div>
+  <div class="two">
+   <div>
+    <div class="team">
+     <div class="agbox mgr"><b>manager_agent</b> · CodeAgent · <span class="muted">GPT-4o</span><div class="tools"><span>calculate_cargo_travel_time</span><span>final_answer</span><span>imports: geopandas, plotly, shapely, pandas, numpy, kaleido…</span><span>planning_interval=5</span><span>max_steps=15</span></div>
+      <div class="sub" style="margin-top:10px"><div class="agbox"><b>web_agent</b> · CodeAgent · <span class="muted">Qwen2.5-Coder-32B via Together</span><div class="tools"><span>GoogleSearchTool (Serper)</span><span>VisitWebpageTool</span><span>calculate_cargo_travel_time</span><span>final_answer</span><span>max_steps=10</span></div><p class="small" style="margin:6px 0 0">description: "Browses the web to find information"</p></div></div>
+     </div>
+    </div>
+    <p class="small muted">This is what <code>manager_agent.visualize()</code> prints, drawn as boxes. The web agent's <b>name</b> and <b>description</b> matter: the manager sees it as a tool it can call, and decides when to use it from that description.</p>
+    <ul class="clean">
+     <li><b>Why GPT-4o for the manager?</b> Managing plus plotting is harder; Qwen also works, "but GPT gives better results here". Open-model alternatives the instructor suggested: Llama 70B or larger Qwen models.</li>
+     <li><b>Few-shot for plotting</b>: the task includes an example <code>px.scatter_map(...)</code> snippet and asks for at least 6 points, colour by travel time, saved to <code>saved_map.png</code>.</li>
+    </ul>
+   </div>
+   <div>
+    <div class="term" id="teamCode"></div>
+    <div class="card" style="margin-top:12px"><h4><code>final_answer_checks</code>: a validator before stopping</h4><p>Before the manager's answer is accepted, <code>check_reasoning_and_plot</code> sends the agent's steps <b>and the saved image</b> to GPT-4o: "Check that the reasoning process and plot are correct… write PASS or FAIL. Don't be harsh. To pass, a plot should be made using px.scatter_map." If it says FAIL, an exception is raised and the agent keeps working.</p></div>
+   </div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+   <div class="card"><h4>What happened in class</h4><p>The manager wrote its own plan ("facts given, facts to look up, plan of action"), delegated to the web agent, hit errors (a <b>422 client error</b> from the inference provider, from token limits), recovered, and after ~15 steps produced a map with six points, including Alnwick Castle and Edgbaston. Langfuse showed <b>52 observation levels</b> and an OpenAI cost of about <b>$0.79</b>.</p></div>
+   <div class="card"><h4>Debugging with traces</h4><p>Langfuse highlights failed spans; most errors were the same provider error. Fixes: switch the inference provider, set <code>max_tokens</code>, or upgrade to Hugging Face PRO (~$9/month, more inference credits). "If you build this for a client, these errors will come all the time; have an evaluation platform, note them, fix them one by one."</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- EVAL -->
+<section class="band alt" id="eval">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 8 · From observability to evaluation: LLM-as-a-judge in Langfuse</p>
+   <h2>Pick a metric, and a stronger model scores every trace automatically</h2>
+  </div>
+  <div class="two">
+   <div>
+    <ol class="steps">
+     <li>Langfuse → <b>Evaluation → LLM-as-a-Judge</b>.</li>
+     <li>Set a <b>default model</b> (add your OpenAI key; the class used GPT-4.1): the judge is a bigger LLM evaluating your outputs.</li>
+     <li><b>Set up evaluator</b>: choose a metric, from Langfuse's own or from <b>Ragas</b> (an open-source eval library Langfuse partners with). The class picked <b>Helpfulness</b> (free plan: one at a time).</li>
+     <li>Map variables: which trace fields are the <i>input</i> and the <i>generation</i>.</li>
+     <li>Run on <b>new and existing traces</b>. Every future trace is scored automatically, with a score and the judge's reasoning.</li>
+    </ol>
+    <div class="say"><h4>How the instructor's company uses it</h4><p>"For an agentic project we subscribe to Langfuse and share the dashboard with the client. First we agree the evaluation metrics with the client; then everything is automated." For enterprises needing data privacy: call <b>private LLMs</b> hosted in the client's Azure/AWS/GCP; the agent code stays the same.</p></div>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: what the judge sees and returns</span><span class="small muted">illustrative</span></h4>
+    <div class="seg" id="evSeg" role="group" aria-label="Metric" style="margin-bottom:8px"><button data-m="0" class="on">Helpfulness</button><button data-m="1">Hallucination</button><button data-m="2">Relevance</button></div>
+    <div class="term" id="evView"></div>
+   </div>
+  </div>
+  <p class="note">Choose metrics that fit the problem: "Helpfulness" (friendly, engaging) is a poor fit for a mapping task, as the instructor admitted; correctness or hallucination would fit better. A judge is itself an LLM, so spot-check its scores against human judgement.</p>
+ </div>
+</section>
+
+<!-- BROWSER -->
+<section class="band" id="browser">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 9 · Browser agents</p>
+   <h2>An agent whose tools are a real web browser, like a simple OpenAI Operator</h2>
+   <p class="lead">Run locally (not in Colab): <code>python browser_agent.py</code> with <code>OPENAI_API_KEY</code> exported. It opens Chrome and, with nobody touching it, went to Pixabay for Harry Potter images, then to Wikipedia, scrolled, and answered: "a young wizard with round glasses, unkempt black hair, bright green eyes, a lightning-shaped scar".</p>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4><span>Try it: step through the run</span><span id="brStep" class="small muted"></span></h4>
+    <div class="browser"><div class="burl" id="brUrl"></div><div class="pg" id="brPg"></div></div>
+    <div class="term" id="brCode" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:10px"><button id="brNext">Next step</button><button id="brReset" class="ghost">Reset</button></div>
+   </div>
+   <div>
+    <h3 style="margin-top:0">How it's built</h3>
+    <ul class="clean">
+     <li><b>Selenium WebDriver</b> automates the browser; <b>helium</b> is a simpler layer on top (<code>go_to</code>, <code>click("Top products")</code>, <code>scroll_down(1200)</code>).</li>
+     <li>Custom tools: <code>search_item_ctrl_f</code> (find text on the page), <code>go_back</code>, <code>close_popups</code>.</li>
+     <li>A <b>step callback</b> takes a <b>screenshot</b> after each step and attaches it to memory (deleting older ones to save tokens), with the current URL. A vision model (GPT-4o) reads the screenshot.</li>
+     <li>Long instructions teach helium usage: "Never try to log in", "close pop-ups with the tool", "proceed in several steps".</li>
+    </ul>
+    <div class="card bad"><h4>Limits</h4><p>Sites protected by Cloudflare and bot detection are "very, very difficult" to get through. And a browser agent reads untrusted pages, a prime target for prompt injection, so keep it away from logged-in accounts.</p></div>
+    <div class="class"><h4>Next lecture</h4><p><b>Agentic RAG with LlamaIndex</b>: what RAG is, how agentic RAG differs, and a Colab project. Lectures will run longer from here (LlamaIndex, LangGraph).</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- INTERVIEW -->
+<section class="band alt" id="interview">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Interview prep</p>
+   <h2>Questions you should be able to answer after this lecture</h2>
+  </div>
+  <div class="two">
+   <div>
+    <div class="flash">
+     <div class="fc"><div class="q" id="fcQ"></div><div class="a" id="fcA" hidden></div></div>
+     <div class="row"><button id="fcShow">Show answer</button><button id="fcNext" class="ghost">Next card</button><span class="small muted" id="fcN"></span></div>
+    </div>
+    <div class="card"><h4>One-line summary</h4><p>Custom tools via <code>@tool</code>; planning via <code>planning_interval</code>; multi-agent via <code>managed_agents</code> (separate memories, only final answers flow up); validation via <code>final_answer_checks</code>; quality via LLM-as-judge on traces; browsing via helium/Selenium + screenshots.</p></div>
+   </div>
+   <div id="qaList"></div>
+  </div>
+  <h3>Glossary</h3>
+  <div class="scroll"><table class="stack" id="gloss"><thead><tr><th>Term</th><th>Plain meaning</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><p><b>Study notes.</b> A visual explanation of Lecture 06 of the Vizuara AI Agents 10-Day Bootcamp, written from the lecture recording and the course's public notebooks. Outputs are illustrative; smolagents and Langfuse change quickly. Continue with <a href="instructor.html">how I'd teach it</a>, or go back to <a href="../index.html">the bootcamp index</a>.</p></div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

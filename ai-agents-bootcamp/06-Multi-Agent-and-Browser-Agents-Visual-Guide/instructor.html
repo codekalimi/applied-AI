@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-Agent Design: When to Split, How to Prove It</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* VOICE a teacher's notebook: direct, first person, one idea at a time
+   IDEA climb from one agent to a calibrated multi-agent system, adding a rung only when needed
+   PICTURE the stack of practices added rung by rung, plus pattern diagrams and two calculators
+   COLOUR same sky / ink / orange system as the rest of the course
+   TYPE Outfit 600 + Inter
+   LAYOUT ladder rail left + growing stack right on laptop; stacked on phone */
+.ctx{display:grid;gap:6px}
+.ctxrow{display:grid;grid-template-columns:8em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
+.ctxrow .t{height:18px;background:var(--panel);border-radius:5px;overflow:hidden}
+.ctxrow .t i{display:block;height:100%;background:var(--sky);transition:width .4s}
+.ctxrow .t i.o{background:var(--orange)}
+.ctxrow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kv dd,.complaint{overflow-wrap:anywhere}
+.ladder{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,3vw,32px);background:var(--bg);color:var(--ink);border-radius:16px;padding:clamp(14px,2.4vw,26px)}
+.rungs{display:grid;gap:6px;align-content:start}
+.rung{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:8px;align-items:center;text-align:left;background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-height:48px;font:600 15px Inter,sans-serif;cursor:pointer}
+.rung .lv{font:600 14px Outfit,Inter,sans-serif;color:var(--soft)}
+.rung.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.rung.on .lv{color:var(--orangeink)}
+.rung.done{border-color:var(--sky)}
+.pipe{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.chip{border:1.5px dashed var(--line);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--soft);transition:all .35s}
+.chip.act{border-style:solid;border-color:var(--sky);color:var(--ink);background:light-dark(#e6f4fc,#0f2c44)}
+.chip.new{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f);color:var(--ink);font-weight:600}
+.complaint{font:600 clamp(20px,2.4vw,26px)/1.25 Outfit,Inter,sans-serif;margin:0 0 12px}
+.complaint::before{content:"\201C";color:var(--orange)}
+.complaint::after{content:"\201D";color:var(--orange)}
+.kv{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 14px;font-size:15px}
+.kv dt{font-weight:600;color:var(--soft)}
+.kv dd{margin:0}
+.meter{height:10px;background:var(--panel);border-radius:99px;overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--orange);border-radius:99px;transition:width .5s}
+@media(max-width:860px){.ladder{grid-template-columns:minmax(0,1fr)}.rungs{grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr))}}
+.rolecard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.rolecard{grid-template-columns:minmax(0,1fr)}}
+.week{border-left:4px solid var(--sky);padding:4px 0 4px 16px;margin-bottom:16px}
+.week h4{margin-bottom:4px}
+.big2{font:600 clamp(26px,3.2vw,36px)/1.1 Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timeline{display:grid;gap:8px}
+.tl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:8px}
+.tl b{font:600 18px Outfit,Inter,sans-serif;color:var(--orangeink);white-space:nowrap}
+.q5{display:grid;gap:4px}
+.rec{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.rec span{border:1.5px solid var(--orange);border-radius:99px;padding:6px 12px;font-weight:600;font-size:14px;background:light-dark(#fff4ec,#2a1a0f)}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">How I'd teach it</span>
+  <nav class="nav" id="nav">
+    <a href="../index.html">Bootcamp</a><a href="index.html">Lesson notes</a><a href="#ladder">The ladder</a><a href="#principles">Patterns</a><a href="#levels">Level by level</a><a href="#chooser">Split or not?</a><a href="#calc">Cost & latency</a><a href="#debug">Failure modes</a><a href="#judge">Trust the judge?</a><a href="#roles">By role</a><a href="#beyond">Beyond the lecture</a><a href="#script">Interview script</a><a href="#plan">Homework</a><a href="#drill">Drills</a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="ladder">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>Multi-agent is a cost you pay for a reason, not a feature you add for fun.</h1>
+    <p class="lead" style="margin-top:14px">The lecture shows why splitting helps: separate memories, focused agents. I'd add the other half: <b>when not to split</b>, which <b>orchestration pattern</b> fits, what it does to <b>cost and latency</b>, and how to know your LLM judge is telling the truth. Climb the ladder: each rung is added only when the previous one hits a real wall.</p>
+   </div>
+   <div class="box">
+    <h4>The rule to memorize</h4>
+    <p style="font-size:18px">Make <b>one agent</b> as good as you can first (tools, prompt, planning, checks). Split only when <b>context size</b>, <b>tool count</b>, <b>parallelism</b> or <b>different models/permissions</b> force you to.</p>
+    <p class="small muted">Interviewers love candidates who say "I'd start with a single agent" and can name the signal that would change their mind.</p>
+   </div>
+  </div>
+  <div class="ladder">
+   <div class="rungs" id="rungs" role="tablist" aria-label="Levels"></div>
+   <div>
+    <div class="small muted" id="lvTitle"></div>
+    <p class="complaint" id="lvComplaint"></p>
+    <div class="pipe" id="pipe"></div>
+    <dl class="kv" id="lvKv"></dl>
+    <div class="grid2" style="margin-top:14px">
+     <div><span class="small muted">Answer quality</span><div class="meter"><i id="mQ"></i></div></div>
+     <div><span class="small muted">System complexity</span><div class="meter"><i id="mC" style="background:var(--sky)"></i></div></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button id="lvPrev" class="ghost">Previous rung</button><button id="lvNext">Climb →</button></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band" id="principles">
+ <div class="wrap">
+  <p class="part">Lesson zero · Orchestration patterns</p>
+  <h2>"Multi-agent" isn't one design. Five shapes cover almost every system</h2>
+  <p class="lead">The lecture used the <b>manager → worker</b> shape. Click a pattern to see when it fits and what it costs.</p>
+  <div class="seg" id="patSeg" role="group" aria-label="Pattern" style="margin:14px 0"></div>
+  <div class="two">
+   <div class="term" id="patDiag" style="font:14px/1.5 ui-monospace,Menlo,monospace;background:var(--code);color:var(--codeink);border-radius:10px;padding:14px;white-space:pre;overflow:auto"></div>
+   <div class="card" id="patCard"></div>
+  </div>
+  <div class="two even" style="margin-top:16px">
+   <div class="analogy"><h4>My analogy: a newsroom</h4><p>An <b>editor</b> (manager) assigns stories to <b>reporters</b> (workers) who research separately, so their notes never mix. Reporters can work <b>in parallel</b>. A <b>fact-checker</b> (validator, like <code>final_answer_checks</code>) reviews before print. But a newsroom for a single tweet is absurd: hand-offs cost time and lose detail. Same with agents.</p></div>
+   <div class="say"><h4>The real reason splitting works</h4><p>It's <b>context engineering</b>. A worker starts with a clean, small context, and returns a compressed result. The manager's context stays readable. That's the same reason the lecture's single agent improved with planning: less noise per decision.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="levels">
+ <div class="wrap">
+  <p class="part">Level by level</p>
+  <h2>Each rung: why you'd add it, what it costs, how you'd measure it</h2>
+  <div id="levelCards" style="margin-top:18px"></div>
+ </div>
+</section>
+
+<section class="band" id="chooser">
+ <div class="wrap">
+  <p class="part">Decision tool</p>
+  <h2>Should you split this into multiple agents?</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="demo"><div class="q5" id="q5"></div></div>
+   <div>
+    <h3 style="margin-top:0">Recommended</h3>
+    <div class="rec" id="recChips"></div>
+    <div class="answer" id="recWhy"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="calc">
+ <div class="wrap">
+  <p class="part">The cost & latency calculator</p>
+  <h2>Splitting saves context, but adds calls. Parallelism saves time, not tokens</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="demo">
+    <label class="field"><span>Sub-tasks: <b id="kV">4</b></span><input type="range" id="k" min="1" max="10" value="4"></label>
+    <label class="field"><span>Steps per sub-task: <b id="sV">6</b></span><input type="range" id="s" min="2" max="20" value="6"></label>
+    <label class="field"><span>Tokens added per step: <b id="tV">1500</b></span><input type="range" id="t" min="200" max="5000" step="100" value="1500"></label>
+    <label class="field"><span>System prompt tokens: <b id="pV">3000</b></span><input type="range" id="p" min="500" max="8000" step="250" value="3000"></label>
+    <label class="field"><span>Seconds per LLM call: <b id="lV">4</b></span><input type="range" id="l" min="1" max="15" value="4"></label>
+    <label class="chk" style="display:flex"><input type="checkbox" id="par" checked> <span>Run workers in parallel</span></label>
+   </div>
+   <div>
+    <div class="ctx" id="cOut"></div>
+    <div class="answer" id="cMsg"></div>
+    <p class="note">Single agent: k×s steps in one growing context. Multi: k workers of s steps each (own context) + a manager making ~k+2 calls whose context grows by a ~300-token summary per worker. Input tokens only; illustrative.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="debug">
+ <div class="wrap">
+  <p class="part">Failure modes</p>
+  <h2>How multi-agent systems break, and what you'd see in the trace</h2>
+  <div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Failure</th><th>What the trace shows</th><th>Fix</th></tr></thead><tbody id="dbgRows"></tbody></table></div>
+ </div>
+</section>
+
+<section class="band alt" id="judge">
+ <div class="wrap">
+  <p class="part">The part most courses skip</p>
+  <h2>Can you trust your LLM judge? Measure it against humans first</h2>
+  <p class="lead">An LLM judge is a model too, so it has biases (verbosity, position, self-preference) and errors. Before you trust its dashboard, label a sample yourself and compare. Move the sliders: how often does the judge agree with you?</p>
+  <div class="two" style="margin-top:16px">
+   <div class="demo">
+    <label class="field"><span>Traces you hand-labelled: <b id="jnV">50</b></span><input type="range" id="jn" min="10" max="200" step="10" value="50"></label>
+    <label class="field"><span>Truly bad answers among them: <b id="jbV">20</b>%</span><input type="range" id="jb" min="5" max="60" step="5" value="20"></label>
+    <label class="field"><span>Judge catches bad answers (recall): <b id="jrV">70</b>%</span><input type="range" id="jr" min="30" max="100" step="5" value="70"></label>
+    <label class="field"><span>Judge wrongly flags good answers: <b id="jfV">10</b>%</span><input type="range" id="jf" min="0" max="40" step="5" value="10"></label>
+   </div>
+   <div>
+    <div class="scroll"><table class="stack" id="cm"><thead><tr><th></th><th>Judge says bad</th><th>Judge says good</th></tr></thead><tbody></tbody></table></div>
+    <div class="answer" id="jMsg"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="roles">
+ <div class="wrap">
+  <p class="part">Which job are you aiming for?</p>
+  <h2>Same lecture, three different jobs</h2>
+  <div class="seg" id="roleSeg" role="group" aria-label="Role" style="margin:14px 0 16px"><button data-r="0" class="on">Applied AI Engineer</button><button data-r="1">AI Architect</button><button data-r="2">AI Infrastructure Engineer</button></div>
+  <div class="rolecard" id="roleBody"></div>
+ </div>
+</section>
+
+<section class="band alt" id="beyond">
+ <div class="wrap">
+  <p class="part">What I'd add to the lecture</p>
+  <h2>Ten multi-agent and evaluation topics interviewers ask about</h2>
+  <div class="grid2" id="beyondCards" style="margin-top:16px"></div>
+ </div>
+</section>
+
+<section class="band" id="script">
+ <div class="wrap">
+  <p class="part">Interview script</p>
+  <h2>45 minutes: "Design a research assistant that writes competitor reports from the web for a sales team."</h2>
+  <p class="lead">A natural multi-agent problem. The strong answer still starts with one agent.</p>
+  <div class="two" style="margin-top:16px">
+   <div class="timeline" id="tl"></div>
+   <div>
+    <div class="card good" style="margin-bottom:14px"><h4>Phrases that signal seniority</h4><ul class="clean">
+     <li>"V1 is one agent with search, fetch and a planner; I'd split when per-competitor research blows the context."</li>
+     <li>"Workers return structured summaries with source URLs, not raw pages."</li>
+     <li>"Workers run in parallel with a per-worker step and token budget."</li>
+     <li>"A citation checker validates every claim against its source before the report is accepted."</li>
+     <li>"I calibrate the LLM judge on 100 hand-labelled reports before trusting it."</li>
+    </ul></div>
+    <div class="card bad"><h4>Traps candidates fall into</h4><ul class="clean">
+     <li>Drawing eight agents before defining the output.</li>
+     <li>Passing whole transcripts between agents.</li>
+     <li>No budgets: a loop between manager and worker runs all night.</li>
+     <li>Trusting a judge they never validated.</li>
+     <li>Ignoring prompt injection from scraped pages.</li>
+    </ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="plan">
+ <div class="wrap">
+  <p class="part">Your homework, as I'd assign it</p>
+  <h2>This week: one task, single vs multi-agent, measured</h2>
+  <div class="two even" style="margin-top:16px">
+   <div id="weeks"></div>
+   <div>
+    <div class="card" style="margin-bottom:14px"><h4>What your write-up should show</h4><ul class="clean">
+     <li>Per variant (single, single+planning, manager+worker): success rate over 10 runs, steps, tokens, latency, cost.</li>
+     <li>One trace screenshot of a failure and your diagnosis.</li>
+     <li>Your judge's agreement with your own labels.</li>
+     <li>A one-paragraph recommendation: which design you'd ship, and why.</li>
+    </ul></div>
+    <div class="say"><h4>The lesson students discover</h4><p>Very often single-agent-plus-planning beats the multi-agent version on cost and is close on quality. Sometimes multi-agent wins clearly. You only know by measuring, and that measurement is the interview story.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="drill">
+ <div class="wrap">
+  <p class="part">Drills</p>
+  <h2>Scenario questions: split, pattern, and proof</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="flash">
+    <div class="fc"><div class="q" id="dQ"></div><div class="a" id="dA" hidden></div></div>
+    <div class="row"><button id="dShow">Reveal my answer</button><button id="dNext" class="ghost">Next scenario</button><span class="small muted" id="dN"></span></div>
+   </div>
+   <div class="card"><h4>How to practise</h4><ol class="steps"><li>Answer out loud in under 60 seconds.</li><li>Say <b>single or multi</b>, and which <b>pattern</b>.</li><li>Name the <b>metric</b> that would prove your choice.</li></ol></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><p><b>Companion page.</b> The <a href="index.html">lesson notes</a> follow Lecture 06 of the Vizuara AI Agents bootcamp closely; this page is my own teaching take for Applied AI, Architect and Infrastructure interviews. Numbers are illustrative. Back to <a href="../index.html">the bootcamp index</a>.</p></div>
+</footer>
+<script src="instructor.js"></script>
+</body>
+</html>
