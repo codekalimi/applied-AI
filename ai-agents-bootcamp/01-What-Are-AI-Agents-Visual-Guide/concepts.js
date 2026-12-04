@@ -90,3 +90,65 @@ window.CONCEPTS = [
  hook: "The new assistant: remembers your tea order, checks with you before paying bills."
 }
 ];
+
+/* Analogy pictures (drawn with shared/illustrations.js). */
+{
+const P = {
+ "ai-agent": {
+  alt: "You give a travel agent a goal; the agent checks flights, calls hotels, adjusts when something is full, remembers you are vegetarian, and comes back with a plan, asking you before paying.",
+  key: [["Your goal: Spain, 10 days, ₹2 lakh", "point A → point B"], ["Checking flights and calling hotels", "planning and using tools"], ["\"Hotel full, try another\"", "decisions based on what it observes"], ["Remembers you're vegetarian", "memory"], ["\"OK to pay?\"", "human in the loop before risky actions"]],
+  draw: I => [
+   I.person(54, 150, {c: "sky", label: "You"}), I.bubble(14, 26, 200, 56, ["\"Spain, 10 days,", "under ₹2 lakh\""], {size: 13.5}),
+   I.arrow(96, 150, 176, 150, {accent: true}),
+   I.person(220, 160, {c: "orange", label: "Travel agent"}),
+   I.box(300, 20, 282, 196, "Works through it", {accent: true}),
+   ...["✈ checks flights", "🏨 calls hotels: full → next one", "🥗 remembers: vegetarian", "❓ \"OK to pay?\" asks you"].map((t, i) => I.text(318, 66 + i * 38, t, {size: 14, anchor: "start"})),
+   I.arrow(440, 220, 440, 244), I.tag(440, 262, "booked plan = point B", {w: 170})
+  ]},
+ "tools": {
+  alt: "A mechanic's knowledge is useless without a toolbox; they pick the right tool for each job: a spanner, not a hammer, for a spark plug.",
+  key: [["Mechanic's knowledge", "the LLM: knows a lot but can't touch anything"], ["Toolbox", "the tools: search, calculator, APIs, databases"], ["Picking the spanner, not the hammer", "the model choosing the right tool from descriptions"]],
+  draw: I => [
+   I.person(80, 150, {c: "sky", label: "Mechanic = LLM"}), I.bubble(30, 30, 160, 50, ["\"Need to fix", "the spark plug\""], {size: 13}),
+   I.arrow(122, 150, 196, 150, {accent: true}),
+   I.box(200, 70, 380, 160, "Toolbox = tools", {accent: true}),
+   ...[["Search", false], ["Calculator", false], ["Spanner", true], ["Hammer", false]].map(([t, on], i) => [`<rect x="${220 + i * 88}" y="120" width="76" height="60" rx="8" class="${on ? "box-o" : "box"}"/>`, I.text(258 + i * 88, 150, t, {size: 13, weight: on ? 700 : null})]),
+   I.tick(434, 204), I.text(390, 270, "right tool for the job", {size: 14, weight: 600})
+  ]},
+ "agency-levels": {
+  alt: "Restaurant staff with increasing freedom: a trainee follows the recipe exactly, a cook chooses the next dish, a senior cook tastes and adjusts, and a head chef hires extra cooks.",
+  key: [["Trainee follows the recipe", "☆☆☆ simple processor: the LLM controls nothing"], ["Cook picks the next dish", "★☆☆ router: chooses a branch"], ["Senior cook tastes and adjusts", "★★☆ to ★★★ tool caller and multi-step agent: loops until done"], ["Head chef hires helpers", "★★★ multi-agent: starts other agents"]],
+  draw: I => [
+   ...[["Trainee", "follows recipe", "☆☆☆"], ["Cook", "picks next dish", "★☆☆"], ["Senior cook", "tastes, adjusts", "★★☆"], ["Head chef", "hires helpers", "★★★"]].map(([n, d, st], i) => [
+     `<rect x="${30 + i * 140}" y="${240 - (i + 1) * 36}" width="120" height="${(i + 1) * 36}" rx="8" class="${i === 3 ? "box-o" : "box"}"/>`,
+     I.person(90 + i * 140, 196 - (i + 1) * 36, {c: i === 3 ? "orange" : "sky"}),
+     I.text(90 + i * 140, 262, n, {size: 14, weight: 600}), I.text(90 + i * 140, 284, d, {size: 12, cls: "t soft"}),
+     I.text(90 + i * 140, 222, st, {size: 14})
+   ]),
+   I.text(140, 26, "more decisions by the LLM →", {size: 14, weight: 600})
+  ]},
+ "planning": {
+  alt: "A student makes a study timetable, takes a mock test, sees weak trigonometry, and changes the plan to spend two more days on it.",
+  key: [["Study timetable", "the plan: the goal broken into steps"], ["Mock test", "observing results"], ["Weak trigonometry", "an observation that disagrees with the plan"], ["Two more days on it", "the decision: re-plan based on what was seen"]],
+  draw: I => [
+   I.box(18, 24, 180, 220, "Timetable"), ...["Ch 1–5", "Revision", "Mock test", "Exam"].map((t, i) => I.text(40, 66 + i * 40, (i + 1) + ". " + t, {size: 14, anchor: "start"})),
+   I.arrow(202, 134, 244, 134),
+   I.box(248, 74, 150, 120, "Mock test"), I.text(323, 128, "Trigonometry", {size: 13.5}), I.text(323, 154, "weak!", {size: 15, weight: 700}),
+   I.arrow(402, 134, 444, 134, {accent: true}),
+   I.box(448, 24, 134, 220, "New plan", {accent: true}), ...["Ch 1–5", "+2 days trig", "Revision", "Exam"].map((t, i) => I.text(462, 66 + i * 40, t, {size: 14, anchor: "start", weight: i === 1 ? 700 : null})),
+   I.tag(300, 270, "plan → observe → decide → re-plan", {w: 260})
+  ]},
+ "hitl-memory": {
+  alt: "A new personal assistant remembers you take tea without sugar and that Monday meetings run long, but checks with you before paying a big bill.",
+  key: [["Remembering tea without sugar", "long-term memory: preferences across sessions"], ["Remembering Monday meetings run long", "memory of past events"], ["Checking before paying a big bill", "human in the loop before risky or irreversible actions"]],
+  draw: I => [
+   I.person(300, 150, {c: "orange", label: "Assistant = agent"}),
+   I.box(18, 30, 220, 140, "Remembers", {accent: true}), I.text(36, 82, "☕ tea, no sugar", {size: 14, anchor: "start"}), I.text(36, 116, "📅 Monday meetings", {size: 14, anchor: "start"}), I.text(36, 140, "     run long", {size: 14, anchor: "start"}),
+   I.arrow(240, 110, 270, 130),
+   I.bubble(370, 30, 212, 56, ["\"Big bill: ₹50,000.", "OK to pay?\""], {accent: true, size: 13.5}),
+   I.person(540, 170, {c: "sky", label: "You"}), I.arrow(330, 150, 508, 158, {dash: true}),
+   I.tag(128, 214, "memory", {w: 90}), I.tag(450, 262, "check before risky actions", {w: 200})
+  ]}
+};
+window.CONCEPTS.forEach(c => { if (P[c.id]) c.picture = P[c.id]; });
+}
