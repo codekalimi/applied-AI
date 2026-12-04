@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Building Agents That Work</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Lesson 003 additions: the loop picture in the hero */
+.loop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch;position:relative}
+.ln{border:1.5px solid var(--line);border-radius:14px;padding:14px;background:var(--panel2);transition:all .35s}
+.ln b{display:block;font:600 20px Outfit,Inter,sans-serif}
+.ln span{display:block;font-size:14px;color:var(--soft);line-height:1.45}
+.ln.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.ln.exit{border-style:dashed}
+.back{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft);border-top:2px dashed var(--line);padding-top:10px}
+.back b{color:var(--orangeink)}
+@media(max-width:760px){.loop{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.term{font:13.5px/1.55 ui-monospace,Menlo,monospace;background:var(--code);color:var(--codeink);border-radius:10px;padding:12px 14px;min-height:120px;max-height:340px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.term .o{color:#8fd0f5}.term .t{color:#ffb070}.term .a{color:#9be3b0}.term .e{color:#ff8f8f}.term .d{color:#8a9bb0}
+.ctx{display:grid;gap:6px}
+.ctxrow{display:grid;grid-template-columns:5.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
+.ctxrow .t{height:18px;background:var(--panel);border-radius:5px;overflow:hidden}
+.ctxrow .t i{display:block;height:100%;background:var(--sky);transition:width .4s}
+.ctxrow .t i.o{background:var(--orange)}
+.ctxrow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">Building Agents</span>
+  <nav class="nav" id="nav">
+    <a href="../index.html">All lessons</a><a href="#map">Map</a><a href="#ota">Observe-Think-Act</a><a href="#ralph">Ralph</a><a href="#react">ReAct</a><a href="#plan">Plan &amp; Execute</a><a href="#compare">Compare</a><a href="#fs">File system</a><a href="#ckpt">Checkpoint</a><a href="#hitl">Human in loop</a><a href="#system">Paper → Code</a><a href="#appendix">Appendix</a><a href="#interview">Interview</a><a href="instructor.html"><b>How I'd teach it →</b></a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="map">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>An AI agent is just a while loop (an expensive one)</h1>
+    <p class="lead" style="margin-top:14px">Lesson 003 of Arpit Bhayani's Applied AI Masterclass, explained simply: the four loop patterns, the three things that make agents survive production (file state, checkpoints, humans), and a paper‑to‑code agent built live.</p>
+   </div>
+   <div class="box">
+    <h4>The whole lesson in three sentences</h4>
+    <p>An agent is <b>LLM calls inside a loop</b>: look at the situation, decide, act, look again, until the job is done or a step limit is hit. The patterns (Observe‑Think‑Act, Ralph, ReAct, Plan‑and‑Execute) are just <b>different shapes of that loop</b>, and real systems nest them. Production adds <b>memory on disk, checkpoints, idempotency and human approval</b>, because loops run long, crash and touch the real world.</p>
+   </div>
+  </div>
+  <div class="map">
+   <div class="maptitle"><h3 style="margin:0">The loop at the heart of every agent</h3><span class="small muted">Click a box to jump to its lesson</span></div>
+   <div class="loop" id="loop">
+    <a class="ln st" href="#ota" style="text-decoration:none;color:inherit"><b>Observe</b><span>Read what the agent can see: prompt, tool output, file content, errors, a web page's state</span></a>
+    <a class="ln st" href="#react" style="text-decoration:none;color:inherit"><b>Think</b><span>The LLM decides what to do next. In ReAct this thought is written down and kept</span></a>
+    <a class="ln st" href="#plan" style="text-decoration:none;color:inherit"><b>Act</b><span>Write something: a tool call, a file edit, a message, a patch</span></a>
+    <a class="ln st exit" href="#ckpt" style="text-decoration:none;color:inherit"><b>Done?</b><span>Completion criteria met (tests pass, "COMPLETE" printed) or max steps reached. Otherwise go around again</span></a>
+    <div class="back">↺ <b>Feedback loop:</b> every lap, mistakes from the last lap are visible and get corrected. A single LLM pass can't do that, which is why one-shot answers hallucinate.</div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap two even">
+  <div>
+   <p class="part">Start here</p>
+   <h2>What an agent actually is</h2>
+   <p>Definition from the notes: an agent <b>autonomously reasons, plans and takes actions to achieve a specific goal</b>. It uses <b>tools</b> (lesson 002), <b>memory</b> (for now, just the context window; lesson 004 goes deeper) and <b>multi-step reasoning</b>.</p>
+   <p>In code, that's literally <b>multiple LLM calls stuck in a while loop until the task is finished</b>. Arpit's tweet from the week before ("AI agent is just an expensive while loop") went viral because it's true. Claude Code and Google's Antigravity CLI are, underneath, nested while loops plus a great model and a great system prompt.</p>
+   <p>Why learn to write the loops yourself if SDKs do it? <b>Control, speed and tokens.</b> Arpit's team wrote one task as a plain while loop: about <b>12–13 seconds</b>. The same task through a general agent SDK took <b>about 2.5 minutes</b>. The SDK isn't bad; it just doesn't know the shortest path for your specific task.</p>
+  </div>
+  <div class="analogy">
+   <h4>Analogy: how you debug code</h4>
+   <p>You run the program. It crashes. You read the error, think, change a line, run it again. Crash, read, fix, run. You stop when it works, or when you give up and ask a colleague.</p>
+   <p>That's an agent. <b>Run = observe. Read and decide = think. Edit = act. "Works" = completion criteria. "Give up" = max steps. "Ask a colleague" = human in the loop.</b> Every pattern in this lesson is a variation of this.</p>
+   <p><b>Arpit's big message:</b> agents aren't magic, they're loops. What makes them good is engineering taste: how you nest the loops, what goes into the context, when to stop, and when to ask a human.</p>
+  </div>
+ </div>
+</section>
+
+<!-- OTA -->
+<section class="band alt" id="ota">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Pattern 1 · Observe-Think-Act (OTA)</p>
+   <h2>Look at the real result, think, act, repeat until it works</h2>
+   <p class="lead">The most basic agent loop. <b>Observe</b> = everything the agent can read (prompt, tool output, file content, errors). <b>Act</b> = everything it can write (tool call, file edit, message). Because it checks the real world every lap, errors get corrected at every step instead of a single wrong answer.</p>
+  </div>
+  <div class="two">
+   <div>
+    <div class="analogy"><h4>Analogy: a GPS that re-routes</h4><p>A paper map gives you one route and hopes for the best (single LLM pass). A GPS <b>observes</b> where you actually are every few seconds, <b>thinks</b> about the best next turn, <b>acts</b> by telling you, and re-routes when you miss an exit.</p></div>
+    <h3>The class demo: a code fixer</h3>
+    <ol class="steps">
+     <li><b>Observe:</b> run the file in a <b>subprocess</b>, capture stdout, stderr and the return code. Return code 0 means done.</li>
+     <li><b>Think:</b> prompt: <i>"You are an expert Python debugger. The following code is broken. It produced this error. Analyze the error and provide the complete fixed code, only inside triple backticks."</i></li>
+     <li><b>Act:</b> strip the code fences (the model doesn't always write <code>```python</code> the same way, so parse defensively) and overwrite the file.</li>
+     <li>Loop, with <b>max iterations = 3</b>. Always cap it, or you can loop forever.</li>
+    </ol>
+    <h3>Where you'll see OTA</h3>
+    <ul class="clean">
+     <li><b>Web scraping on dynamic pages:</b> observe a login wall, type credentials, observe pagination, click page 2…</li>
+     <li><b>QA testing:</b> test → observe errors → fix → repeat.</li>
+     <li><b>Debugging code:</b> run → observe → fix → repeat.</li>
+     <li><b>Dynamic forms:</b> choose option A, new fields appear, observe, fill, repeat.</li>
+    </ul>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: the OTA code fixer</span><span class="small muted">recreation of the class demo</span></h4>
+    <label class="field"><span>max_iterations = <b id="otaMaxV">3</b></span><input type="range" id="otaMax" min="1" max="5" value="3"></label>
+    <div class="row" style="margin:8px 0 10px"><button id="otaNext">Next step</button><button id="otaReset" class="ghost">Reset</button></div>
+    <div class="term" id="otaTerm"></div>
+    <p class="note">The buggy file has two bugs (a typo and a missing import). Each lap can only fix what the error message reveals, so it needs 3 laps. Set max to 2 and watch the agent give up.</p>
+   </div>
+  </div>
+  <div class="class">
+   <h4>From the class: what if the file is 10,000 lines long?</h4>
+   <ul class="clean">
+    <li>Sending the whole file every lap is wasteful. The error tells you the <b>line number</b>, so read only that region (<code>grep</code>, <code>head</code>/<code>tail</code>, about 10 lines above and 20 below), fix it, and patch only those lines.</li>
+    <li>If the fix needs code from elsewhere, the agent pulls it in on demand: <b>language servers (LSP)</b>, the "go to definition" engine in VS Code, or code knowledge-graph tools (a participant mentioned Graphify) exposed as tools. A participant noted Claude Code reportedly moved from an embedded vector store to <b>grep</b> because it worked better for code.</li>
+    <li>If the context isn't enough, the loop itself fixes that: the model says "I need more", and the next action expands what it reads.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- RALPH -->
+<section class="band" id="ralph">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Pattern 2 · The Ralph loop</p>
+   <h2>Wrap a coding agent in a dumb outer loop and keep memory on disk, not in the context</h2>
+   <p class="lead">Named after Ralph from The Simpsons. It's a <b>shell-level orchestration pattern</b>: wrap any CLI coding agent in a <code>while</code> loop and keep feeding it the same task file until the completion criteria are met. It treats the problem as <b>control flow, not reasoning</b>.</p>
+  </div>
+  <div class="two">
+   <div>
+<pre><code>while :; do
+  cat prompt.md | claude --continue     # or a fresh run each lap
+  # exit when the output says COMPLETE, or when ./test.sh exits 0
+done</code></pre>
+    <h3 style="margin-top:18px">The problem it solves</h3>
+    <p>When a coding agent stops is <b>probabilistic</b>:</p>
+    <ol class="steps">
+     <li>The agent exits when it <i>thinks</i> it's done, not when the tests pass.</li>
+     <li>Some agents need manual re-prompting ("continue…") to keep moving.</li>
+     <li>So <b>the engineer becomes the loop controller</b>, babysitting.</li>
+    </ol>
+    <p>Ralph replaces you with a loop and an explicit, checkable exit condition.</p>
+    <h3>The key idea: the repository is the memory</h3>
+    <p>Loop memory is <b>not inside the context window</b>. It's the <b>file system and git history</b>. Each lap gets a <b>fresh working space</b>: it re-reads the files the last lap changed. Full reset per lap, high simplicity, and the context never bloats. That's why it's good for <b>long-running</b> tasks.</p>
+    <div class="analogy"><h4>Analogy: a night-shift team with a logbook</h4><p>Workers change every shift and nobody remembers the last shift. But the <b>building itself</b> shows what's done, and the <b>logbook</b> (git history) says what changed. Each new worker reads the task sheet (prompt.md), looks around, does one more piece, and logs it. No one has to remember everything.</p></div>
+   </div>
+   <div>
+    <div class="demo">
+     <h4><span>spec.md: completion criteria are the whole trick</span></h4>
+<pre><code># Task
+Add unit tests for all public methods in `src/parser.py`.
+
+## Completion criteria
+- Test file exists at `tests/test_parser.py`
+- All tests pass with `pytest tests/test_parser.py`
+- Coverage of `src/parser.py` is above 80% (pytest --cov=src/parser)
+- Output the exact string `COMPLETE` when all criteria are satisfied
+
+## Constraints
+- Do not modify `src/parser.py`
+- Do not add any new dependencies beyond `pytest` and `pytest-cov`
+- Commit progress incrementally with descriptive messages</code></pre>
+     <p class="note">Notice the constraints: without "do not modify parser.py", an agent can make the tests pass by changing the code under test. An even safer exit condition is a script's exit code (<code>./test.sh</code> returns 0) rather than trusting the word "COMPLETE".</p>
+    </div>
+    <div class="demo" style="margin-top:14px">
+     <h4><span>Try it: context size per lap</span></h4>
+     <div class="seg" id="rSeg" role="group" aria-label="Mode" style="margin-bottom:10px"><button data-m="fresh" class="on">Fresh each lap (Ralph)</button><button data-m="cont">One long session (--continue)</button></div>
+     <div class="ctx" id="rCtx"></div>
+     <p class="note" id="rNote"></p>
+    </div>
+   </div>
+  </div>
+  <h3>The class demo: a code patcher that fixes one bug per lap</h3>
+  <div class="grid3">
+   <div class="card"><h4>Setup</h4><p>A file with <b>10 bugs</b>, pre-annotated as comments, as if a code-review agent had left them: missing <code>json</code> import, camelCase, possible divide-by-zero, a file left open…</p></div>
+   <div class="card"><h4>Each lap</h4><p>Re-read the file from disk. <i>"Identify ONE bug, fix only one thing, output a <b>unified diff</b>"</i> (with an example of the exact <code>--- a/file</code> / <code>+++ b/file</code> format). Apply with <code>git apply</code> (fall back to <code>patch</code>), then <code>git add</code>.</p></div>
+   <div class="card"><h4>Why diffs, not whole files?</h4><p>Diffs are small, reviewable and reversible: the accept/reject experience in Cursor or Windsurf. You keep a history of each change instead of the AI overwriting a whole file.</p></div>
+  </div>
+  <div class="class">
+   <h4>Loops inside loops: how you'd build your own Claude Code</h4>
+   <p><b>Ralph (outer)</b> → pick the next review comment and patch it → <b>cheap check</b> (linter, AST parse: is it even valid Python?) → <b>OTA (inner)</b>: run it, see errors, fix → repeat. Running code can be expensive, so check syntax first. Arpit: "this is the harness people keep talking about: a loop within a loop within a loop." It's also why people call the LLM a <b>compiler</b>: it compiles your natural-language intent into working code, step by step, with error feedback.</p>
+   <p class="small muted">Class Q&amp;A: <b>Ralph vs OTA?</b> OTA keeps everything in one growing context and observes by running things. Ralph restarts with fresh context and uses files as memory. They aren't rivals: <b>Ralph often wraps OTA</b>. Pratik: Ralph suits long-running coding tasks, while chat apps behind a user message use OTA/ReAct, not Ralph. For migrating a legacy codebase, go component by component (the <b>strangler pattern</b>), because smaller context means less hallucination and changes humans can actually review.</p>
+  </div>
+ </div>
+</section>
+
+<!-- REACT -->
+<section class="band alt" id="react">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Pattern 3 · ReAct (Reasoning + Acting)</p>
+   <h2>Make the agent write its thought down before every action</h2>
+   <p class="lead">ReAct is like OTA, but the <b>thought is a first-class citizen</b>: it's explicitly written into the context. Each lap produces a <b>Thought</b> and an <b>Action</b>, then waits for an <b>Observation</b>. Because the reasoning is in the context, the next step builds on it, and <b>when the reasoning is wrong, you can see it</b>.</p>
+  </div>
+  <div class="two">
+   <div>
+    <div class="analogy"><h4>Analogy: a maths student showing their working</h4><p>A student who writes only the final answer can't be helped when it's wrong. A student who writes every step gets better answers (each step builds on the last) and lets the teacher spot the exact wrong line. <b>The thought is precious</b>: keep it.</p></div>
+    <h3>The class prototype</h3>
+    <p>Task: <i>"Search for the population of India, then calculate 0.1% of it, then summarize in one sentence."</i> Tools: <code>search</code> (a small knowledge base), <code>calculator</code>, <code>summarizer</code>. The system prompt rules carry the weight:</p>
+    <ul class="clean">
+     <li>"Do not use your own internal knowledge for facts. Always use the search tool."</li>
+     <li>"Do not perform math yourself. Always use the calculator tool."</li>
+     <li>"Wait for the tool observation before the next step. Gather all info before the final answer."</li>
+    </ul>
+    <h3>Two warnings from the notes</h3>
+    <ul class="clean">
+     <li><b>Infinite loops are possible, so always set max_steps</b>, essential in production. "Avoid burning $4 fetching a URL that keeps returning 403."</li>
+     <li><b>ReAct can lose sight of the original goal across many steps.</b> Add an OTA-style check against the goal.</li>
+    </ul>
+    <h3>Where ReAct shines</h3>
+    <p>Support bot reasoning through a complaint before acting · SQL builder that fetches the schema and reasons about columns first · travel planner reasoning about layover times · medical triage · email agent weighing sender and urgency. Anywhere <b>multi-step decisions</b> benefit from written reasoning.</p>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: the ReAct trace</span><span class="small muted">class demo, India population</span></h4>
+    <div class="row" style="margin-bottom:10px"><button id="raNext">Next step</button><button id="raReset" class="ghost">Reset</button></div>
+    <div class="term" id="raTerm"></div>
+    <p class="note">Watch the context grow. Step 2 can use "1.44 billion" only because step 1's observation is still in the context. That's why ReAct keeps history.</p>
+    <h4 style="margin-top:16px">And the stuck agent</h4>
+    <div class="row"><button id="stuckRun" class="ghost">Fetch a URL that always returns 403</button><label class="chk"><input type="checkbox" id="stuckCap" checked> max_steps = 5</label></div>
+    <div class="answer" id="stuckOut">Press the button.</div>
+   </div>
+  </div>
+  <div class="class">
+   <h4>From the class: thinking tokens vs written thoughts</h4>
+   <p>Pratik pointed out that "real" reasoning shows up as extra generated tokens. Reasoning models do this natively (a model or SDK parameter), and you can also prompt for it ("You are a strict ReAct agent: output Thought, then Action"). Arpit re-ran a demo ("population of the city where the author of <i>The Three-Body Problem</i> was born") and the output filled with visible Thought steps. Paraphrases like "think step by step and show your thinking" work too. Note: with only 5 max steps it stopped before finishing, so the cap is a trade-off.</p>
+  </div>
+ </div>
+</section>
+
+<!-- PLAN -->
+<section class="band" id="plan">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Pattern 4 · Plan-and-Execute</p>
+   <h2>Write the whole plan first, then work through it, and re-plan when reality disagrees</h2>
+   <p class="lead">Three roles: a <b>planner</b> writes the full task breakdown upfront, an <b>executor</b> works through each subtask, and a <b>replanner</b> adjusts when execution diverges from the plan. Independent subtasks can even run <b>in parallel</b>.</p>
+  </div>
+  <div class="two">
+   <div>
+    <div class="analogy"><h4>Analogy: a wedding planner</h4><p>First a checklist: venue, caterer, flowers, music, invitations. Then tick items off one by one. If the venue cancels, you don't panic about the flowers. You <b>re-plan</b> the affected parts. Great when the job has a <b>known shape</b>. Terrible for "figure out why the app is slow", where you don't know the steps until you start digging.</p></div>
+    <h3>Good fits (from the notes)</h3>
+    <ul class="clean">
+     <li>Research report writer: outline, then research each section.</li>
+     <li>Software feature builder: plan → design → implement → test.</li>
+     <li>Trip itinerary: day by day. Share context across days, or it plans Marina Bay Sands on day 1 <i>and</i> day 2.</li>
+     <li>Competitive analysis: gather info, then point-by-point analysis.</li>
+    </ul>
+    <h3>The trade-off: brittleness</h3>
+    <p>The planner assumes subtasks will succeed. When one actually fails (say it hallucinated a tool that doesn't exist), that may trigger a <b>full replan</b>. For open-ended tasks, <b>ReAct is better</b> because it's flexible during execution.</p>
+    <div class="say"><h4>In production it's always a hybrid</h4><p>You see this in Claude Code: a <b>high-level outline is planned</b>, then <b>ReAct handles execution at each step</b>, sometimes with parallel sub-agents for independent parts. Pratik's point: plan-first really pays off when a <b>human reviews the plan</b> or when steps can run <b>in parallel</b>. Otherwise ReAct often does just as well.</p></div>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: procurement cost for a junior developer</span><span class="small muted">class demo</span></h4>
+    <p class="small">Task: 1× MacBook M1 Pro, 2× 27" 4K monitors, 1× standing desk, 1× ergonomic chair, 1× membrane keyboard, 1× wireless mouse. Give an itemized breakdown and a grand total.</p>
+    <div class="row" style="margin-bottom:10px"><button id="peNext">Next step</button><button id="peReset" class="ghost">Reset</button><label class="chk"><input type="checkbox" id="peFail"> Price lookup for the chair fails</label></div>
+    <div class="docs" id="pePlan"></div>
+    <div class="answer" id="peOut"></div>
+    <p class="note">The planner prompt in class: "Output only a JSON array of step strings. Assume all items are in stock. Plan the direct happy path only." The executor: "Execute only the specific step given. Report concisely." Each step gets the <b>prior steps' results</b> as context. The MacBook price ($1,499) is from the class run; other prices are illustrative.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- COMPARE -->
+<section class="band alt" id="compare">
+ <div class="wrap">
+  <p class="part">Putting the four together</p>
+  <h2>They aren't rivals: pick by the shape of the task, then nest them</h2>
+  <div class="scroll" style="margin-top:14px"><table class="stack">
+   <thead><tr><th>Pattern</th><th>What's in the context</th><th>Stops when</th><th>Best for</th><th>Watch out for</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Pattern"><b>Observe-Think-Act</b></td><td data-l="Context">Grows each lap: observations and actions</td><td data-l="Stops">Observed success (exit code 0) or max steps</td><td data-l="Best for">Tasks with a cheap, real check: run, test, see the page</td><td data-l="Watch">Context bloat on long tasks</td></tr>
+    <tr><td data-l="Pattern"><b>Ralph</b></td><td data-l="Context">Fresh each lap. Memory = files + git</td><td data-l="Stops">Explicit completion criteria (tests pass, "COMPLETE")</td><td data-l="Best for">Long-running coding work; environment changes often</td><td data-l="Watch">Weak criteria = "done" too early; not for chat</td></tr>
+    <tr><td data-l="Pattern"><b>ReAct</b></td><td data-l="Context">Thought + Action + Observation, kept</td><td data-l="Stops">Final answer or max steps</td><td data-l="Best for">Open-ended, exploratory, multi-step reasoning</td><td data-l="Watch">Loops forever; loses the original goal</td></tr>
+    <tr><td data-l="Pattern"><b>Plan-and-Execute</b></td><td data-l="Context">The plan + results of prior steps</td><td data-l="Stops">All steps done (or replan)</td><td data-l="Best for">Predictable subtasks; human plan review; parallelism</td><td data-l="Watch">Brittle when a step fails</td></tr>
+   </tbody>
+  </table></div>
+  <div class="say"><h4>Arpit's summary in one line</h4><p>"If you have a pretty open-ended task where you don't know how to get there, use ReAct, because the thought is precious. If you can break it into known parts, use plan-and-execute. Most of the time you'll use a hybrid, loops within loops."</p></div>
+ </div>
+</section>
+
+<!-- FS -->
+<section class="band" id="fs">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Production 1 · File system as context</p>
+   <h2>Remember which files you've read, so you never re-read or overwrite blindly</h2>
+   <p class="lead">A coding agent should never "start fresh", re-reading files it already read and rediscovering the same conclusions. It keeps simple metadata: <i>"I have read auth/service.go, auth/middleware.go and user/model.go"</i>, each with its last-modified time.</p>
+  </div>
+  <div class="two">
+   <div>
+    <ol class="steps">
+     <li><b>Before reading</b> a file: is it already in context and unchanged? Then skip it and save tokens.</li>
+     <li><b>Before writing</b>: is my cached version still the current one? If you edited the file in your editor meanwhile, reload first. This <b>prevents overwriting your changes</b>.</li>
+     <li>Same trick as <b>incremental indexing</b>: don't rebuild an inverted index for files that haven't changed.</li>
+    </ol>
+    <div class="analogy"><h4>Analogy: a library card with dates</h4><p>You note which books you've read and their edition dates. Before re-reading, you check: same edition? Skip it. Before writing notes into the shared copy, you check nobody has updated it since you last looked.</p></div>
+    <p class="small muted">You've seen this in Claude Code: when you change a file while it's working, it notices the file changed and re-reads it before editing.</p>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: the agent's file cache</span></h4>
+    <div class="row" style="margin-bottom:10px">
+     <button data-fs="read" data-f="auth/service.go" class="ghost">Agent reads service.go</button>
+     <button data-fs="read" data-f="user/model.go" class="ghost">Agent reads model.go</button>
+     <button data-fs="human" data-f="auth/service.go" class="ghost">You edit service.go</button>
+     <button data-fs="write" data-f="auth/service.go">Agent writes service.go</button>
+    </div>
+    <div class="scroll"><table id="fsTable"><thead><tr><th>File</th><th class="n">On disk (mtime)</th><th class="n">Agent's cached mtime</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+    <div class="term" id="fsLog" style="min-height:90px;margin-top:10px"></div>
+    <p class="note" id="fsSaved"></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- CKPT -->
+<section class="band alt" id="ckpt">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Production 2 · Long-running agents: checkpoint and resume</p>
+   <h2>Save the agent's state after every successful step, so a crash costs one step, not the whole run</h2>
+   <p class="lead">Real agentic workflows run for <b>hours</b>. Crashes, rate limits, network timeouts, out-of-memory errors, pod eviction or rotation, human-in-the-loop pauses and context overflow are <b>inevitable</b>. Short agents can retry cheaply; long ones can't. "Running AI apps in production is much more than making some LLM and tool calls."</p>
+  </div>
+  <div class="two">
+   <div>
+    <div class="analogy"><h4>Analogy: saving in a video game</h4><p>A game without saves sends you back to level 1 when the power cuts out. Auto-save after each checkpoint means you lose only a few minutes. And you don't want to collect the same one-time reward twice, which is what idempotency is about.</p></div>
+    <h3>What to save (a "full dump" after every successful step)</h3>
+    <ul class="clean">
+     <li><b>History</b>: every prompt sent and every response received (the context).</li>
+     <li><b>Metadata</b>: model config, task definitions, timestamps (e.g. the file-mtime cache above).</li>
+     <li><b>Contextual integrity</b>: the exact "memory" of the agent, which is task-specific.</li>
+    </ul>
+    <p>Store it in a database or a flat file. Claude Code keeps sessions as <b>JSON files</b>, one entry per message. Put that on S3 keyed by session id, and resuming is just loading it.</p>
+    <h3>Restore</h3>
+    <ol class="steps"><li>Load the whole conversation into memory (no need to replay LLM calls).</li><li>Reconstruct the "context": file system, git working dir, etc.</li><li>Pass it all to the LLM for the next iteration.</li></ol>
+    <h3>Why it matters beyond crashes</h3>
+    <ul class="clean">
+     <li><b>Deployments</b>: old API servers could drain for 5 minutes and shut down. An agent run can take 20+ minutes, so you can't wait. Checkpoint, kill, resume on the new pod.</li>
+     <li><b>Cheaper infra</b>: you can run on spot instances.</li>
+     <li><b>Side effects and idempotency</b>: if step 2 phoned the customer (e.g. via an ElevenLabs voice call) and a redeploy restarts the run, you'd call them twice. Use <b>idempotency keys</b> so a retried step doesn't repeat real-world actions.</li>
+    </ul>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: crash and resume</span><span class="small muted">class demo: "design a URL shortener"</span></h4>
+    <div class="row" style="margin-bottom:8px">
+     <label class="chk"><input type="checkbox" id="ckOn" checked> Checkpoint after each step</label>
+     <label class="chk"><input type="checkbox" id="ckIdem" checked> Idempotency key on side effects</label>
+    </div>
+    <div class="row" style="margin-bottom:10px"><button id="ckStep">Run next step</button><button id="ckCrash" class="ghost">Crash (pod evicted)</button><button id="ckReset" class="ghost">Reset</button></div>
+    <div class="docs" id="ckSteps"></div>
+    <div class="stats"><div class="stat"><div class="l">LLM calls made</div><div class="big" id="ckCalls">0</div></div><div class="stat"><div class="l">Customer phone calls</div><div class="big" id="ckPhone" style="color:var(--orange)">0</div></div></div>
+    <div class="answer" id="ckMsg"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- HITL -->
+<section class="band" id="hitl">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Production 3 · Human in the loop (HITL)</p>
+   <h2>Default to autonomy, and pause for a human only where the stakes are high</h2>
+   <p class="lead">You don't blindly trust an LLM with irreversible or sensitive actions. HITL means the agent stops and waits for a person at the right moments, and then continues.</p>
+  </div>
+  <div class="two">
+   <div>
+    <h3 style="margin-top:0">Where to put the human</h3>
+    <ol class="steps">
+     <li><b>Tool-level confirmation:</b> decorate a tool and confirm right before it runs, like Claude Code asking before a bash command.</li>
+     <li><b>Confidence-based:</b> use-case specific. A support ticket the agent is confident about goes through; uncertain ones go to a human.</li>
+     <li><b>Workflow-level checkpoints:</b> pause at major steps, e.g. review the plan, or approve before deploy.</li>
+    </ol>
+    <h3>How to implement it</h3>
+    <div class="scroll"><table class="stack">
+     <thead><tr><th>Method</th><th>How</th><th>Fits</th></tr></thead>
+     <tbody>
+      <tr><td data-l="Method"><b>Synchronous blocking</b></td><td data-l="How"><code>input()</code> in a console, or a dialog in the UI</td><td data-l="Fits">CLI tools, chat UIs</td></tr>
+      <tr><td data-l="Method"><b>Webhook / callback</b></td><td data-l="How">Agent polls a URL until approved</td><td data-l="Fits">Async approvals (<b>needs checkpointing</b>)</td></tr>
+      <tr><td data-l="Method"><b>Queue-based</b></td><td data-l="How">Approval queue in Postgres plus a Slack ping; GitHub PRs are an approval queue too</td><td data-l="Fits">Many agents, many approvers (<b>needs checkpointing</b>)</td></tr>
+      <tr><td data-l="Method"><b>Tool-call interception</b></td><td data-l="How">Give the LLM a <code>request_human_input(question)</code> tool. It calls it when it decides it needs a human</td><td data-l="Fits">Clarifying questions; most modern agents</td></tr>
+     </tbody>
+    </table></div>
+    <h3>Practical uses</h3>
+    <ul class="clean">
+     <li><b>Approval gates:</b> before sending an email or submitting a form.</li>
+     <li><b>Ambiguity resolution:</b> "Did you mean Q3 2025?"</li>
+     <li><b>Risk checkpoints:</b> deletions, database operations.</li>
+     <li><b>Exceptions and anomalies:</b> an amount above a threshold.</li>
+     <li><b>Quality review:</b> PRs, generated test suites, a social post before publishing.</li>
+     <li><b>Compliance and audit:</b> a human signs off before a report goes to a government portal.</li>
+    </ul>
+   </div>
+   <div>
+    <div class="demo">
+     <h4><span>Try it: the abandoned-cart discount agent</span><span class="small muted">Arpit's Razorpay Agent Studio example</span></h4>
+     <p class="small">A shopper drops off at payment. Within minutes a voice agent calls and negotiates a discount. Policy: up to 10% is auto-approved; above that goes to a human approval queue.</p>
+     <label class="field"><span>Negotiated discount = <b id="dsV">8%</b></span><input type="range" id="ds" min="0" max="25" value="8"></label>
+     <label class="chk"><input type="checkbox" id="dsLoyal"> Customer ordered 2+ times in the last year (extra auto-approve rule, up to 15%)</label>
+     <div class="answer" id="dsOut"></div>
+    </div>
+    <div class="demo" style="margin-top:14px">
+     <h4>Class demo: HITL as a tool call</h4>
+<pre><code>{"name": "request_human_input",
+ "description": "Ask the human a specific question to clarify details or missing information.",
+ "parameters": {"type": "object",
+   "properties": {"question": {"type": "string",
+     "description": "The specific clarifying question you need answered."}},
+   "required": ["question"]}}</code></pre>
+     <p class="small" style="margin-top:10px">Task: "Draft a formal security incident report for a suspected data breach." The model called the tool asking for the detection date and time, the method of detection, and so on. Your code ran <code>input()</code> and fed the answer back as the tool result.</p>
+     <p class="small"><b>The scary part:</b> when Arpit typed "assume whatever and make up an incident", the agent <b>refused</b> because the system prompt said "STRICT PROTOCOL: never invent facts". With that line removed, it <b>fabricated a complete report</b>, and even answered an off-topic "what is 2+2". That's how chatbots shipped without guardrails got abused in 2023–24. Lesson: <b>system prompts and guardrails are part of the product</b>, and required inputs (like an incident ID) should be <b>validated in code</b> against the database, not trusted.</p>
+    </div>
+   </div>
+  </div>
+  <div class="class">
+   <h4>From the class Q&amp;A</h4>
+   <ul class="clean">
+    <li><b>Do "please" and politeness help?</b> Not really; they just cost tokens. Emotional framing can change behaviour. <b>UPPERCASE and markdown bold do</b> tend to carry weight, because models are trained heavily on markdown.</li>
+    <li><b>Why does Claude store sessions as JSON, not markdown?</b> Because you parse it into a <b>list of messages</b> to reload, one message per item. Markdown is better for knowledge the model reads.</li>
+    <li>Frameworks that give you loops, steps, HITL and resume out of the box: <b>Temporal</b> (most popular), <b>Agno</b>, <b>DBOS</b>. Learn the concepts first, then use the tools.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- SYSTEM -->
+<section class="band alt" id="system">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">System design · Paper to Code</p>
+   <h2>A CLI agent that reads a research paper and writes working Python, with correctness as the dominant pressure</h2>
+   <p class="lead">No server, no database: just your machine. The agent should <b>reason → write → verify</b>, inside a budget of <b>K steps</b>.</p>
+  </div>
+  <div class="two even">
+   <div>
+    <h3 style="margin-top:0">Requirements</h3>
+    <div class="grid2">
+     <div class="card"><h4>Functional</h4><ul class="clean"><li>Ingest, extract, write, test, iterate</li><li>Reason about the paper's <b>central contribution</b></li><li>Execute code via subprocess</li><li>Test the code and repeat</li></ul></div>
+     <div class="card"><h4>Non-functional</h4><ul class="clean"><li><b>Step budget</b>: know the cost per run to justify the ROI vs a human or plain code</li><li><b>Execution isolation</b>: generated code could call <code>os.system("shutdown")</code> or <code>exit()</code> and kill your agent, so run it in a subprocess, ideally in Docker</li><li><b>Correctness</b></li></ul></div>
+    </div>
+    <h3>Tools, decided in class (and the ones rejected)</h3>
+    <div class="scroll"><table class="stack">
+     <thead><tr><th>Tool</th><th>Why</th></tr></thead>
+     <tbody>
+      <tr><td data-l="Tool"><code>extract_section(name)</code></td><td data-l="Why">Pull only "algorithm", "approach" or "results". Not every section matters, and the abstract, related work and references are distractions (references even tempt web lookups).</td></tr>
+      <tr><td data-l="Tool"><code>write_code(code)</code></td><td data-l="Why">Write a complete Python block to a scratch buffer.</td></tr>
+      <tr><td data-l="Tool"><code>run_code()</code></td><td data-l="Why">Run the buffer, return stdout/stderr. A narrow <b>python-file-exec</b> tool, <b>not full bash</b>, so nothing else can run.</td></tr>
+      <tr><td data-l="Tool"><code>finish()</code></td><td data-l="Why">Save the final code and stop. It's plain Python, so it can also upload to S3 or send a Slack message deterministically.</td></tr>
+      <tr><td data-l="Tool"><span class="pill o">constrained</span> web search</td><td data-l="Why">"Use only for terms or concepts you don't know." Otherwise it finds the paper's GitHub repo and copies the answer.</td></tr>
+      <tr><td data-l="Tool"><span class="pill r">not needed</span> OCR, image, LaTeX tools; HITL</td><td data-l="Why">PDF text extraction suffices, models read images and LaTeX natively, and with no bash there's no high-stakes action to approve.</td></tr>
+     </tbody>
+    </table></div>
+   </div>
+   <div>
+    <h3 style="margin-top:0">Why ReAct here (and not Ralph or Plan-and-Execute)?</h3>
+    <p>Ralph suits environments that change often. Plan-and-execute suits predictable subtasks. A paper is <b>exploratory</b>: you only understand what to build as you read, write and test. That's <b>interleaved reasoning and acting</b>, improving the code as new information appears. The thought is precious.</p>
+    <h3>High-level flow (from the notes)</h3>
+<pre><code>user invokes main.py
+  -&gt; ingest.py reads paper -&gt; paper_text (str)
+  -&gt; react_loop.run(AgentState)
+       -&gt; LLM API (system prompt + paper + messages)
+       &lt;- response (tool_use blocks)
+       -&gt; tools.dispatch_tool(name, args, paper_text)
+       &lt;- (result_str, is_done, code)
+       -&gt; append tool_result to messages
+       -&gt; loop
+  &lt;- final_code (str)
+  -&gt; main.py writes final_code to output_path</code></pre>
+    <h3>The correctness escalation ladder</h3>
+    <ol class="steps"><li>Use only the approach and results sections (cheap).</li><li>After ~5 failed iterations, give it the full paper.</li><li>Last resort: web search for an existing implementation.</li></ol>
+    <p class="small">"Be optimistic first, and slowly lose confidence in the LLM." For real correctness, the code should <b>reproduce the paper's results</b>, or at least the trend line on a smaller dataset.</p>
+   </div>
+  </div>
+
+  <div class="two" style="margin-top:20px">
+   <div>
+    <h3 style="margin-top:0">Capacity estimation: tokens snowball</h3>
+    <p>Each step re-sends the whole conversation. At about 2–4k new tokens per step, by step 10 each call carries <b>20–40k tokens</b>. Cumulative cost grows roughly with the <b>square</b> of the number of steps. Estimate cost per run before you ship.</p>
+    <div class="class"><h4>What happened in the live run (Isolation Forest paper)</h4><ul class="clean">
+     <li>Arpit put the <b>whole paper (~660k characters) in the system prompt</b>, and every step re-sent it. He estimated it cost <b>more than $5</b> for one run. His own verdict: a mistake. Put the paper in a first message, or better, <b>pre-process it deterministically</b> (split into sections, store, look up) before the loop starts.</li>
+     <li>It used <code>extract_section</code> to find the important part, wrote the code <b>twice</b> before running (its own choice; you don't control every move), hit <code>No module named numpy</code> and <b>rewrote it in pure Python</b>.</li>
+     <li>Given a bash tool, it simply ran <code>pip install numpy</code>. <b>The tools you provide shape the solution.</b> Arpit had guessed that root cause beforehand. Knowing how your system behaves is the skill.</li>
+    </ul></div>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: cost of one agent run</span><span class="small muted">illustrative prices</span></h4>
+    <div class="grid2">
+     <label class="field"><b>Starting context (tokens)</b><select id="pcStart"><option value="165000">Whole paper in prompt (~165k)</option><option value="6000" selected>Sections on demand (~6k)</option></select></label>
+     <label class="field"><b>New tokens per step</b><input type="number" id="pcPer" value="3000" min="200" step="500"></label>
+     <label class="field"><b>Steps (K)</b><input type="number" id="pcK" value="10" min="1" max="40"></label>
+     <label class="field"><b>$ per 1M input tokens (example)</b><input type="number" id="pcPrice" value="3" min="0" step="0.5"></label>
+    </div>
+    <div class="ctx" id="pcBars" style="margin-top:12px"></div>
+    <div class="answer" id="pcOut"></div>
+   </div>
+  </div>
+  <h3>The system prompt used in class</h3>
+<pre><code>You are an expert software engineer that implements algorithms and systems from research papers.
+
+## Your task
+Read the paper below and produce working, well-commented Python code that implements the
+core contribution of the paper. The code must be saved to: {output_path}
+
+## ReAct loop instructions
+You operate in a Reason-Act loop. At every step you MUST:
+1. Write a short THOUGHT explaining what you will do and why.
+2. Call exactly ONE tool to act on that thought.
+
+Available tools: extract_section, write_code, run_code, finish
+
+## Rules
+- Always think before acting.
+- After `run_code`, inspect the output. If there are errors, fix them with `write_code`, then `run_code` again.
+- Call `finish` only when the code is correct (run_code showed no fatal errors).
+- Do NOT call `finish` before running the code at least once.
+- Keep the implementation focused on the paper's core algorithm.
+
+# seed message:  "Implement the core algorithm ... Begin by reasoning about the paper's central contribution."
+# if the model ends its turn without finishing: "You haven't called `finish` yet. If the code is ready,
+#   call `finish`. Otherwise continue debugging."</code></pre>
+  <div class="say"><h4>Big lesson from the system: tools are also a way to structure the flow</h4><p>Tools aren't only for things the LLM can't do. <code>extract_section</code> is something the LLM <i>could</i> do by reading the whole paper; the tool just makes it cheaper and more focused. Decompose the agent into small, reusable tool calls, and keep deterministic work (parsing, saving, notifying) in code. "The LLM is the brain; this is the harness."</p></div>
+ </div>
+</section>
+
+<!-- APPENDIX -->
+<section class="band" id="appendix">
+ <div class="wrap">
+  <p class="part">Appendix · From the notes</p>
+  <h2>Reflexion, and checkpointing with workflow tools</h2>
+  <div class="two even" style="margin-top:14px">
+   <div>
+    <h3 style="margin-top:0">Reflexion: learning from failed attempts without retraining</h3>
+    <p>ReAct agents observe tool output and adjust, but they don't <b>reflect on why a whole series of actions failed</b>. If the approach is fundamentally flawed, ReAct just burns the step limit.</p>
+    <p>Reflexion adds a layer <b>above</b> the loop: after a failure, the agent writes a short <b>verbal reflection</b> ("my solution ignored touching intervals like [1,2],[2,3]"), stores it in a <b>memory buffer</b>, and that reflection is <b>injected into the next attempt</b>. It's "weight-free learning": the model doesn't change, but its context gets a rich lesson. It has the most impact on sequential decision-making, coding and reasoning. <b>Always keep a max-retry.</b></p>
+    <div class="flow"><span>Task</span><b>→</b><span>Code</span><b>→</b><span>Compile &amp; run</span><b>→</b><span>Observe</span><b>→</b><span>If failure: Reflect</span><b>→</b><span>back to Code, with the reflection</span></div>
+    <p class="small muted">Prototype in the notes: implement merge-intervals with 2 hidden requirements. The first attempt often misses 2 or 3 edge cases; reflections fix them.</p>
+    <div class="analogy"><h4>Analogy</h4><p>An athlete who reviews match footage and writes "I keep dropping my left shoulder" before the next game, rather than just playing again and hoping.</p></div>
+   </div>
+   <div>
+    <h3 style="margin-top:0">Checkpoints in workflow tools</h3>
+    <p>For workflow or graph agents, the state is the <b>execution state of the workflow plus the conversation</b>:</p>
+    <ol class="steps"><li>The complete graph state at the current node</li><li>Outputs of all completed nodes</li><li>Input and output at each node (serialized message history)</li><li>Outputs of tool calls</li></ol>
+    <p><b>Checkpoint after every single execution step. Storage is cheap; retries are expensive.</b></p>
+    <ul class="clean">
+     <li><b>LangGraph</b> gives you checkpointing out of the box (Postgres, SQLite, in-memory).</li>
+     <li><b>Temporal</b> makes <b>durable execution</b> a primitive: it handles state persistence, retry logic and fault tolerance transparently.</li>
+     <li><b>Is it safe to retry?</b> Use idempotency keys, for things like sending a notification or making a phone call. Temporal gives each activity an ID.</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- INTERVIEW -->
+<section class="band alt" id="interview">
+ <div class="wrap">
+  <p class="part">Interview prep</p>
+  <h2>Questions you should be able to answer cold</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="flash">
+    <div class="fc"><div class="q" id="fcQ"></div><div class="a" id="fcA" hidden></div></div>
+    <div class="row"><button id="fcShow">Show answer</button><button id="fcNext" class="ghost">Next card</button><span class="small muted" id="fcN"></span></div>
+    <div class="card"><h4>Mental model to carry into any agent question</h4><p><b>1. Loop shape</b> (OTA, Ralph, ReAct, plan-execute, or nested) → <b>2. Stop condition</b> (checkable criteria plus max steps) → <b>3. Context</b> (what goes in, what lives on disk) → <b>4. Tools</b> (narrow, safe, sandboxed) → <b>5. Survival</b> (checkpoints, idempotency, retries) → <b>6. People</b> (where a human approves) → <b>7. Cost</b> (tokens per run, step budget).</p></div>
+   </div>
+   <div id="qaList"></div>
+  </div>
+  <h3>Glossary</h3>
+  <div class="scroll"><table class="stack" id="gloss"><thead><tr><th>Term</th><th>Plain meaning</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap">
+  <p><b>Source:</b> Arpit Bhayani, The Applied AI Masterclass, session 003 "Building Agents That Work" (handwritten notes plus a full transcript of the 3h 10m recording). Demos are small recreations of the class demos; illustrative values are marked. <a href="instructor.html">Next: how I'd teach this lesson →</a> · <a href="../index.html">All lessons</a></p>
+ </div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

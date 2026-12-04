@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agents, Incident by Incident</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* VOICE a teacher's notebook: direct, first person, one idea at a time
+   IDEA an incident log: each rung of the harness exists because an agent once failed in production
+   PICTURE the harness growing layer by layer as you climb, with the incident that forced the next layer
+   COLOUR same sky / ink / orange system as the rest of the course
+   TYPE Outfit 600 + Inter
+   LAYOUT ladder rail left + growing harness right on laptop; stacked on phone */
+.ladder{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,3vw,32px);background:var(--bg);color:var(--ink);border-radius:16px;padding:clamp(14px,2.4vw,26px)}
+.rungs{display:grid;gap:6px;align-content:start}
+.rung{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:8px;align-items:center;text-align:left;background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-height:48px;font:600 15px Inter,sans-serif;cursor:pointer}
+.rung .lv{font:600 14px Outfit,Inter,sans-serif;color:var(--soft)}
+.rung.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.rung.on .lv{color:var(--orangeink)}
+.rung.done{border-color:var(--sky)}
+.pipe{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.chip{border:1.5px dashed var(--line);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--soft);transition:all .35s}
+.chip.act{border-style:solid;border-color:var(--sky);color:var(--ink);background:light-dark(#e6f4fc,#0f2c44)}
+.chip.new{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f);color:var(--ink);font-weight:600}
+.complaint{font:600 clamp(20px,2.4vw,26px)/1.25 Outfit,Inter,sans-serif;margin:0 0 12px}
+.complaint::before{content:"\201C";color:var(--orange)}
+.complaint::after{content:"\201D";color:var(--orange)}
+.kv{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 14px;font-size:15px}
+.kv dt{font-weight:600;color:var(--soft)}
+.kv dd{margin:0}
+.meter{height:10px;background:var(--panel);border-radius:99px;overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--orange);border-radius:99px;transition:width .5s}
+@media(max-width:860px){.ladder{grid-template-columns:minmax(0,1fr)}.rungs{grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr))}}
+.rolecard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.rolecard{grid-template-columns:minmax(0,1fr)}}
+.week{border-left:4px solid var(--sky);padding:4px 0 4px 16px;margin-bottom:16px}
+.week h4{margin-bottom:4px}
+.big2{font:600 clamp(26px,3.2vw,36px)/1.1 Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timeline{display:grid;gap:8px}
+.tl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:8px}
+.tl b{font:600 18px Outfit,Inter,sans-serif;color:var(--orangeink);white-space:nowrap}
+.q5{display:grid;gap:4px}
+.rec{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.rec span{border:1.5px solid var(--orange);border-radius:99px;padding:6px 12px;font-weight:600;font-size:14px;background:light-dark(#fff4ec,#2a1a0f)}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">How I'd teach it</span>
+  <nav class="nav" id="nav">
+    <a href="../index.html">All lessons</a><a href="index.html">Lesson notes</a><a href="#ladder">The ladder</a><a href="#principles">First principles</a><a href="#levels">Level by level</a><a href="#chooser">Pattern chooser</a><a href="#budget">Cost of a loop</a><a href="#debug">Debug guide</a><a href="#roles">Your role</a><a href="#beyond">Beyond the lecture</a><a href="#script">Interview script</a><a href="#plan">4-week plan</a><a href="#drill">Drills</a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="ladder">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>Build an agent harness one incident at a time</h1>
+    <p class="lead" style="margin-top:14px">I wouldn't teach agents as a menu of patterns (OTA, Ralph, ReAct…). I'd start with a single LLM call, ship it, and let it fail. Every pattern and production practice in lesson 003 is the fix for a specific incident. Remember the incident and you'll know when to reach for the fix.</p>
+   </div>
+   <div class="box">
+    <h4>The question to ask about every agent</h4>
+    <p style="font-size:18px"><b>What does the loop do when it's wrong, stuck, crashed, or about to cause damage?</b></p>
+    <p class="small muted">Wrong → feedback (observe, tests). Stuck → stop conditions and budgets. Crashed → checkpoints and idempotency. Damage → narrow tools, sandboxes, humans. If you can answer all four for your design, you're interviewing at a senior level.</p>
+   </div>
+  </div>
+  <div class="ladder">
+   <div class="rungs" id="rungs" role="tablist" aria-label="Levels"></div>
+   <div>
+    <div class="small muted" id="lvTitle"></div>
+    <p class="complaint" id="lvComplaint"></p>
+    <div class="pipe" id="pipe"></div>
+    <dl class="kv" id="lvKv"></dl>
+    <div class="grid2" style="margin-top:14px">
+     <div><span class="small muted">Task success (rough feel)</span><div class="meter"><i id="mQ"></i></div></div>
+     <div><span class="small muted">Harness complexity</span><div class="meter"><i id="mC" style="background:var(--sky)"></i></div></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button id="lvPrev" class="ghost">Previous level</button><button id="lvNext">Next incident →</button></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band" id="principles">
+ <div class="wrap">
+  <p class="part">Lesson zero · First principles</p>
+  <h2>Every agent loop is five decisions. Patterns are just famous combinations of them.</h2>
+  <div class="two even" style="margin-top:16px">
+   <div>
+<pre><code>while not done(state) and steps &lt; MAX_STEPS:      # (4) when to stop
+    context = build_context(state)              # (1) what the model sees
+    action  = llm(context, tools=ALLOWED_TOOLS) # (2) what it may do
+    result  = execute_safely(action)            # (2) sandbox, approvals
+    state   = update(state, action, result)     # (3) how progress is checked
+    checkpoint(state)                           # (5) what survives a crash
+    steps  += 1</code></pre>
+    <ol class="steps" style="margin-top:16px">
+     <li><b>Context</b>: what goes in each lap? Everything so far (OTA/ReAct), a fresh task plus files (Ralph), or plan plus prior results (Plan-Execute).</li>
+     <li><b>Actions</b>: which tools, how narrow, which need approval?</li>
+     <li><b>Progress check</b>: what real signal says you're closer? Exit codes, tests, a schema, a human.</li>
+     <li><b>Stopping</b>: a checkable "done", plus max steps and budget.</li>
+     <li><b>Survival</b>: what's saved so a crash or deploy costs one step, and side effects never repeat?</li>
+    </ol>
+   </div>
+   <div>
+    <div class="analogy">
+     <h4>My analogy: onboarding a brilliant but forgetful intern</h4>
+     <ul class="clean">
+      <li><b>System prompt</b> = the job description and house rules ("never invent facts").</li>
+      <li><b>Tools</b> = keys to specific rooms. You don't give the intern the master key (full bash).</li>
+      <li><b>Completion criteria</b> = a checklist they must tick, not "tell me when you feel done".</li>
+      <li><b>max_steps</b> = "if you're stuck after an hour, stop and tell me".</li>
+      <li><b>Checkpoint</b> = their notebook, so if they go home sick, someone continues from the last page.</li>
+      <li><b>Idempotency</b> = "check the call log before phoning the client again".</li>
+      <li><b>HITL</b> = "ask me before you sign anything or spend over $500".</li>
+      <li><b>Reflexion</b> = a "lessons learned" page they read before retrying.</li>
+     </ul>
+    </div>
+    <div class="say"><h4>What actually separates good agent engineers</h4><p>It's not knowing the names of patterns. It's <b>taste</b>, as Arpit kept saying: predicting how your loop will behave, guessing the root cause before you look (he predicted "it'll pip install numpy if we give it bash"), and choosing the smallest loop that solves the task. Practise predicting, then verify.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="levels">
+ <div class="wrap">
+  <p class="part">The ladder in detail</p>
+  <h2>Each level: the incident, the fix, the price, and how you'd prove it worked</h2>
+  <p class="lead">In interviews, tell these as stories: "the agent did X in production, we added Y, it cost Z, and the metric moved from A to B."</p>
+  <div id="levelCards" style="margin-top:18px"></div>
+ </div>
+</section>
+
+<section class="band" id="chooser">
+ <div class="wrap">
+  <p class="part">The decision tool I'd give students</p>
+  <h2>Answer five questions about your task and get a loop design</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="demo">
+    <div class="q5" id="q5"></div>
+   </div>
+   <div>
+    <h4>Recommended design</h4>
+    <div class="rec" id="recChips"></div>
+    <div class="answer" id="recWhy"></div>
+    <p class="note">These are my rules of thumb, not laws. They match the lecture's guidance: ReAct for open-ended work, plan-execute for predictable or parallel work, Ralph for long coding runs, hybrids in practice.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="budget">
+ <div class="wrap">
+  <p class="part">The infra lens · Cost of a loop</p>
+  <h2>Agent cost grows with the square of the steps, unless you design the context</h2>
+  <p class="lead">Every lap re-sends the conversation. Compare three strategies for the same 30-step task. Prices are editable examples; check your provider's current rates and caching discounts.</p>
+  <div class="two" style="margin-top:16px">
+   <div class="demo">
+    <div class="grid2">
+     <label class="field"><b>Starting context (tokens)</b><input type="number" id="cStart" value="8000" min="500" step="500"></label>
+     <label class="field"><b>New tokens per step</b><input type="number" id="cPer" value="3000" min="200" step="500"></label>
+     <label class="field"><b>Steps per run</b><input type="number" id="cSteps" value="30" min="1" max="200"></label>
+     <label class="field"><b>Runs per day</b><input type="number" id="cRuns" value="500" min="1"></label>
+     <label class="field"><b>$ per 1M input tokens (example)</b><input type="number" id="cPrice" value="3" min="0" step="0.5"></label>
+     <label class="field"><b>Compact / reset every N steps</b><input type="number" id="cN" value="10" min="2"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="cCache" checked> Prompt caching on the repeated prefix (example: cached tokens cost 10%)</label>
+   </div>
+   <div>
+    <div class="scroll"><table><thead><tr><th>Strategy</th><th class="n">Tokens / run</th><th class="n">$ / run</th><th class="n">$ / month</th></tr></thead><tbody id="cRows"></tbody></table></div>
+    <div class="answer" id="cInsight"></div>
+    <p class="note">"One long session" re-sends everything every step. "Compaction" summarizes history to the starting size every N steps (lesson 004 covers how). "Ralph laps" start fresh every N steps with state on disk. Caching discounts only the repeated prefix, and it breaks if you edit earlier messages, which is one reason Claude Code compacts instead of cherry-picking context (a point from class).</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="debug">
+ <div class="wrap">
+  <p class="part">The on-call cheat sheet</p>
+  <h2>If your agent does this, look here first</h2>
+  <div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Symptom</th><th>Likely cause</th><th>First fix</th><th>How to confirm</th></tr></thead><tbody id="dbgRows"></tbody></table></div>
+  <div class="say"><h4>My debugging order for agents</h4><p><b>1.</b> Read the trace step by step: what did it see, think and do? → <b>2.</b> Was the observation good? (truncated error, wrong file region) → <b>3.</b> Was the tool right and narrow? → <b>4.</b> Was "done" checkable? → <b>5.</b> Only then rewrite the prompt. Most agent bugs are missing feedback or bad stop conditions, not "the model is dumb".</p></div>
+ </div>
+</section>
+
+<section class="band alt" id="roles">
+ <div class="wrap">
+  <p class="part">Which job are you aiming for?</p>
+  <h2>Same agent lesson, three different jobs</h2>
+  <div class="seg" id="roleSeg" role="group" aria-label="Role" style="margin:14px 0 16px"><button data-r="0" class="on">Applied AI Engineer</button><button data-r="1">AI Architect</button><button data-r="2">AI Infrastructure Engineer</button></div>
+  <div class="rolecard" id="roleBody"></div>
+ </div>
+</section>
+
+<section class="band" id="beyond">
+ <div class="wrap">
+  <p class="part">What I'd add to the lecture</p>
+  <h2>Ten agent topics interviewers ask about that the lesson only touched lightly</h2>
+  <div class="grid2" id="beyondCards" style="margin-top:16px"></div>
+ </div>
+</section>
+
+<section class="band alt" id="script">
+ <div class="wrap">
+  <p class="part">Interview script</p>
+  <h2>45 minutes: "Design an agent that fixes failing CI builds"</h2>
+  <p class="lead">A favourite agent design question, because it touches every rung of the ladder. Rehearse this timeline.</p>
+  <div class="two" style="margin-top:16px">
+   <div class="timeline" id="tl"></div>
+   <div>
+    <div class="card good" style="margin-bottom:14px"><h4>Phrases that signal seniority</h4><ul class="clean">
+     <li>"Done means the CI job is green, not that the model says it's fixed."</li>
+     <li>"I'd give it a run-tests tool, not a shell."</li>
+     <li>"Every side effect (PR comment, push) carries an idempotency key."</li>
+     <li>"Let me estimate tokens per run before choosing the loop shape."</li>
+     <li>"A human approves the merge; the agent only proposes."</li>
+    </ul></div>
+    <div class="card bad"><h4>Traps candidates fall into</h4><ul class="clean">
+     <li>No max steps or budget.</li>
+     <li>Trusting the model's "I'm done".</li>
+     <li>Full bash or prod credentials inside the agent.</li>
+     <li>Forgetting crash recovery for a 30-minute run.</li>
+     <li>Stuffing the whole repo or log into context instead of fetching on demand.</li>
+     <li>No evals: no success rate, no cost per fix.</li>
+    </ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="plan">
+ <div class="wrap">
+  <p class="part">Your homework, as I'd assign it</p>
+  <h2>Four weeks: build a mini coding agent and measure it</h2>
+  <p class="lead">Nothing proves you understand agents like a small harness you wrote yourself, with a success-rate table. Use any model API; keep it under ~1,000 lines.</p>
+  <div class="two even" style="margin-top:16px">
+   <div id="weeks"></div>
+   <div>
+    <div class="card" style="margin-bottom:14px"><h4>What your README should show</h4><ul class="clean">
+     <li>A diagram of your loops: which pattern, and where it's nested.</li>
+     <li>An <b>eval table</b> over ~20 bug-fix tasks: success rate, average steps, average tokens, $ per task, for each version.</li>
+     <li>A crash test: kill it mid-run, show it resumes, and show a side effect didn't repeat.</li>
+     <li>A safety section: tools exposed, sandbox, what needs approval.</li>
+     <li>One trace walkthrough of a failure and the fix.</li>
+    </ul></div>
+    <div class="say"><h4>Resume line it earns you (with your real numbers)</h4><p>"Built a ReAct coding agent with sandboxed execution, checkpoint/resume and HITL approval; raised the task success rate on a 20-task benchmark from X% to Y% via Reflexion and file-state caching, while cutting tokens per task by Z%."</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="drill">
+ <div class="wrap">
+  <p class="part">Drills</p>
+  <h2>Scenario questions: which rung fixes this?</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="flash">
+    <div class="fc"><div class="q" id="dQ"></div><div class="a" id="dA" hidden></div></div>
+    <div class="row"><button id="dShow">Reveal my answer</button><button id="dNext" class="ghost">Next scenario</button><span class="small muted" id="dN"></span></div>
+   </div>
+   <div class="card"><h4>How to practise</h4><ol class="steps"><li>Answer out loud in under 60 seconds.</li><li>Name the <b>loop decision</b> involved (context, actions, progress, stopping, survival).</li><li>Give the fix and its <b>cost</b>.</li><li>Say how you'd <b>measure</b> it, then reveal.</li></ol></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><p><b>Companion page.</b> The <a href="index.html">lesson notes</a> follow Arpit Bhayani's session 003 closely; this page is my own teaching take plus topics I'd add for Applied AI, Architect and Infrastructure interviews. Cost figures are teaching examples. <a href="../index.html">All lessons</a></p></div>
+</footer>
+<script src="instructor.js"></script>
+</body>
+</html>
