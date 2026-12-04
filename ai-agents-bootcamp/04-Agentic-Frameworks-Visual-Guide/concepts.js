@@ -86,3 +86,67 @@ window.CONCEPTS = [
  hook: "A tireless research intern who reads 50 sources by evening."
 }
 ];
+
+/* Analogy pictures (drawn with shared/illustrations.js). */
+{
+const bricks = (x, y, n, cls) => Array.from({length: n}, (_, k) => `<rect x="${x + (k % 3) * 34 + (Math.floor(k / 3) % 2) * 17}" y="${y - Math.floor(k / 3) * 20}" width="30" height="16" rx="2" class="${cls}"/>`).join("");
+const P = {
+ "framework": {
+  alt: "Two ways to build a house: make your own bricks, cement and doors, or buy standard bricks and ready-made doors and spend your effort on the design.",
+  key: [["Making your own bricks and doors", "writing the agent loop, tool parsing, memory and retries yourself"], ["Standard bricks and ready doors", "a framework's ready parts (LangGraph, CrewAI, smolagents)"], ["Effort on the design", "your time goes into the actual product logic"]],
+  draw: I => [
+   I.box(18, 24, 270, 200, "From scratch"), I.text(153, 70, "make bricks, cement, doors…", {size: 13.5}), bricks(100, 160, 5, "f-sky"), I.text(153, 200, "months, mostly plumbing", {size: 13, cls: "t soft"}),
+   I.box(312, 24, 270, 200, "With a framework", {accent: true}), I.text(447, 70, "buy bricks + ready doors", {size: 13.5}), bricks(370, 170, 15, "f-orange"), `<rect x="500" y="110" width="40" height="76" rx="4" class="box"/>`,
+   I.text(447, 210, "effort goes into the design", {size: 13, weight: 600}),
+   I.tag(153, 262, "you build the plumbing", {w: 180, soft: true}), I.tag(447, 262, "framework = ready parts", {w: 190})
+  ]},
+ "code-low-no": {
+  alt: "Three ways to get dinner: cook from scratch (code), a meal kit (low-code), or order from a restaurant (no-code). Control goes down and speed goes up from left to right.",
+  key: [["Cook from scratch", "code: full control, most effort (Python, LangGraph)"], ["Meal kit", "low-code: visual builder plus custom code (Langflow)"], ["Restaurant order", "no-code: fastest, can't change the recipe"]],
+  draw: I => [
+   ...[["Code", "cook from scratch"], ["Low-code", "meal kit + your spices"], ["No-code", "order from restaurant"]].map(([h, sub], i) => [
+     I.box(18 + i * 196, 20, 172, 170, h, {accent: i === 1}), I.text(104 + i * 196, 64, sub, {size: 13}),
+     i === 0 ? I.pot(104, 160) : i === 1 ? I.stack(276, 148, 3, {w: 56, h: 40}) : I.doc(474, 100, {w: 48, h: 62})
+   ]),
+   I.arrow(40, 214, 570, 214, {accent: true}), I.text(40, 238, "more control", {size: 13, anchor: "start", weight: 600}), I.text(570, 238, "more speed", {size: 13, anchor: "end", weight: 600}),
+   I.text(300, 280, "Pick by how much you need to change the recipe", {size: 14, cls: "t soft"})
+  ]},
+ "langflow": {
+  alt: "Lego-like blocks snapped together: Input, Prompt, LLM, Output, with a custom-shaped block for something that doesn't exist yet.",
+  key: [["Ready-made pieces", "Langflow components: inputs, prompts, models, tools, outputs"], ["Visible connections", "the flow is a picture you can read"], ["Custom-shaped piece", "a custom Python component when nothing fits"]],
+  draw: I => [
+   ...[["Chat input", false], ["Prompt", false], ["LLM", true], ["Output", false]].map(([t, on], i) => [
+     `<rect x="${24 + i * 146}" y="90" width="112" height="70" rx="8" class="${on ? "box-o" : "box"}"/>`,
+     `<rect x="${44 + i * 146}" y="78" width="20" height="12" rx="3" class="f-panel"/><rect x="${96 + i * 146}" y="78" width="20" height="12" rx="3" class="f-panel"/>`,
+     I.text(80 + i * 146, 125, t, {size: 14, weight: 600}),
+     i < 3 ? I.arrow(138 + i * 146, 125, 168 + i * 146, 125) : ""
+   ]),
+   `<rect x="226" y="200" width="150" height="50" rx="8" class="box dash"/>`, I.text(301, 225, "custom piece", {size: 13.5, weight: 600}),
+   I.arrow(301, 196, 301, 164, {dash: true}),
+   I.tag(300, 36, "snap pieces together = Langflow", {w: 240})
+  ]},
+ "multi-agent-pipeline": {
+  alt: "A restaurant kitchen line: one cook preps vegetables, the next cooks, the last plates, each passing the dish along.",
+  key: [["Each cook's station", "one agent with one focused job"], ["Passing the dish along", "each agent's output is the next one's input"], ["Plated dish", "the final result of the pipeline"]],
+  draw: I => [
+   ...[["Prep cook", "chops vegetables", "Agent 1"], ["Line cook", "cooks the curry", "Agent 2"], ["Plater", "plates + garnish", "Agent 3"]].map(([n, job, tag], i) => [
+     I.person(100 + i * 200, 90, {c: i === 2 ? "orange" : "sky", label: n}),
+     I.box(30 + i * 200, 160, 140, 56, null), I.text(100 + i * 200, 188, job, {size: 13}),
+     I.tag(100 + i * 200, 252, tag, {w: 90, soft: i !== 2}),
+     i < 2 ? I.arrow(176 + i * 200, 188, 224 + i * 200, 188, {accent: true}) : ""
+   ])
+  ]},
+ "deep-research": {
+  alt: "You give an intern a question in the morning; they read dozens of articles and take notes; by evening they hand you a report with references.",
+  key: [["Morning question", "the research brief"], ["Reading dozens of articles", "many search and read steps in a loop"], ["Notes", "intermediate findings kept outside the context"], ["Evening report with references", "a cited, structured final report"]],
+  draw: I => [
+   I.text(80, 30, "Morning", {size: 14, weight: 600}), I.person(80, 120, {c: "sky", label: "You"}), I.bubble(20, 190, 140, 56, ["\"Is solar worth", "it in Pune?\""], {size: 13}),
+   I.arrow(124, 120, 200, 120, {accent: true}),
+   I.person(236, 130, {c: "orange", label: "Intern = agent"}), I.stack(306, 110, 6, {w: 50, h: 64}), I.text(320, 30, "reads 40 articles", {size: 13.5, weight: 600}),
+   I.arrow(390, 120, 450, 120, {accent: true}),
+   I.text(520, 30, "Evening", {size: 14, weight: 600}), I.doc(490, 70, {w: 64, h: 84, hl: true}), I.text(522, 176, "report", {size: 13.5, weight: 600}), I.text(522, 196, "+ references", {size: 12.5, cls: "t soft"}),
+   I.tag(330, 270, "search → read → note → repeat → write", {w: 290})
+  ]}
+};
+window.CONCEPTS.forEach(c => { if (P[c.id]) c.picture = P[c.id]; });
+}
