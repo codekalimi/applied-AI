@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAG, Failure by Failure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* VOICE a teacher's notebook: direct, first person, one idea at a time
+   IDEA a ladder: each rung is a complaint from a real user, and the fix that answers it
+   PICTURE the pipeline that grows as you climb levels, with the complaint that forces the next rung
+   COLOUR same sky / ink / orange system as the lesson page so the two feel like one course
+   TYPE Outfit 600 + Inter
+   LAYOUT ladder rail left + growing pipeline right on laptop; stacked on phone */
+.ladder{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,3vw,32px);background:var(--bg);color:var(--ink);border-radius:16px;padding:clamp(14px,2.4vw,26px)}
+.rungs{display:grid;gap:6px;align-content:start}
+.rung{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:8px;align-items:center;text-align:left;background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-height:48px;font:600 15px Inter,sans-serif;cursor:pointer}
+.rung .lv{font:600 14px Outfit,Inter,sans-serif;color:var(--soft)}
+.rung.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.rung.on .lv{color:var(--orangeink)}
+.rung.done{border-color:var(--sky)}
+.pipe{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.chip{border:1.5px dashed var(--line);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--soft);transition:all .35s}
+.chip.act{border-style:solid;border-color:var(--sky);color:var(--ink);background:light-dark(#e6f4fc,#0f2c44)}
+.chip.new{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f);color:var(--ink);font-weight:600}
+.complaint{font:600 clamp(20px,2.4vw,26px)/1.25 Outfit,Inter,sans-serif;margin:0 0 12px}
+.complaint::before{content:"\201C";color:var(--orange)}
+.complaint::after{content:"\201D";color:var(--orange)}
+.kv{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 14px;font-size:15px}
+.kv dt{font-weight:600;color:var(--soft)}
+.kv dd{margin:0}
+.meter{height:10px;background:var(--panel);border-radius:99px;overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--orange);border-radius:99px;transition:width .5s}
+@media(max-width:860px){.ladder{grid-template-columns:minmax(0,1fr)}.rungs{grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr))}}
+.stack3{display:flex;height:34px;border-radius:8px;overflow:hidden;background:var(--panel);margin:8px 0}
+.stack3 span{display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;color:#0a2238;white-space:nowrap;overflow:hidden;transition:width .4s}
+.rolecard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.rolecard{grid-template-columns:minmax(0,1fr)}}
+.week{border-left:4px solid var(--sky);padding:4px 0 4px 16px;margin-bottom:16px}
+.week h4{margin-bottom:4px}
+.big2{font:600 clamp(26px,3.2vw,36px)/1.1 Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timeline{display:grid;gap:8px}
+.tl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:8px}
+.tl b{font:600 18px Outfit,Inter,sans-serif;color:var(--orangeink);white-space:nowrap}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">How I'd teach it</span>
+  <nav class="nav" id="nav">
+    <a href="index.html">Lesson notes</a><a href="#ladder">The ladder</a><a href="#principles">First principles</a><a href="#levels">Level by level</a><a href="#budget">Latency &amp; cost</a><a href="#debug">Debug guide</a><a href="#roles">Your role</a><a href="#beyond">Beyond the lecture</a><a href="#script">Interview script</a><a href="#plan">4-week plan</a><a href="#drill">Drills</a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="ladder">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>Build RAG one failure at a time</h1>
+    <p class="lead" style="margin-top:14px">If I were your instructor, I wouldn't start with ten techniques. I'd start with the dumbest system that could work, let it fail in front of real users, and add <b>one fix per failure</b>. Every technique in lesson 002 is the answer to a complaint. Learn the complaint and you'll never forget the fix.</p>
+   </div>
+   <div class="box">
+    <h4>The only question you need to memorize</h4>
+    <p style="font-size:18px"><b>What is failing? How do I know? What does the fix cost?</b></p>
+    <p class="small muted">Failing = the symptom a user feels. Know = an eval or a metric, not a feeling. Cost = latency, money and complexity. Interviewers for Applied AI, Architect and Infra roles are all checking whether you think this way.</p>
+   </div>
+  </div>
+
+  <div class="ladder">
+   <div class="rungs" id="rungs" role="tablist" aria-label="Levels"></div>
+   <div>
+    <div class="small muted" id="lvTitle"></div>
+    <p class="complaint" id="lvComplaint"></p>
+    <div class="pipe" id="pipe"></div>
+    <dl class="kv" id="lvKv"></dl>
+    <div class="grid2" style="margin-top:14px">
+     <div><span class="small muted">Answer quality (rough feel)</span><div class="meter"><i id="mQ"></i></div></div>
+     <div><span class="small muted">System complexity</span><div class="meter"><i id="mC" style="background:var(--sky)"></i></div></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button id="lvPrev" class="ghost">Previous level</button><button id="lvNext">Next failure →</button></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<!-- PRINCIPLES -->
+<section class="band" id="principles">
+ <div class="wrap">
+  <p class="part">Lesson zero · First principles</p>
+  <h2>The model is a stateless function. Your whole job is deciding what goes into its context.</h2>
+  <div class="two even" style="margin-top:16px">
+   <div>
+    <p>Here is the mental model I'd draw on the board before anything else:</p>
+<pre><code>answer = LLM( context )
+
+context = system prompt
+        + tool definitions        ← Part 1–3 of the lesson
+        + retrieved passages      ← Part 4–9 of the lesson
+        + conversation so far
+        + the user's question</code></pre>
+    <p style="margin-top:14px">The model has <b>no memory, no internet and no database</b>. It only sees that one block of text, every single call. So:</p>
+    <ul class="clean">
+     <li><b>RAG</b> = choosing which <i>facts</i> go into the context.</li>
+     <li><b>Tool use</b> = letting the model ask for <i>more</i> context or actions mid-way, through your code.</li>
+     <li><b>Caching, filtering, reranking</b> = making those choices cheaper, safer and more precise.</li>
+    </ul>
+    <p>People now call this <b>context engineering</b>. Once you see it, lesson 002 stops being ten random tricks and becomes one problem: <i>put the right tokens in front of the model, at the right cost.</i></p>
+   </div>
+   <div>
+    <div class="analogy">
+     <h4>My analogy: a brilliant contractor with amnesia</h4>
+     <p>You hire a brilliant contractor, but every morning they forget everything. Each visit, you hand them <b>one folder</b>, and that's all they know.</p>
+     <ul class="clean">
+      <li>Put the wrong pages in the folder and they confidently build the wrong thing (<b>hallucination from bad retrieval</b>).</li>
+      <li>Put in 500 pages and they skim, missing the important one in the middle (<b>lost in the middle</b>, plus a huge bill).</li>
+      <li>Give them a phone list ("call these numbers if needed") and they can get live info, but <b>you</b> make the calls and you deal with busy lines (<b>tool use</b>).</li>
+      <li>If ten clients ask the same question, you photocopy yesterday's answer (<b>caching</b>), unless the answer depends on who's asking.</li>
+     </ul>
+    </div>
+    <div class="say">
+     <h4>Three numbers every AI engineer should feel in their gut</h4>
+     <p><b>Tokens ≈ ¾ of a word</b> in English, so 1,000 tokens is about 750 words. <b>Generation is the slow part</b>: output tokens stream one at a time, so a long answer takes seconds while retrieval takes milliseconds. <b>Input tokens are cheaper than output tokens</b>, but you send far more of them, so stuffing the context is where the money goes.</p>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- LEVELS -->
+<section class="band alt" id="levels">
+ <div class="wrap">
+  <p class="part">The ladder in detail</p>
+  <h2>Each level: the complaint, why it happens, the fix, and the price you pay</h2>
+  <p class="lead">Read these as case files. In an interview, telling the story this way ("we saw X, measured Y, added Z, it cost W") is what makes you sound like someone who has shipped.</p>
+  <div id="levelCards" style="margin-top:18px"></div>
+  <div class="class">
+   <h4>A warning about the order</h4>
+   <p>I teach security (Level 5) mid-ladder because it's easier to understand once retrieval works. <b>In a real company, access control is a day-one requirement, not an upgrade.</b> If you say "we'll add RBAC later" in an interview, that's a red flag.</p>
+  </div>
+ </div>
+</section>
+
+<!-- BUDGET -->
+<section class="band" id="budget">
+ <div class="wrap">
+  <p class="part">The infra lens · Latency and cost</p>
+  <h2>Every fix spends milliseconds and money, so build a budget before you build features</h2>
+  <p class="lead">This is the exercise I'd make every student do. Turn components on and off and watch what it does to time-to-first-token and the monthly bill. The defaults are <b>ballpark numbers for teaching</b>. Measure your own stack, and edit the prices to your provider's current rates.</p>
+  <div class="two" style="margin-top:16px">
+   <div class="demo">
+    <h4>Components on the request path</h4>
+    <div id="bComps"></div>
+    <div class="grid2" style="margin-top:10px">
+     <label class="field"><b>Passages in prompt (top-K)</b><input type="number" id="bK" value="5" min="1" max="50"></label>
+     <label class="field"><b>Tokens per passage</b><input type="number" id="bChunk" value="300" min="50" step="50"></label>
+     <label class="field"><b>Answer length (tokens)</b><input type="number" id="bOut" value="250" min="20" step="10"></label>
+     <label class="field"><b>Peak QPS</b><input type="number" id="bQps" value="200" min="1"></label>
+     <label class="field"><b>Input price, $ per 1M tokens (example)</b><input type="number" id="bPin" value="3" min="0" step="0.1"></label>
+     <label class="field"><b>Output price, $ per 1M tokens (example)</b><input type="number" id="bPout" value="15" min="0" step="0.5"></label>
+    </div>
+    <label class="field" style="margin-top:10px"><span>Semantic cache hit rate = <b id="bHitV">20%</b></span><input type="range" id="bHit" min="0" max="80" value="20"></label>
+   </div>
+   <div>
+    <div class="stats">
+     <div class="stat"><div class="l">Time to first token (cache miss)</div><div class="big2" id="oTtft">–</div></div>
+     <div class="stat"><div class="l">LLM cost per 1,000 queries</div><div class="big2" id="oCost">–</div></div>
+     <div class="stat"><div class="l">Monthly LLM bill if peak load ran all month</div><div class="big2" id="oMonth" style="color:var(--orange)">–</div></div>
+    </div>
+    <div class="small muted">Where the time goes before the first answer token:</div>
+    <div class="stack3" id="oStack"></div>
+    <div class="small" id="oLegend"></div>
+    <div class="answer" id="oInsight"></div>
+    <p class="note">Assumptions: dense and BM25 run in parallel, so only the slower one counts. Verification needs the full answer, so it delays release of the final text (shown separately). Sustained peak all month is a worst case; real traffic averages lower.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- DEBUG -->
+<section class="band alt" id="debug">
+ <div class="wrap">
+  <p class="part">The on-call cheat sheet</p>
+  <h2>If you see this symptom, check this first</h2>
+  <p class="lead">Most RAG bugs are retrieval bugs wearing a generation costume. My first move is always to <b>look at what was retrieved</b> before touching the prompt.</p>
+  <div class="scroll" style="margin-top:14px"><table class="stack">
+   <thead><tr><th>Symptom</th><th>Most likely cause</th><th>First thing to try</th><th>How to confirm</th></tr></thead>
+   <tbody id="dbgRows"></tbody>
+  </table></div>
+  <div class="say">
+   <h4>My debugging order, always</h4>
+   <p><b>1.</b> Is the right document in the index at all? (ingestion) → <b>2.</b> Is it in the top 50 candidates? (recall) → <b>3.</b> Is it in the top 5? (ranking) → <b>4.</b> Did the model use it? (faithfulness) → <b>5.</b> Only now touch the prompt. Skipping to step 5 is the most common junior mistake.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ROLES -->
+<section class="band" id="roles">
+ <div class="wrap">
+  <p class="part">Which job are you aiming for?</p>
+  <h2>Same lesson, three different jobs: what each role must own</h2>
+  <p class="lead">All three roles need the whole ladder. What changes is <b>depth</b>, and which question you're expected to answer first in the interview.</p>
+  <div class="seg" id="roleSeg" role="group" aria-label="Role" style="margin:14px 0 16px">
+   <button data-r="0" class="on">Applied AI Engineer</button><button data-r="1">AI Architect</button><button data-r="2">AI Infrastructure Engineer</button>
+  </div>
+  <div class="rolecard" id="roleBody"></div>
+ </div>
+</section>
+
+<!-- BEYOND -->
+<section class="band alt" id="beyond">
+ <div class="wrap">
+  <p class="part">What I'd add to the lecture</p>
+  <h2>Ten topics interviewers ask that the lesson only touched lightly</h2>
+  <p class="lead">The lecture is strong on the retrieval pipeline and system design. These are the gaps I'd fill before you walk into an interview.</p>
+  <div class="grid2" id="beyondCards" style="margin-top:16px"></div>
+ </div>
+</section>
+
+<!-- SCRIPT -->
+<section class="band" id="script">
+ <div class="wrap">
+  <p class="part">Interview script</p>
+  <h2>How to run a 45-minute "design a RAG system" interview yourself</h2>
+  <p class="lead">Interviewers don't want the perfect architecture. They want to watch you <b>drive</b>: clarify, quantify, design, then break your own design. Here's the timeline I'd rehearse with you.</p>
+  <div class="two" style="margin-top:16px">
+   <div class="timeline" id="tl"></div>
+   <div>
+    <div class="card good" style="margin-bottom:14px">
+     <h4>Phrases that signal seniority</h4>
+     <ul class="clean">
+      <li>"Before I pick a database, let me size the vectors."</li>
+      <li>"That depends on whether a wrong answer or no answer is worse for this product."</li>
+      <li>"I'd want an eval set before I add a reranker. Otherwise I can't tell if it's worth 150 ms."</li>
+      <li>"Access control is a pre-filter, so unauthorized text never reaches the prompt."</li>
+      <li>"Here's how this design fails, and what the user sees when it does."</li>
+     </ul>
+    </div>
+    <div class="card bad">
+     <h4>Traps I see candidates fall into</h4>
+     <ul class="clean">
+      <li>Jumping to "vector DB + LLM" with no numbers.</li>
+      <li>Saying "we'll fine-tune" for a problem that retrieval solves.</li>
+      <li>No refusal path: the system must be allowed to say "I don't know".</li>
+      <li>Caching answers in a system with per-user permissions.</li>
+      <li>Forgetting the write path: how documents get in, update and get deleted.</li>
+      <li>No mention of evals, so there's no way to know if any change helped.</li>
+     </ul>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- PLAN -->
+<section class="band alt" id="plan">
+ <div class="wrap">
+  <p class="part">Your homework, as I'd assign it</p>
+  <h2>Four weeks, one portfolio project that proves you can do this</h2>
+  <p class="lead">Reading doesn't get you hired. A repo where you <b>measured</b> each improvement does. Build "Ask the Docs" over a real public documentation set (e.g. a popular open-source library) and climb the ladder yourself.</p>
+  <div class="two even" style="margin-top:16px">
+   <div id="weeks"></div>
+   <div>
+    <div class="card" style="margin-bottom:14px">
+     <h4>What your README should show (this is what gets you interviews)</h4>
+     <ul class="clean">
+      <li>An architecture diagram and a one-paragraph "why".</li>
+      <li>An <b>eval table</b>: rows = levels you added, columns = recall@20, MRR, faithfulness, p50 latency, cost per 1k queries.</li>
+      <li>One "failure I found and fixed" story with before and after examples.</li>
+      <li>Capacity estimate: "to serve 10M docs at 200 QPS you'd need…"</li>
+      <li>Known limitations: shows maturity, not weakness.</li>
+     </ul>
+    </div>
+    <div class="say">
+     <h4>Resume line it earns you</h4>
+     <p>"Built a hybrid RAG system (BM25 + dense + RRF + cross-encoder) with a 120-question eval set; improved MRR from 0.41 to 0.68 and faithfulness to 0.95 while keeping p50 TTFT under 1.5 s."</p>
+     <p class="small muted">The numbers above are an example of the format. Use your own measured numbers, and never invent them.</p>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- DRILL -->
+<section class="band" id="drill">
+ <div class="wrap">
+  <p class="part">Drills</p>
+  <h2>Scenario questions: which rung does this belong to?</h2>
+  <p class="lead">This is how I'd test you in class. Read the situation, decide the fix yourself, then reveal my answer.</p>
+  <div class="two" style="margin-top:16px">
+   <div class="flash">
+    <div class="fc"><div class="q" id="dQ"></div><div class="a" id="dA" hidden></div></div>
+    <div class="row"><button id="dShow">Reveal my answer</button><button id="dNext" class="ghost">Next scenario</button><span class="small muted" id="dN"></span></div>
+   </div>
+   <div class="card">
+    <h4>How to practise with these</h4>
+    <ol class="steps">
+     <li>Say your answer out loud in under 60 seconds.</li>
+     <li>Name the <b>symptom</b>, the <b>cause</b>, the <b>fix</b>, and its <b>cost</b>.</li>
+     <li>Say how you'd <b>measure</b> that the fix worked.</li>
+     <li>Reveal and compare. If you missed the cost or the measurement, do the card again tomorrow.</li>
+    </ol>
+   </div>
+  </div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap">
+  <p><b>Companion page.</b> The <a href="index.html">lesson notes</a> follow Arpit Bhayani's session 002 closely. This page is my own teaching take on the same material, plus topics I'd add for Applied AI, Architect and Infrastructure interviews. Latency and price figures here are teaching ballparks, so always measure your own system and check your provider's current pricing.</p>
+ </div>
+</footer>
+
+<script src="instructor.js"></script>
+</body>
+</html>
