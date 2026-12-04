@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LangGraph in Production: Control Flow You Can Trust</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* VOICE a teacher's notebook: direct, first person, one idea at a time
+   IDEA harden the email graph rung by rung: structured routing, loops, checkpoints, approvals, tests
+   PICTURE the stack of practices added rung by rung, plus a reliability calculator
+   COLOUR same sky / ink / orange system as the rest of the course
+   TYPE Outfit 600 + Inter
+   LAYOUT ladder rail left + growing stack right on laptop; stacked on phone */
+.ctx{display:grid;gap:6px}
+.ctxrow{display:grid;grid-template-columns:10em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
+.ctxrow .t{height:20px;background:var(--panel);border-radius:5px;overflow:hidden}
+.ctxrow .t i{display:block;height:100%;background:var(--sky);transition:width .4s}
+.ctxrow .t i.o{background:var(--orange)}
+.ctxrow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:600px){.ctxrow{grid-template-columns:7em minmax(0,1fr) 5em}}
+.kv dd,.complaint{overflow-wrap:anywhere}
+.ladder{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,3vw,32px);background:var(--bg);color:var(--ink);border-radius:16px;padding:clamp(14px,2.4vw,26px)}
+.rungs{display:grid;gap:6px;align-content:start}
+.rung{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:8px;align-items:center;text-align:left;background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-height:48px;font:600 15px Inter,sans-serif;cursor:pointer}
+.rung .lv{font:600 14px Outfit,Inter,sans-serif;color:var(--soft)}
+.rung.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.rung.on .lv{color:var(--orangeink)}
+.rung.done{border-color:var(--sky)}
+.pipe{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.chip{border:1.5px dashed var(--line);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--soft);transition:all .35s}
+.chip.act{border-style:solid;border-color:var(--sky);color:var(--ink);background:light-dark(#e6f4fc,#0f2c44)}
+.chip.new{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f);color:var(--ink);font-weight:600}
+.complaint{font:600 clamp(20px,2.4vw,26px)/1.25 Outfit,Inter,sans-serif;margin:0 0 12px}
+.complaint::before{content:"\201C";color:var(--orange)}
+.complaint::after{content:"\201D";color:var(--orange)}
+.kv{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 14px;font-size:15px}
+.kv dt{font-weight:600;color:var(--soft)}
+.kv dd{margin:0}
+.meter{height:10px;background:var(--panel);border-radius:99px;overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--orange);border-radius:99px;transition:width .5s}
+@media(max-width:860px){.ladder{grid-template-columns:minmax(0,1fr)}.rungs{grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr))}}
+.rolecard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.rolecard{grid-template-columns:minmax(0,1fr)}}
+.week{border-left:4px solid var(--sky);padding:4px 0 4px 16px;margin-bottom:16px}
+.week h4{margin-bottom:4px}
+.big2{font:600 clamp(26px,3.2vw,36px)/1.1 Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timeline{display:grid;gap:8px}
+.tl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:8px}
+.tl b{font:600 18px Outfit,Inter,sans-serif;color:var(--orangeink);white-space:nowrap}
+.q5{display:grid;gap:4px}
+.rec{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.rec span{border:1.5px solid var(--orange);border-radius:99px;padding:6px 12px;font-weight:600;font-size:14px;background:light-dark(#fff4ec,#2a1a0f)}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">How I'd teach it</span>
+  <nav class="nav" id="nav">
+    <a href="../index.html">Bootcamp</a><a href="index.html">Lesson notes</a><a href="#ladder">The ladder</a><a href="#principles">First principles</a><a href="#levels">Level by level</a><a href="#chooser">Workflow or agent?</a><a href="#calc">Reliability</a><a href="#debug">Pitfalls</a><a href="#roles">By role</a><a href="#beyond">Beyond the lecture</a><a href="#script">Interview script</a><a href="#plan">Homework</a><a href="#drill">Drills</a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="ladder">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>A graph turns "the LLM decides everything" into control flow you can test, pause, resume and audit.</h1>
+    <p class="lead" style="margin-top:14px">The lecture teaches the mechanics: nodes, edges, state, the assistant⇄tools loop. I'd teach <b>why enterprises pick LangGraph</b>: you decide which steps are fixed code and which are LLM choices; state is explicit and can be <b>checkpointed</b>; risky steps can <b>wait for a human</b>; every branch can be <b>unit-tested</b>. Climb the ladder from the lecture's email sorter to a production-grade agent.</p>
+   </div>
+   <div class="box">
+    <h4>The design question to memorize</h4>
+    <p style="font-size:18px">For each step: <b>should code decide, or should the model decide?</b><br>Code for rules you already know; the model for judgement. The graph is where you write that split down.</p>
+    <p class="small muted">Most agent failures in production come from letting the model decide things a simple if-statement should have.</p>
+   </div>
+  </div>
+  <div class="ladder">
+   <div class="rungs" id="rungs" role="tablist" aria-label="Levels"></div>
+   <div>
+    <div class="small muted" id="lvTitle"></div>
+    <p class="complaint" id="lvComplaint"></p>
+    <div class="pipe" id="pipe"></div>
+    <dl class="kv" id="lvKv"></dl>
+    <div class="grid2" style="margin-top:14px">
+     <div><span class="small muted">Production readiness</span><div class="meter"><i id="mQ"></i></div></div>
+     <div><span class="small muted">Code to maintain</span><div class="meter"><i id="mC" style="background:var(--sky)"></i></div></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button id="lvPrev" class="ghost">Previous rung</button><button id="lvNext">Harden it →</button></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band" id="principles">
+ <div class="wrap">
+  <p class="part">Lesson zero · First principles</p>
+  <h2>Four ideas that make LangGraph click</h2>
+  <div class="grid2" style="margin-top:16px">
+   <div class="card"><h4>1. Workflow vs agent is a spectrum</h4><p>A <b>workflow</b> has fixed paths written in code (the email sorter). An <b>agent</b> lets the model choose the path (the assistant⇄tools loop). Real systems mix both: fixed skeleton, LLM-driven loops where judgement is needed.</p></div>
+   <div class="card"><h4>2. State is the contract between nodes</h4><p>Nodes don't call each other; they read and write a typed state. That makes each node a small function you can test alone, with a fake state in and an expected update out.</p></div>
+   <div class="card"><h4>3. A step boundary is a save point</h4><p>Because work happens node by node, LangGraph can save state after each step (a <b>checkpointer</b>). Crash at step 7? Resume from step 7. Need approval? Stop, wait days, continue.</p></div>
+   <div class="card"><h4>4. Routing should be structured, not parsed</h4><p>The notebook decides spam with <code>"spam" in text and "ham" not in text</code>. An answer like "This is not spam" breaks it. Ask the model for <b>structured output</b> (a schema with an enum), then route on the field.</p></div>
+  </div>
+  <div class="two even" style="margin-top:16px">
+   <div class="analogy"><h4>My analogy: a hospital protocol</h4><p>A hospital doesn't let one doctor improvise everything. There's a <b>protocol</b> (the graph): triage first, tests if symptoms match, specialist if tests are positive, <b>sign-off</b> before surgery. Inside each step, professionals use judgement (the LLM). The chart (state) follows the patient, and every decision is recorded (checkpoints, traces).</p></div>
+   <div class="say"><h4>What I'd make you do</h4><p>Take the email sorter and break it on purpose: have the classifier return "Not spam, this looks legitimate." Watch the string parser route it to <code>handle_spam</code>, since the reply contains "spam" but not "ham". Then fix it with structured output. Ten minutes, never forgotten.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="levels">
+ <div class="wrap">
+  <p class="part">Level by level</p>
+  <h2>Each rung: the problem you'd hit, the fix, and what it costs</h2>
+  <div id="levelCards" style="margin-top:18px"></div>
+ </div>
+</section>
+
+<section class="band" id="chooser">
+ <div class="wrap">
+  <p class="part">Decision tool</p>
+  <h2>Fixed workflow, free agent, or a hybrid graph?</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="demo"><div class="q5" id="q5"></div></div>
+   <div>
+    <h3 style="margin-top:0">Recommended</h3>
+    <div class="rec" id="recChips"></div>
+    <div class="answer" id="recWhy"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="calc">
+ <div class="wrap">
+  <p class="part">The reliability calculator</p>
+  <h2>Why retries and checkpoints matter: small per-step failure rates compound</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="demo">
+    <label class="field"><span>Steps in the run: <b id="nV">8</b></span><input type="range" id="n" min="1" max="30" value="8"></label>
+    <label class="field"><span>Each step succeeds: <b id="pV">95</b>%</span><input type="range" id="p" min="70" max="100" step="0.5" value="95"></label>
+    <label class="field"><span>Retries per step: <b id="rV">1</b></span><input type="range" id="r" min="0" max="3" value="1"></label>
+    <label class="field"><span>Cost per step ($): <b id="cV">0.02</b></span><input type="range" id="c" min="0.005" max="0.2" step="0.005" value="0.02"></label>
+   </div>
+   <div>
+    <div class="ctx" id="relOut"></div>
+    <div class="answer" id="relMsg"></div>
+    <p class="note">Assumes independent step failures and that a retry has the same success chance. "Restart from scratch" means any failure throws the run away and starts again from step 1; "resume" means only the failed step is re-run (checkpointing). Costs count every step attempted, including failed ones. Illustrative.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="debug">
+ <div class="wrap">
+  <p class="part">LangGraph pitfalls</p>
+  <h2>What goes wrong, how you'd notice, and the fix</h2>
+  <div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead><tbody id="dbgRows"></tbody></table></div>
+ </div>
+</section>
+
+<section class="band alt" id="roles">
+ <div class="wrap">
+  <p class="part">Which job are you aiming for?</p>
+  <h2>Same lecture, three different jobs</h2>
+  <div class="seg" id="roleSeg" role="group" aria-label="Role" style="margin:14px 0 16px"><button data-r="0" class="on">Applied AI Engineer</button><button data-r="1">AI Architect</button><button data-r="2">AI Infrastructure Engineer</button></div>
+  <div class="rolecard" id="roleBody"></div>
+ </div>
+</section>
+
+<section class="band" id="beyond">
+ <div class="wrap">
+  <p class="part">What I'd add to the lecture</p>
+  <h2>Ten LangGraph features interviewers expect you to know</h2>
+  <div class="grid2" id="beyondCards" style="margin-top:16px"></div>
+ </div>
+</section>
+
+<section class="band alt" id="script">
+ <div class="wrap">
+  <p class="part">Interview script</p>
+  <h2>45 minutes: "Design an expense-approval agent: it reads receipts, checks policy, and pays out, with a manager approving anything over $500."</h2>
+  <p class="lead">This is exactly what graphs are for: fixed rules, LLM judgement, a human pause, and an irreversible action.</p>
+  <div class="two" style="margin-top:16px">
+   <div class="timeline" id="tl"></div>
+   <div>
+    <div class="card good" style="margin-bottom:14px"><h4>Phrases that signal seniority</h4><ul class="clean">
+     <li>"The $500 threshold is a conditional edge in code, not something the LLM decides."</li>
+     <li>"Extraction returns a typed schema; routing uses its fields."</li>
+     <li>"A checkpointer lets the run wait days for approval and resume exactly where it stopped."</li>
+     <li>"The payout node is idempotent, keyed by expense ID, so a retry can't pay twice."</li>
+     <li>"Every branch has a unit test with a fixed state."</li>
+    </ul></div>
+    <div class="card bad"><h4>Traps candidates fall into</h4><ul class="clean">
+     <li>One big ReAct agent with a "pay" tool and a prompt saying "ask for approval over $500".</li>
+     <li>No persistence: approval requests are lost on restart.</li>
+     <li>Non-idempotent payments.</li>
+     <li>Parsing free-text model output to route money.</li>
+     <li>No audit trail of who approved what.</li>
+    </ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="plan">
+ <div class="wrap">
+  <p class="part">Your homework, as I'd assign it</p>
+  <h2>This week: take the email sorter from demo to production-shaped</h2>
+  <div class="two even" style="margin-top:16px">
+   <div id="weeks"></div>
+   <div>
+    <div class="card" style="margin-bottom:14px"><h4>What to show at the end</h4><ul class="clean">
+     <li>A graph diagram (draw_mermaid_png) with at least one conditional edge, one loop and one interrupt.</li>
+     <li>Unit tests for every routing function.</li>
+     <li>A run that pauses for approval, survives a restart, and resumes.</li>
+     <li>A Langfuse trace for each branch.</li>
+    </ul></div>
+    <div class="say"><h4>Why this is a portfolio piece</h4><p>"Agent with human approval and durable state" is one of the most common production asks. Being able to demo a pause-and-resume is a strong signal in interviews.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="drill">
+ <div class="wrap">
+  <p class="part">Drills</p>
+  <h2>Scenario questions: code or model, node or edge?</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="flash">
+    <div class="fc"><div class="q" id="dQ"></div><div class="a" id="dA" hidden></div></div>
+    <div class="row"><button id="dShow">Reveal my answer</button><button id="dNext" class="ghost">Next scenario</button><span class="small muted" id="dN"></span></div>
+   </div>
+   <div class="card"><h4>How to practise</h4><ol class="steps"><li>Sketch the graph in 60 seconds: nodes, edges, state keys.</li><li>Mark which decisions are <b>code</b> and which are <b>model</b>.</li><li>Name where you'd checkpoint and where a human approves.</li></ol></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><p><b>Companion page.</b> The <a href="index.html">lesson notes</a> follow Lecture 08 of the Vizuara AI Agents bootcamp closely; this page is my own teaching take for Applied AI, Architect and Infrastructure interviews. LangGraph APIs evolve; check current docs. Back to <a href="../index.html">the bootcamp index</a>.</p></div>
+</footer>
+<script src="instructor.js"></script>
+</body>
+</html>

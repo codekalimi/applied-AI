@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LangGraph: Nodes, Edges and State</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Bootcamp lecture 08 additions */
+.st4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:860px){.st4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.term{font:13.5px/1.6 ui-monospace,Menlo,monospace;background:var(--code);color:var(--codeink);border-radius:10px;padding:12px 14px;min-height:60px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:400px;overflow:auto}
+.term .o{color:#8fd0f5}.term .t{color:#ffb070}.term .a{color:#9be3b0}.term .e{color:#ff8f8f}.term .d{color:#8a9bb0}.term .y{color:#ffe08a}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.vs{grid-template-columns:minmax(0,1fr)}}
+.gnode{border:2px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--panel2);font:600 14px Outfit,Inter,sans-serif;text-align:center;transition:all .3s}
+.gnode.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.gnode.done{border-color:var(--green)}
+.gnode.skip{opacity:.35}
+.gnode.term2{border-radius:999px;background:var(--panel)}
+.graph{display:grid;gap:6px;justify-items:center}
+.graph .arrow{color:var(--soft);font-size:13px;line-height:1}
+.graph .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}
+.graph .col{display:grid;gap:6px;justify-items:center}
+.cedge{font-size:12px;color:var(--orange);font-weight:600}
+.statebox{font:13px/1.55 ui-monospace,Menlo,monospace;background:var(--panel2);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.statebox .ch{background:light-dark(#fff4ec,#2a1a0f);border-radius:4px}
+.trip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:600px){.trip{grid-template-columns:minmax(0,1fr)}}
+.tstep{border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--panel2);font-size:14px}
+.tstep.ok{border-color:var(--green)}
+.tstep.bad{border-color:#d9534f}
+.tstep.skip{opacity:.4}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">LangGraph</span>
+  <nav class="nav" id="nav">
+    <a href="../index.html">Bootcamp</a><a href="#map">Map</a><a href="#why">Chain vs graph</a><a href="#nes">Nodes · Edges · State</a><a href="#email">Email agent</a><a href="#code">The code</a><a href="#trace">Langfuse</a><a href="#loop">Assistant ⇄ tools</a><a href="#vision">Vision agent</a><a href="#addtool">Add a tool</a><a href="#interview">Interview</a><a href="instructor.html"><b>How I'd teach it →</b></a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="map">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>LangGraph draws your agent as a flowchart: boxes that do work, arrows that decide what's next, and a shared notebook of state.</h1>
+    <p class="lead" style="margin-top:14px">Lecture 08 of the Vizuara AI Agents bootcamp, explained simply. Why the industry moved from <b>LangChain</b> (linear chains) to <b>LangGraph</b> (graphs with conditions and loops), the three building blocks <b>N-E-S</b> (nodes, edges, state), an <b>email-sorting agent</b> with a conditional edge, and the key pattern: an <b>assistant node looping with a tools node</b>, which is the Thought → Action → Observation loop drawn as a graph. Then a vision agent that reads a meal plan and emails you a shopping list.</p>
+   </div>
+   <div class="box">
+    <h4>The whole lecture in three sentences</h4>
+    <p>Real decisions are full of if/else, which chains handle badly and graphs handle naturally. In LangGraph you define a <b>state</b> (the data), <b>nodes</b> (functions that read and update the state) and <b>edges</b> (direct or conditional connections), then compile and <code>invoke</code>. Tools enter through a two-node cycle: the assistant calls tools until it doesn't need them, then the graph ends.</p>
+   </div>
+  </div>
+  <div class="map">
+   <div class="maptitle"><h3 style="margin:0">The path through the lecture</h3><span class="small muted">Click any box to jump to it</span></div>
+   <div class="stations st4">
+    <a class="st" href="#why"><i></i><b>Chain vs graph</b><span>Conditional logic</span></a>
+    <a class="st" href="#nes"><i></i><b>N · E · S</b><span>Nodes, edges, state</span></a>
+    <a class="st" href="#loop"><i></i><b>Assistant ⇄ tools</b><span>TAO as a cycle</span></a>
+    <a class="st" href="#addtool"><i></i><b>Add a tool</b><span>Two places to change</span></a>
+    <a class="st tool" href="#email"><i></i><b>Email sorter</b><span>Spam or draft reply</span></a>
+    <a class="st tool" href="#trace"><i></i><b>Langfuse graph</b><span>See the path taken</span></a>
+    <a class="st tool" href="#vision"><i></i><b>Vision agent</b><span>Read a meal plan</span></a>
+    <a class="st tool" href="#addtool"><i></i><b>SendGrid email</b><span>Shopping list to inbox</span></a>
+   </div>
+  </div>
+ </div>
+</header>
+
+<!-- WHY -->
+<section class="band" id="why">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 1 · LangChain vs LangGraph</p>
+   <h2>The Spain trip again: book a flight under $1,500, <i>then</i> a hotel under $1,500, <i>then</i> plan days from a tour guide</h2>
+   <p class="lead">With LangChain you'd chain tools in a line: flight search → hotel search → planner (+ a query engine over the tour guide). The class spotted the problems: one failure blocks everything, no looping back, and above all <b>no conditional logic</b>. "Go to the hotel step <i>only if</i> the flight is under $1,500" means wrapping every tool in if/else, and "the code gets messy very quickly".</p>
+  </div>
+  <div class="demo">
+   <h4><span>Try it: set the prices the search finds</span><span class="small muted">simplified</span></h4>
+   <div class="vs">
+    <label class="field"><span>Cheapest flight found: <b id="fpV">$1,200</b></span><input type="range" id="fp" min="800" max="2500" step="50" value="1200"></label>
+    <label class="field"><span>Cheapest hotel found: <b id="hpV">$1,800</b></span><input type="range" id="hp" min="600" max="2500" step="50" value="1800"></label>
+   </div>
+   <div class="vs" style="margin-top:8px">
+    <div><h4 style="margin:0 0 6px">Linear chain</h4><div class="trip" id="chainV"></div><p class="small" id="chainT"></p></div>
+    <div><h4 style="margin:0 0 6px">Graph with conditional edges and loops</h4><div class="trip" id="graphV"></div><p class="small" id="graphT"></p></div>
+   </div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+   <div class="card"><h4>Why graphs</h4><ul class="clean"><li>Decisions are diamonds in a flowchart: if/else becomes a <b>conditional edge</b>.</li><li>Each step can <b>loop</b> (search again until the price fits): three Thought-Action-Observation loops in one graph.</li><li>Add complexity by adding nodes and depth, while staying visual and debuggable.</li><li>"Even LangChain's founder now advocates LangGraph for building agents."</li></ul></div>
+   <div class="card"><h4>The comparison slide</h4><div class="scroll"><table class="stack"><thead><tr><th></th><th>LangChain</th><th>LangGraph</th></tr></thead><tbody>
+    <tr><td data-l=""><b>Flow</b></td><td data-l="LangChain">Sequential (retrieve → split → summarize → answer)</td><td data-l="LangGraph">Non-linear: branches, merges, loops</td></tr>
+    <tr><td data-l=""><b>Building blocks</b></td><td data-l="LangChain">Chains, prompts, memory</td><td data-l="LangGraph">Nodes, edges, state</td></tr>
+    <tr><td data-l=""><b>State</b></td><td data-l="LangChain">Limited persistence</td><td data-l="LangGraph">Explicit shared state; checkpointing</td></tr>
+   </tbody></table></div></div>
+  </div>
+  <p class="note">Precisely: LangChain can branch (e.g. <code>RunnableBranch</code>), but complex flows get hard to read. "State persistence" in LangGraph means one explicit state object every node reads and updates, plus optional <b>checkpointers</b> that save it after each step (so runs can resume or pause for a human). It isn't information "percolating down a tree".</p>
+ </div>
+</section>
+
+<!-- NES -->
+<section class="band alt" id="nes">
+ <div class="wrap two even">
+  <div>
+   <p class="part">Part 2 · The three building blocks</p>
+   <h2>N-E-S: Nodes, Edges, State ("think north, east, south")</h2>
+   <ul class="clean">
+    <li><b>State</b>: a user-defined dictionary (a <code>TypedDict</code>) holding everything that flows through the graph: the email, the price, messages. Define it first; nothing works without it.</li>
+    <li><b>Nodes</b>: plain Python functions. They take the state, do something (maybe call an LLM or a tool), and <b>return updates</b> to the state.</li>
+    <li><b>Edges</b>: connections between nodes. A <b>direct edge</b> always goes A → B. A <b>conditional edge</b> calls a routing function on the state and picks the next node.</li>
+    <li><b>StateGraph</b>: the container holding all three. <code>compile()</code> it, then <code>invoke(initial_state)</code>, LangGraph's equivalent of <code>agent.run()</code>.</li>
+   </ul>
+  </div>
+  <div class="analogy">
+   <h4>Analogy: an office with a shared folder</h4>
+   <ul class="clean">
+    <li>The <b>state</b> is a folder passed from desk to desk.</li>
+    <li>Each <b>node</b> is a desk: an employee reads the folder, does one job, adds or edits a page.</li>
+    <li><b>Edges</b> are the routing rules on the folder's cover: "after the mailroom, go to triage"; "if triage stamps SPAM, go to the bin; otherwise go to drafting".</li>
+    <li>The state itself doesn't appear on the flowchart; it travels along it.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- EMAIL -->
+<section class="band" id="email">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 3 · Hands-on: an email sorter (five nodes, seven edges)</p>
+   <h2>An assistant screening email for a manager: spam goes to the bin, real mail gets a draft reply</h2>
+   <p class="lead">State: <code>email</code>, <code>is_spam</code>, <code>spam_reason</code>, <code>email_category</code>, <code>email_draft</code>, <code>messages</code>. Nodes: <b>read_email → classify_email → handle_spam</b> <i>or</i> <b>drafting_response → notify_mr_wayne</b>. Two of the seven edges are <b>conditional</b> (after classify).</p>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4><span>Try it: invoke the graph</span><span id="emStep" class="small muted"></span></h4>
+    <div class="seg" id="emSeg" role="group" aria-label="Email" style="margin-bottom:10px"><button data-e="0" class="on">Cognizant AI: partnership</button><button data-e="1">Crypto bro: best investment</button></div>
+    <div class="graph" id="emGraph"></div>
+    <div class="row" style="margin-top:10px"><button id="emNext">Next node</button><button id="emReset" class="ghost">Reset</button></div>
+   </div>
+   <div>
+    <h4 style="margin:0 0 6px">State after this node <span class="small muted">(changed keys highlighted)</span></h4>
+    <div class="statebox" id="emState"></div>
+    <div class="answer" id="emOut"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- CODE -->
+<section class="band alt" id="code">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 4 · The code, in four steps</p>
+   <h2>Define state → write node functions → wire edges → compile and invoke</h2>
+  </div>
+  <div class="seg" id="codeSeg" role="group" aria-label="Step" style="margin-bottom:10px"><button data-c="0" class="on">1 · State</button><button data-c="1">2 · Nodes</button><button data-c="2">3 · Edges</button><button data-c="3">4 · Compile + invoke</button></div>
+  <div class="two">
+   <div class="term" id="codeV"></div>
+   <div class="card" id="codeNote"></div>
+  </div>
+ </div>
+</section>
+
+<!-- TRACE -->
+<section class="band" id="trace">
+ <div class="wrap two even">
+  <div>
+   <p class="part">Part 5 · Observing it in Langfuse</p>
+   <h2>Add one callback, and each invocation shows the exact path it took</h2>
+   <div class="term" id="lfCode"></div>
+   <p>Two emails → two traces. The legitimate one shows <b>start → read → classify → draft → notify → end</b>; the spam one shows <b>start → read → classify → handle_spam → end</b>, as an interactive graph. "Rather than showing a client a Colab notebook, it's much easier to show it here."</p>
+  </div>
+  <div>
+   <div class="card"><h4>Observation first, then evaluation</h4><p>"Without observing something, it's impossible to evaluate it." Observation is also much cheaper than evaluation. Once traces exist, add LLM-as-judge evaluators in Langfuse as in lecture 6.</p></div>
+   <div class="card"><h4>LangSmith?</h4><p>LangChain's own tracing product, also popular. "Once you understand Langfuse and Arize Phoenix, all others look exactly the same. These are competing products."</p></div>
+   <div class="card"><h4>"Does the order of adding nodes matter?"</h4><p>The instructor said it matters a lot. <span class="muted">More precisely: the order of <code>add_node</code> calls doesn't matter; the <b>edges</b> define the flow, and wrong edges (or a loop with no exit) will confuse or trap the agent. Cycles are allowed and are how loops work.</span></p></div>
+  </div>
+ </div>
+</section>
+
+<!-- LOOP -->
+<section class="band alt" id="loop">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 6 · Adding tools: the assistant ⇄ tools loop</p>
+   <h2>The pattern you'll see in every LangGraph agent: two nodes in a cycle</h2>
+   <p class="lead">The email graph had no loop and no tools ("minimum agency"). To run Thought → Action → Observation inside a graph: an <b>assistant</b> node (has access to an LLM with tools bound) and a <b>tools</b> node, joined by a conditional edge. After the assistant runs, the built-in <code>tools_condition</code> checks: <b>did the model ask for a tool?</b> Yes → tools node → back to assistant. No → END. "Think of tools_condition as a gatekeeper; the assistant decides whether the gate opens."</p>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4><span>Try it: run a request through the loop</span><span id="lpStep" class="small muted"></span></h4>
+    <div class="seg" id="lpSeg" role="group" aria-label="Request" style="margin-bottom:10px"><button data-r="0" class="on">"Divide 6790 by 5"</button><button data-r="1">"Items to buy for dinner?"</button><button data-r="2">"Count items, divide by 50"</button></div>
+    <div class="graph" id="lpGraph"></div>
+    <div class="term" id="lpMsgs" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:10px"><button id="lpNext">Next step</button><button id="lpReset" class="ghost">Reset</button></div>
+   </div>
+   <div>
+    <div class="term" id="loopCode"></div>
+    <div class="card" style="margin-top:12px"><h4>Two details that matter</h4><ul class="clean"><li><code>messages: Annotated[list, add_messages]</code>: a <b>reducer</b> that <i>appends</i> each node's messages instead of overwriting. That list is the agent's memory.</li><li><code>bind_tools(tools, parallel_tool_calls=False)</code>: you can allow parallel tool calls, or force tool use; the class let the assistant decide.</li></ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- VISION -->
+<section class="band" id="vision">
+ <div class="wrap two even">
+  <div>
+   <p class="part">Part 7 · Hands-on: a vision assistant</p>
+   <h2>State = the image; tools = extract_text (GPT-4o vision) and divide</h2>
+   <p>Upload <code>batman_training_and_meals.png</code> (a training schedule and meal plan; any image works). The <code>extract_text</code> tool base64-encodes the image and asks GPT-4o "Extract all the text from this image. Return only the extracted text". <code>divide</code> is there to show how easily tools are added.</p>
+   <ul class="clean">
+    <li>"Divide 6790 by 5" → only the <b>divide</b> tool.</li>
+    <li>"According to the note in the image, what should I buy for dinner?" → <b>extract_text</b>, then an answer listing the ingredients.</li>
+    <li>"…count the items, divide by 50, don't stop until you have an integer answer" → <b>two loops</b> in Langfuse: extract_text, then divide. "If you see this, you will never forget it."</li>
+   </ul>
+  </div>
+  <div class="term" id="visCode"></div>
+ </div>
+</section>
+
+<!-- ADD TOOL -->
+<section class="band alt" id="addtool">
+ <div class="wrap two">
+  <div>
+   <p class="part">Part 8 · Part 2 notebook: actually send the email</p>
+   <h2>Add a SendGrid tool; the graph doesn't change at all</h2>
+   <p>"If you want to email this recipe to yourself, what would you change?" The class answered: a tool. Create a SendGrid account, an API key (Settings → API Keys) and a <b>verified sender</b> (Sender Authentication). Then change <b>two places</b>:</p>
+   <ol class="steps">
+    <li><b>Bind it</b>: <code>tools = [divide, extract_text, send_html_email]</code> → <code>llm.bind_tools(tools)</code> (and the <code>ToolNode(tools)</code> uses the same list).</li>
+    <li><b>Tell the assistant</b>: add <code>send_html_email</code> to the tool description in its system message.</li>
+   </ol>
+   <p>"The beauty of LangGraph: this graph is exactly the same." The run shows extra loops in Langfuse and an email "Dinner shopping list" lands in the inbox.</p>
+   <div class="card bad"><h4>Careful with send-type tools</h4><p>Sending email is an <b>irreversible action</b>. In real systems add a human approval step (LangGraph supports pausing with an interrupt) and restrict recipients. Never leave API keys in a shared notebook: the instructor removed his before sharing.</p></div>
+  </div>
+  <div>
+   <div class="term" id="sgCode"></div>
+   <div class="class" style="margin-top:12px"><h4>What's next</h4><p>Pro-plan projects built with LangGraph: a <b>resume checker</b>, an <b>end-to-end travel planner</b>, and an <b>agentic RAG event manager</b>: "longer code, same core: state, nodes, edges, loops." "LangGraph is enterprise level; you can build toy projects in smolagents." Next lecture: <b>CrewAI</b> (much less code). The final lecture covers n8n and MCP with a guest instructor.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- INTERVIEW -->
+<section class="band" id="interview">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Interview prep</p>
+   <h2>Questions you should be able to answer after this lecture</h2>
+  </div>
+  <div class="two">
+   <div>
+    <div class="flash">
+     <div class="fc"><div class="q" id="fcQ"></div><div class="a" id="fcA" hidden></div></div>
+     <div class="row"><button id="fcShow">Show answer</button><button id="fcNext" class="ghost">Next card</button><span class="small muted" id="fcN"></span></div>
+    </div>
+    <div class="card"><h4>One-line summary</h4><p>StateGraph(State) + add_node(functions) + add_edge / add_conditional_edges → compile() → invoke(state). Tools: assistant node with bound tools ⇄ ToolNode, routed by tools_condition.</p></div>
+   </div>
+   <div id="qaList"></div>
+  </div>
+  <h3>Glossary</h3>
+  <div class="scroll"><table class="stack" id="gloss"><thead><tr><th>Term</th><th>Plain meaning</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><p><b>Study notes.</b> A visual explanation of Lecture 08 of the Vizuara AI Agents 10-Day Bootcamp, written from the lecture recording and the course's public notebooks. Outputs are illustrative; LangGraph's API evolves, so check current docs. Continue with <a href="instructor.html">how I'd teach it</a>, or go back to <a href="../index.html">the bootcamp index</a>.</p></div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
