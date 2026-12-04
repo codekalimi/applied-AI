@@ -24,6 +24,7 @@ Course index: [ai-agents-bootcamp/index.html](ai-agents-bootcamp/index.html)
 | 01 What Are AI Agents? | [Lesson notes](ai-agents-bootcamp/01-What-Are-AI-Agents-Visual-Guide/index.html) · [How I'd teach it](ai-agents-bootcamp/01-What-Are-AI-Agents-Visual-Guide/instructor.html) |
 | 02 Large Language Models | [Lesson notes](ai-agents-bootcamp/02-Large-Language-Models-Visual-Guide/index.html) · [How I'd teach it](ai-agents-bootcamp/02-Large-Language-Models-Visual-Guide/instructor.html) |
 | 03 How Agents Work: Tools and ReAct | [Lesson notes](ai-agents-bootcamp/03-How-Agents-Work-ReAct-Visual-Guide/index.html) · [How I'd teach it](ai-agents-bootcamp/03-How-Agents-Work-ReAct-Visual-Guide/instructor.html) |
+| 04 Agentic Frameworks | [Lesson notes](ai-agents-bootcamp/04-Agentic-Frameworks-Visual-Guide/index.html) · [How I'd teach it](ai-agents-bootcamp/04-Agentic-Frameworks-Visual-Guide/instructor.html) |
 
 ## After the courses
 

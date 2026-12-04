@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agentic Frameworks: What the World Is Using</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Bootcamp lecture 04 additions */
+.st4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:860px){.st4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.term{font:13.5px/1.6 ui-monospace,Menlo,monospace;background:var(--code);color:var(--codeink);border-radius:10px;padding:12px 14px;min-height:60px;white-space:pre-wrap;overflow-wrap:anywhere}
+.term .o{color:#8fd0f5}.term .t{color:#ffb070}.term .a{color:#9be3b0}.term .e{color:#ff8f8f}.term .d{color:#8a9bb0}.term .y{color:#ffe08a}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.cols3{grid-template-columns:minmax(0,1fr)}}
+.fwcol{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--bg)}
+.fwcol h4{margin:0 0 4px}
+.fwbtn{display:block;width:100%;text-align:left;background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;min-height:44px;font:15px Inter,sans-serif;cursor:pointer}
+.fwbtn.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.fwbtn small{color:var(--soft)}
+.canvas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);gap:10px;align-items:center}
+@media(max-width:600px){.canvas{grid-template-columns:minmax(0,1fr)}}
+.node{border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--panel2);font-size:14px;transition:all .3s}
+.node b{display:block;font:600 14px Outfit,Inter,sans-serif}
+.node.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.node.ok{border-color:var(--green)}
+.nodes{display:grid;gap:8px}
+.pipe3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.pipe3{grid-template-columns:minmax(0,1fr)}}
+.ag{border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--panel2);transition:all .3s}
+.ag.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.ag.done{border-color:var(--green)}
+.ag h4{margin:0 0 4px;font-size:15px}
+.ag .tool{display:inline-block;margin-top:6px;font-size:12.5px;border:1px dashed var(--line);border-radius:6px;padding:2px 6px}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">Agentic Frameworks</span>
+  <nav class="nav" id="nav">
+    <a href="../index.html">Bootcamp</a><a href="#map">Map</a><a href="#why">Why frameworks</a><a href="#landscape">The landscape</a><a href="#code">Code</a><a href="#lowcode">Low-code</a><a href="#langflow">Langflow demo</a><a href="#travel">Multi-agent demo</a><a href="#nocode">No-code</a><a href="#pick">Recommendations</a><a href="#interview">Interview</a><a href="instructor.html"><b>How I'd teach it →</b></a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="map">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>Every agent framework packages the same three things: a language model, tools, and a prompt.</h1>
+    <p class="lead" style="margin-top:14px">Lecture 04 of the Vizuara AI Agents bootcamp, explained simply: "agentic frameworks, what the world is doing". A tour of the three families (<b>code</b>, <b>low-code</b>, <b>no-code</b>), hands-on agents in <b>Langflow</b> (a simple tool agent and a three-agent travel planner), quick looks at n8n, Manus and Deep Research, and the instructor's recommendations.</p>
+   </div>
+   <div class="box">
+    <h4>The whole lecture in three sentences</h4>
+    <p>Frameworks exist so people can get value from agents without hand-writing the ReAct loop: they give you ready-made agents, tools and orchestration. <b>Code frameworks</b> (LangGraph, LlamaIndex, smolagents…) give the most <b>control</b> and are what enterprises need for deep integration; <b>low-code</b> (n8n, Langflow, CrewAI) is fastest for prototypes and still lets you edit code; <b>no-code</b> (Manus, Deep Research) is for using agents, not building them. Underneath every one: an LLM, tools, and a prompt.</p>
+   </div>
+  </div>
+  <div class="map">
+   <div class="maptitle"><h3 style="margin:0">The path through the lecture</h3><span class="small muted">Click any box to jump to it</span></div>
+   <div class="stations st4">
+    <a class="st" href="#why"><i></i><b>Why frameworks</b><span>Don't rebuild the loop</span></a>
+    <a class="st" href="#code"><i></i><b>Code</b><span>LangGraph, LlamaIndex, smolagents</span></a>
+    <a class="st" href="#lowcode"><i></i><b>Low-code</b><span>n8n, Langflow, CrewAI, Agno</span></a>
+    <a class="st" href="#nocode"><i></i><b>No-code</b><span>Manus, Deep Research</span></a>
+    <a class="st tool" href="#langflow"><i></i><b>Langflow agent</b><span>URL + calculator</span></a>
+    <a class="st tool" href="#travel"><i></i><b>Travel planner</b><span>3 agents in a row</span></a>
+    <a class="st tool" href="#n8n"><i></i><b>n8n agent</b><span>Model + tool + memory</span></a>
+    <a class="st tool" href="#pick"><i></i><b>What to use</b><span>The instructor's picks</span></a>
+   </div>
+  </div>
+ </div>
+</header>
+
+<!-- WHY -->
+<section class="band" id="why">
+ <div class="wrap two even">
+  <div>
+   <p class="part">Part 1 · Why agentic frameworks exist</p>
+   <h2>Agents have value; frameworks are how people actually get that value</h2>
+   <p>After three lectures you know how an agent works: LLM + tools passed through the prompt + the Thought → Action → Observation loop. Writing that by hand for every project is slow, so frameworks give you building blocks: a function like <code>create_react_agent</code>, ready-made tools, memory, and ways to connect several agents. Apps built this way are called <b>agentic applications</b> or <b>agentic workflows</b>.</p>
+   <p>They come in three families, chosen by <b>who is building</b> and <b>how much control they need</b>:</p>
+   <ul class="clean">
+    <li><b>Code-based</b>: developers in enterprises, and students who want to understand agents from scratch.</li>
+    <li><b>Low-code</b>: visual building blocks, with the option to drop into code.</li>
+    <li><b>No-code</b>: absolutely no code; you type a task and agents do it.</li>
+   </ul>
+  </div>
+  <div class="analogy">
+   <h4>Analogy: getting a meal</h4>
+   <ul class="clean">
+    <li><b>Code frameworks</b> = cooking in a well-equipped kitchen. Most work, total control over every ingredient. Restaurants (enterprises) need this.</li>
+    <li><b>Low-code</b> = a meal kit: ingredients pre-measured, a recipe card, but you can still add your own spices (custom code).</li>
+    <li><b>No-code</b> = ordering at a restaurant. Fastest, great results, but you can't change the recipe or see the kitchen.</li>
+    <li>Whatever you choose, the food is still made from the same things: <b>a model, tools and a prompt</b>.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- LANDSCAPE -->
+<section class="band alt" id="landscape">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 2 · The landscape</p>
+   <h2>Click any framework to see what it is, who it's for, and where it appears in the bootcamp</h2>
+  </div>
+  <div class="cols3" id="fwCols"></div>
+  <div class="card" id="fwCard" style="margin-top:14px"></div>
+  <p class="note">GitHub star counts are as quoted in class (mid-2025) and change quickly.</p>
+ </div>
+</section>
+
+<!-- CODE -->
+<section class="band" id="code">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 3 · Code-based frameworks</p>
+   <h2>They implement the Thought → Action → Observation loop for you, and give you the most control</h2>
+  </div>
+  <div class="two">
+   <div>
+    <p>LangChain came first, then LangGraph. The class looked at LangChain's own documentation, which says its <code>create_react_agent</code> "is based on the foundational ReAct paper but is older and not well suited for production applications" and recommends <b>LangGraph's</b> <code>create_react_agent</code> instead. Both implement the same loop you learned; LangGraph's docs even draw it, with different words.</p>
+    <div class="say"><h4>Why learn code frameworks at all?</h4><p>Low-code and no-code are easier. But code offers one thing that overpowers them: <b>control</b>. "No-code or low-code will take you to a certain level. If you want agentic workflows deeply embedded with your current systems, you have to rely on code-based frameworks." And "if you learn two or three of them, you'll find the others very easy."</p></div>
+    <h3>What the bootcamp covers next (in Colab)</h3>
+    <ol class="steps">
+     <li><b>smolagents</b> (Hugging Face): the simplest code framework. Next lecture: a single agent, a multi-agent system, a <b>browser agent</b> (one that scrolls and clicks websites itself, like OpenAI's Operator) and a <b>vision agent</b>.</li>
+     <li><b>LlamaIndex</b>: agentic RAG.</li>
+     <li><b>LangGraph</b>: agents as a graph of steps, running the TAO loop.</li>
+    </ol>
+   </div>
+   <div class="demo">
+    <h4>Try it: the same agent in three families</h4>
+    <div class="seg" id="famSeg" role="group" aria-label="Family" style="margin-bottom:8px"><button data-f="code" class="on">Code (LangGraph)</button><button data-f="low">Low-code (Langflow)</button><button data-f="no">No-code (chat)</button></div>
+    <div class="term" id="famView"></div>
+    <div class="answer" id="famOut"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- LOWCODE -->
+<section class="band alt" id="lowcode">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 4 · Low-code frameworks</p>
+   <h2>Visual building blocks for people without a coding background, with an escape hatch into code</h2>
+   <p class="lead">Why "low" rather than "no" code? Because each one lets you <b>open and edit the code</b> behind a block, or add custom code. Most of the class had heard of 2–3 of these four.</p>
+  </div>
+  <div class="grid2">
+   <div class="card"><h4>CrewAI</h4><p>Specializes in <b>organizing multiple agents together</b>: "almost everyone uses it to chain agents". The instructor calls it low-code because its Python reads like English: each agent has a <code>role</code>, <code>goal</code> and <code>backstory</code>. <span class="muted">(Technically it's a Python framework; you'll write it in Colab.)</span></p></div>
+   <div class="card"><h4>Langflow</h4><p>Drag-and-drop canvas where components (inputs, tools, agents, models) are wired together; every block's code can be opened and edited. A desktop app (the class installed the Mac version; Windows users installed with pip). Free to start; ~78k GitHub stars.</p></div>
+   <div class="card" id="n8n"><h4>n8n</h4><p>Workflow automation with building blocks: an AI Agent node connected to a chat model, tools (e.g. SerpAPI web search) and <b>memory</b>. Runs in the browser, open source (~100k stars), and easy to add <b>custom code</b>, which is why the instructor prefers it to Langflow. A full lecture later (including MCP and monetizing). Demo in class: "NVIDIA stock price 2025" → the agent used the LLM and SerpAPI and answered with recent analysis.</p></div>
+   <div class="card"><h4>Agno</h4><p>A full-stack framework for multi-agent systems (formerly called Phidata; ~30k stars). You define agents in a few lines of Python and get a browser playground to chat with them. Not covered in the bootcamp because it's less used in industry, but "if you come across it, don't be intimidated".</p></div>
+  </div>
+  <div class="class"><h4>Mentioned in chat</h4><p><b>Make.com</b>: even easier than n8n, almost fully no-code, but n8n is better for developers. <b>Zapier</b>: popular long before these tools, now with agent features too; the instructor still prefers n8n for its intuitiveness and code customization.</p></div>
+ </div>
+</section>
+
+<!-- LANGFLOW -->
+<section class="band" id="langflow">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 5 · Hands-on: a simple agent in Langflow</p>
+   <h2>New flow → "Simple Agent": two tools, one model, one instruction, then test it in the Playground</h2>
+   <p class="lead">The template wires a <b>URL tool</b> (fetch and read any web page) and a <b>Calculator</b> into an <b>Agent</b> component, which has a model provider (OpenAI with your API key, or Google Generative AI for Gemini) and agent instructions. Open the Agent's code and you'll find the prompt: <i>"You are a helpful assistant that can use tools to answer questions and perform tasks."</i> Nothing magical, just lecture 3's recipe in boxes.</p>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4><span>Try it: send a message in the Playground</span><span class="small muted">replaying the class demo</span></h4>
+    <div class="seg" id="lfSeg" role="group" aria-label="Message" style="margin-bottom:10px"><button data-m="url" class="on">"Go to this website and summarize the first page"</button><button data-m="math">"Can you do 12345 × 56789?"</button></div>
+    <div class="canvas">
+     <div class="nodes"><div class="node" id="nIn"><b>Chat Input</b>your message</div><div class="node" id="nUrl"><b>URL tool</b>fetch_content_text</div><div class="node" id="nCalc"><b>Calculator</b>evaluate_expression</div></div>
+     <div class="node" id="nAgent"><b>Agent</b>Model: OpenAI<br>Instructions: "You are a helpful assistant that can use tools…"</div>
+     <div class="nodes"><div class="node" id="nOut"><b>Chat Output</b><span id="nOutT">…</span></div></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button id="lfRun">Send</button></div>
+    <div class="answer" id="lfOut"></div>
+   </div>
+   <div>
+    <h3 style="margin-top:0">Where are the three ingredients?</h3>
+    <ul class="clean">
+     <li><b>Language model</b>: the model provider and API key inside the Agent box.</li>
+     <li><b>Tools</b>: the URL and Calculator boxes, wired into the Agent's tools input.</li>
+     <li><b>Prompt</b>: the Agent instructions field (and the code behind it), which you can extend: "Always tell me which tool you used; always check your answer before responding."</li>
+    </ul>
+    <p>A green tick appears on each block as it runs, so you can watch which tool the agent chose. Asked for a URL summary, it used the URL tool; asked a maths question, it used the calculator. <b>The agent selects the tool based on the input.</b></p>
+    <div class="say"><h4>Why low-code wins for some people</h4><p>In Colab the code runs top to bottom with nothing to drag around, which is hard for many people. "For mid-level and senior managers just transitioning to AI, low-code is much easier": the same LLM + tools + prompt, but visual, rearrangeable, and quick to change.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- TRAVEL -->
+<section class="band alt" id="travel">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 6 · Hands-on: the travel planning agents (multi-agent)</p>
+   <h2>Lecture 1's Spain trip, built from a Langflow template: three agents, one after another</h2>
+   <p class="lead">Point A: "Create a trip from Pune to Spain on December 15. The traveler enjoys old museums and historical attractions." Point B: a full itinerary with a budget. Each agent has its <b>own model, instructions and tools</b>; the travel concierge's instruction is long and specific ("…a specialist in travel planning and logistics with decades of experience…"), because "the more detail you write, the better you extract from the language model".</p>
+  </div>
+  <div class="demo">
+   <h4><span>Try it: run the flow</span><span class="small muted">illustrative outputs</span></h4>
+   <div class="pipe3" id="trAgents"></div>
+   <div class="row" style="margin-top:10px"><button id="trRun">Run the next agent</button><button id="trReset" class="ghost">Reset</button></div>
+   <div class="term" id="trOut" style="margin-top:10px"></div>
+  </div>
+  <div class="two" style="margin-top:16px">
+   <div class="card"><h4>Why three agents beat one big prompt</h4><p>"In a single LLM call, the entire context is one big context. Here every agent is accountable: it does its own thinking, then the next agent is called. At every step we improve accuracy." It took about 13 seconds per early agent; the concierge took longest because it aggregates everything and computes the budget.</p></div>
+   <div class="card bad"><h4>But watch for mistakes</h4><p>These are simple agents with no Thought → Action → Observation self-correction, so the budget or details may contain hallucinations. <span class="muted">(Langflow's Agent component is a tool-calling agent: it can call tools repeatedly, it just doesn't print ReAct-style "Thought:" text. The instructor rated these as tool-callers/multi-step agents with lower agency than full ReAct agents.)</span></p></div>
+  </div>
+  <div class="class"><h4>One more example: YouTube insights</h4><p>A flow with a <b>YouTube comments</b> tool and a <b>YouTube transcripts</b> tool, combined and passed to a "YT Insight" agent that summarizes sentiment ("the majority of comments show positive sentiment, with viewers expressing gratitude…"). It needs a YouTube API key plus your OpenAI key. Same structure as the travel planner, different tools.</p></div>
+ </div>
+</section>
+
+<!-- NOCODE -->
+<section class="band" id="nocode">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 7 · No-code</p>
+   <h2>You don't build the agent; you give it a task and watch agents work</h2>
+  </div>
+  <div class="grid2">
+   <div class="card"><h4>OpenAI Deep Research (and Claude's, Gemini's)</h4><p>Choose "Run deep research" in ChatGPT and ask for, say, a document on historical museums: it searches, reads, analyses and writes a report. The instructor describes it as multiple agents collaborating (one researches, one makes graphs, one analyses). <span class="muted">(OpenAI hasn't published its internals; Anthropic has described its own Research feature as a lead agent coordinating parallel sub-agents.)</span></p></div>
+   <div class="card"><h4>Manus</h4><p>A fully no-code interface that spins up <b>its own server</b> and shows you live what it's doing: searching, browsing, creating files, updating a <code>todo.md</code> plan, writing a report. Class demos: compare PostgreSQL vs MongoDB (detailed PDF output) and a Singapore outdoor-market analysis web page. "In Manus I can see exactly what's going on; Deep Research feels more like a black box."</p></div>
+   <div class="card"><h4>Microsoft Copilot Studio</h4><p>Microsoft's no-code agent builder for business users.</p></div>
+   <div class="card"><h4>Google: Vertex AI Agent Builder and ADK</h4><p>Google offers no-code agent building in its cloud console, and the <b>Agent Development Kit (ADK)</b>, a code framework popular with students. Not covered further: "once you understand the other code frameworks, ADK will be very easy".</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- PICK -->
+<section class="band alt" id="pick">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 8 · The instructor's recommendations</p>
+   <h2>What he actually uses, and what this bootcamp will teach</h2>
+  </div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Family</th><th>His picks</th><th>Why</th></tr></thead><tbody>
+   <tr><td data-l="Family"><b>Code</b></td><td data-l="Picks">LangGraph, LlamaIndex, smolagents</td><td data-l="Why">smolagents to get started easily, then move to LangGraph: "probably one of the best code-based agentic tools at the moment". LlamaIndex for agentic RAG.</td></tr>
+   <tr><td data-l="Family"><b>Low-code</b></td><td data-l="Picks">n8n, CrewAI (Langflow equally good)</td><td data-l="Why">n8n makes custom code easier than Langflow; CrewAI for multi-agent teams.</td></tr>
+   <tr><td data-l="Family"><b>No-code</b></td><td data-l="Picks">OpenAI Deep Research, Manus, Gemini Deep Research</td><td data-l="Why">For research reports in day-to-day work.</td></tr>
+  </tbody></table></div>
+  <div class="grid2" style="margin-top:14px">
+   <div class="card"><h4>"Do low-code and no-code have a future?"</h4><p>Yes: everyone uses n8n for quick demonstrations. But to integrate agents into enterprises, for clients or internal value, "you need code-based frameworks for more control".</p></div>
+   <div class="card"><h4>"Can Langflow enter a CAPTCHA on a website?"</h4><p>That needs a <b>custom tool</b>, and low-code tools are weaker at custom tools. Build it in a code framework (LangGraph), or as a custom tool in CrewAI.</p></div>
+   <div class="card"><h4>"ReAct agent or reasoning model: which performs better?"</h4><p>Different goals. A reasoning model answers by reasoning; a ReAct agent interacts with the external environment and takes actions.</p></div>
+   <div class="card"><h4>"How do we test agents for production?"</h4><p>With evaluation frameworks: <b>Langfuse</b> and <b>Arize</b>, both coming later. Create a free Langfuse account and API keys ahead of time.</p></div>
+  </div>
+  <div class="class"><h4>Next lecture</h4><p><b>smolagents in Colab</b>: a single agent, a multi-agent system, a browser agent and a vision agent, plus ways to improve agents. You'll need Google Colab and a Hugging Face access token (Settings → Access Tokens); no app to install. MCP comes with the n8n lecture.</p></div>
+ </div>
+</section>
+
+<!-- INTERVIEW -->
+<section class="band" id="interview">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Interview prep</p>
+   <h2>Questions you should be able to answer after this lecture</h2>
+  </div>
+  <div class="two">
+   <div>
+    <div class="flash">
+     <div class="fc"><div class="q" id="fcQ"></div><div class="a" id="fcA" hidden></div></div>
+     <div class="row"><button id="fcShow">Show answer</button><button id="fcNext" class="ghost">Next card</button><span class="small muted" id="fcN"></span></div>
+    </div>
+    <div class="card"><h4>Mental model for framework questions</h4><p>Every framework = <b>model + tools + prompt + loop + orchestration</b>. Choose by <b>who builds</b> (developers vs business users), <b>how much control and integration</b> you need, and <b>how fast</b> you need a prototype. Code for control, low-code for speed with an escape hatch, no-code to use agents rather than build them.</p></div>
+   </div>
+   <div id="qaList"></div>
+  </div>
+  <h3>Glossary</h3>
+  <div class="scroll"><table class="stack" id="gloss"><thead><tr><th>Term</th><th>Plain meaning</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><p><b>Study notes.</b> A visual explanation of Lecture 04 of the Vizuara AI Agents 10-Day Bootcamp, written from the lecture recording. Demo outputs are illustrative; tool names and star counts change quickly. Continue with <a href="instructor.html">how I'd teach it</a>, or go back to <a href="../index.html">the bootcamp index</a>.</p></div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

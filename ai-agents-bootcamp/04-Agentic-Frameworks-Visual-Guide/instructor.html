@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frameworks: Read Any of Them in an Afternoon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* VOICE a teacher's notebook: direct, first person, one idea at a time
+   IDEA a project growing up: it moves from no-code to coded, traced production as needs grow
+   PICTURE the stack of practices added stage by stage, plus a concept map across frameworks
+   COLOUR same sky / ink / orange system as the rest of the course
+   TYPE Outfit 600 + Inter
+   LAYOUT ladder rail left + growing stack right on laptop; stacked on phone */
+.ctx{display:grid;gap:5px}
+.ctxrow{display:grid;grid-template-columns:8em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
+.ctxrow .t{height:18px;background:var(--panel);border-radius:5px;overflow:hidden}
+.ctxrow .t i{display:block;height:100%;background:var(--sky);transition:width .4s}
+.ctxrow .t i.o{background:var(--orange)}
+.ctxrow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ladder{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,3vw,32px);background:var(--bg);color:var(--ink);border-radius:16px;padding:clamp(14px,2.4vw,26px)}
+.rungs{display:grid;gap:6px;align-content:start}
+.rung{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:8px;align-items:center;text-align:left;background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-height:48px;font:600 15px Inter,sans-serif;cursor:pointer}
+.rung .lv{font:600 14px Outfit,Inter,sans-serif;color:var(--soft)}
+.rung.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.rung.on .lv{color:var(--orangeink)}
+.rung.done{border-color:var(--sky)}
+.pipe{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.chip{border:1.5px dashed var(--line);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--soft);transition:all .35s}
+.chip.act{border-style:solid;border-color:var(--sky);color:var(--ink);background:light-dark(#e6f4fc,#0f2c44)}
+.chip.new{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f);color:var(--ink);font-weight:600}
+.complaint{font:600 clamp(20px,2.4vw,26px)/1.25 Outfit,Inter,sans-serif;margin:0 0 12px}
+.complaint::before{content:"\201C";color:var(--orange)}
+.complaint::after{content:"\201D";color:var(--orange)}
+.kv{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 14px;font-size:15px}
+.kv dt{font-weight:600;color:var(--soft)}
+.kv dd{margin:0}
+.meter{height:10px;background:var(--panel);border-radius:99px;overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--orange);border-radius:99px;transition:width .5s}
+@media(max-width:860px){.ladder{grid-template-columns:minmax(0,1fr)}.rungs{grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr))}}
+.rolecard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.rolecard{grid-template-columns:minmax(0,1fr)}}
+.week{border-left:4px solid var(--sky);padding:4px 0 4px 16px;margin-bottom:16px}
+.week h4{margin-bottom:4px}
+.big2{font:600 clamp(26px,3.2vw,36px)/1.1 Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timeline{display:grid;gap:8px}
+.tl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:8px}
+.tl b{font:600 18px Outfit,Inter,sans-serif;color:var(--orangeink);white-space:nowrap}
+.q5{display:grid;gap:4px}
+.rec{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.rec span{border:1.5px solid var(--orange);border-radius:99px;padding:6px 12px;font-weight:600;font-size:14px;background:light-dark(#fff4ec,#2a1a0f)}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">How I'd teach it</span>
+  <nav class="nav" id="nav">
+    <a href="../index.html">Bootcamp</a><a href="index.html">Lesson notes</a><a href="#ladder">The ladder</a><a href="#principles">One concept, six names</a><a href="#levels">Level by level</a><a href="#chooser">Quick pick</a><a href="#calc">Decision matrix</a><a href="#debug">Misconceptions</a><a href="#roles">By role</a><a href="#beyond">Beyond the lecture</a><a href="#script">Interview script</a><a href="#plan">Homework</a><a href="#drill">Drills</a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="ladder">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>Frameworks change every six months. The concepts underneath don't.</h1>
+    <p class="lead" style="margin-top:14px">The lecture gives you the map of today's tools. I'd teach you how to <b>read any framework in an afternoon</b> (map its names onto the same five concepts) and how a real project <b>moves between families</b> as it grows: from a no-code experiment to a coded, traced, production agent.</p>
+   </div>
+   <div class="box">
+    <h4>The two questions to memorize</h4>
+    <p style="font-size:18px"><b>Mapping:</b> in this framework, where are the model, the tools, the prompt, the loop and the state?<br><b>Fit:</b> who will build and maintain this, and how much control and integration does it need?</p>
+    <p class="small muted">Interviewers rarely care which framework you used. They care whether you can justify the choice and see past it.</p>
+   </div>
+  </div>
+  <div class="ladder">
+   <div class="rungs" id="rungs" role="tablist" aria-label="Levels"></div>
+   <div>
+    <div class="small muted" id="lvTitle"></div>
+    <p class="complaint" id="lvComplaint"></p>
+    <div class="pipe" id="pipe"></div>
+    <dl class="kv" id="lvKv"></dl>
+    <div class="grid2" style="margin-top:14px">
+     <div><span class="small muted">Control and integration</span><div class="meter"><i id="mQ"></i></div></div>
+     <div><span class="small muted">Engineering effort</span><div class="meter"><i id="mC" style="background:var(--sky)"></i></div></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button id="lvPrev" class="ghost">Previous stage</button><button id="lvNext">The project grows →</button></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band" id="principles">
+ <div class="wrap">
+  <p class="part">Lesson zero · One concept, six names</p>
+  <h2>Every framework answers the same five questions. Learn the mapping, not the brand.</h2>
+  <p class="lead">Read across a row: same idea, different words. When a new framework appears next year, make this row for it first.</p>
+  <div class="scroll" style="margin-top:14px"><table class="stack" id="mapT"><thead><tr><th>Concept</th><th>smolagents</th><th>LangGraph</th><th>LlamaIndex</th><th>CrewAI</th><th>n8n</th><th>Langflow</th></tr></thead><tbody></tbody></table></div>
+  <div class="two even" style="margin-top:16px">
+   <div class="analogy"><h4>My analogy: cars</h4><p>Every car has a steering wheel, pedals, an engine and fuel, but the controls sit in different places and some are automatic. Once you can drive, renting a new car takes minutes: you find where each control is. Frameworks are the same: <b>model = engine, tools = wheels, prompt = route instructions, loop = the driver, state = the trip log</b>. Learn to drive (the ReAct loop, lecture 3), then just find the controls.</p></div>
+   <div class="say"><h4>The test I use for any new framework</h4><p>Build the <b>same small agent</b> (one search tool, one calculator, the MacBook-in-euros question) in it. Time how long it takes, read the trace it produces, and try to add one custom tool and one human-approval step. In an hour you'll know more than any comparison blog post.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="levels">
+ <div class="wrap">
+  <p class="part">Level by level</p>
+  <h2>Each stage: why the project moved, what it gained, and what it cost</h2>
+  <div id="levelCards" style="margin-top:18px"></div>
+ </div>
+</section>
+
+<section class="band" id="chooser">
+ <div class="wrap">
+  <p class="part">Quick pick</p>
+  <h2>Five questions about your situation, then a starting point</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="demo"><div class="q5" id="q5"></div></div>
+   <div>
+    <h3 style="margin-top:0">Recommended</h3>
+    <div class="rec" id="recChips"></div>
+    <div class="answer" id="recWhy"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="calc">
+ <div class="wrap">
+  <p class="part">The architect's tool</p>
+  <h2>A weighted decision matrix: make the trade-off explicit</h2>
+  <p class="lead">In an interview or a design review, "we picked LangGraph" is weak; "here are our criteria, their weights, and the scores" is strong. Set the weights for your situation and see the ranking change.</p>
+  <div class="two" style="margin-top:16px">
+   <div class="demo">
+    <h4>Your weights (0 = don't care, 5 = critical)</h4>
+    <div id="wts"></div>
+   </div>
+   <div>
+    <div class="ctx" id="rank"></div>
+    <div class="answer" id="rankOut"></div>
+    <p class="note">The scores (1–5) are my rough judgements to start a discussion, not benchmarks. Change the weights, then argue with the scores; that argument is the point.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="debug">
+ <div class="wrap">
+  <p class="part">The misconception cheat sheet</p>
+  <h2>Things people believe about agent frameworks, and what's actually true</h2>
+  <div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>They say</th><th>What's actually true</th><th>Ask this instead</th></tr></thead><tbody id="dbgRows"></tbody></table></div>
+ </div>
+</section>
+
+<section class="band alt" id="roles">
+ <div class="wrap">
+  <p class="part">Which job are you aiming for?</p>
+  <h2>Same lecture, three different jobs</h2>
+  <div class="seg" id="roleSeg" role="group" aria-label="Role" style="margin:14px 0 16px"><button data-r="0" class="on">Applied AI Engineer</button><button data-r="1">AI Architect</button><button data-r="2">AI Infrastructure Engineer</button></div>
+  <div class="rolecard" id="roleBody"></div>
+ </div>
+</section>
+
+<section class="band" id="beyond">
+ <div class="wrap">
+  <p class="part">What I'd add to the lecture</p>
+  <h2>Ten framework topics interviewers ask that a tour can't cover</h2>
+  <div class="grid2" id="beyondCards" style="margin-top:16px"></div>
+ </div>
+</section>
+
+<section class="band alt" id="script">
+ <div class="wrap">
+  <p class="part">Interview script</p>
+  <h2>45 minutes: "Business teams want n8n; engineering wants LangGraph. Design the company's agent platform strategy."</h2>
+  <p class="lead">A classic architect question: it's really about governance, ownership and a path from prototype to production.</p>
+  <div class="two" style="margin-top:16px">
+   <div class="timeline" id="tl"></div>
+   <div>
+    <div class="card good" style="margin-bottom:14px"><h4>Phrases that signal seniority</h4><ul class="clean">
+     <li>"Both: n8n for team-level automations, LangGraph for customer-facing agents, with clear graduation criteria."</li>
+     <li>"Tools are shared services behind one interface (e.g. MCP), so any framework can use them."</li>
+     <li>"One tracing and evaluation standard regardless of framework."</li>
+     <li>"Credentials live in a vault, not in workflow nodes."</li>
+     <li>"We pin framework versions and keep the business logic outside framework-specific code."</li>
+    </ul></div>
+    <div class="card bad"><h4>Traps candidates fall into</h4><ul class="clean">
+     <li>Picking one tool for everyone.</li>
+     <li>Ignoring who maintains low-code workflows after the builder leaves.</li>
+     <li>No plan for secrets, data access and audit.</li>
+     <li>Choosing by GitHub stars.</li>
+     <li>Coupling all logic to one framework's abstractions.</li>
+    </ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="plan">
+ <div class="wrap">
+  <p class="part">Your homework, as I'd assign it</p>
+  <h2>This week: one agent, three frameworks, one comparison table</h2>
+  <div class="two even" style="margin-top:16px">
+   <div id="weeks"></div>
+   <div>
+    <div class="card" style="margin-bottom:14px"><h4>What your comparison table should show</h4><ul class="clean">
+     <li>Time to first working version.</li>
+     <li>Where the model, tools, prompt, loop and state live in each.</li>
+     <li>How hard it was to add a custom tool and a human-approval step.</li>
+     <li>What the trace/debug view showed you.</li>
+     <li>Which you'd pick for a business-team demo vs a production feature, and why.</li>
+    </ul></div>
+    <div class="say"><h4>Why this beats reading reviews</h4><p>Frameworks look similar in marketing and very different in practice. One afternoon building the same agent three ways gives you real opinions, and real interview stories.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="drill">
+ <div class="wrap">
+  <p class="part">Drills</p>
+  <h2>Scenario questions: which family, which framework, and why?</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="flash">
+    <div class="fc"><div class="q" id="dQ"></div><div class="a" id="dA" hidden></div></div>
+    <div class="row"><button id="dShow">Reveal my answer</button><button id="dNext" class="ghost">Next scenario</button><span class="small muted" id="dN"></span></div>
+   </div>
+   <div class="card"><h4>How to practise</h4><ol class="steps"><li>Answer out loud in under 60 seconds.</li><li>Name <b>who builds and maintains it</b> and <b>how much control</b> it needs.</li><li>Pick a family, then a framework, and say what would make you switch.</li></ol></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><p><b>Companion page.</b> The <a href="index.html">lesson notes</a> follow Lecture 04 of the Vizuara AI Agents bootcamp closely; this page is my own teaching take for Applied AI, Architect and Infrastructure interviews. Framework APIs change quickly; check current docs. Back to <a href="../index.html">the bootcamp index</a>.</p></div>
+</footer>
+<script src="instructor.js"></script>
+</body>
+</html>
