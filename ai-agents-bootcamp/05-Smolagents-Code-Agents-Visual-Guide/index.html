@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>smolagents: Code Agents, Tool Agents and Langfuse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Bootcamp lecture 05 additions */
+.st4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:860px){.st4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.term{font:13.5px/1.6 ui-monospace,Menlo,monospace;background:var(--code);color:var(--codeink);border-radius:10px;padding:12px 14px;min-height:60px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto}
+.term .o{color:#8fd0f5}.term .t{color:#ffb070}.term .a{color:#9be3b0}.term .e{color:#ff8f8f}.term .d{color:#8a9bb0}.term .y{color:#ffe08a}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.vs{grid-template-columns:minmax(0,1fr)}}
+.vs h4{margin:0 0 6px}
+.cnt{font:600 28px Outfit,Inter,sans-serif}
+.ctxbox{display:grid;gap:6px}
+.blk{border-radius:8px;padding:6px 10px;font-size:13.5px;border:1.5px solid var(--line);background:var(--panel2);transition:all .3s}
+.blk.sys{border-color:var(--sky)}
+.blk.mem{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.blk.new{outline:2px solid var(--orange)}
+.tree{font:14px/1.5 Inter,sans-serif}
+.tree button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;margin:4px 0;min-height:40px;cursor:pointer;font:14px Inter,sans-serif}
+.tree button.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.tree button span.m{color:var(--soft);font-size:12.5px;white-space:nowrap}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">smolagents</span>
+  <nav class="nav" id="nav">
+    <a href="../index.html">Bootcamp</a><a href="#map">Map</a><a href="#what">What it is</a><a href="#two">Code vs tool agents</a><a href="#colab">First agent</a><a href="#loop">The loop</a><a href="#memory">Memory</a><a href="#choose">Which to pick</a><a href="#langfuse">Langfuse</a><a href="#vision">Vision agent</a><a href="#interview">Interview</a><a href="instructor.html"><b>How I'd teach it →</b></a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="map">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>A code agent writes its actions as Python; a tool agent writes them as JSON. Langfuse lets you see which one did what.</h1>
+    <p class="lead" style="margin-top:14px">Lecture 05 of the Vizuara AI Agents bootcamp, explained simply. The first code framework: <b>smolagents</b> by Hugging Face. You build the same web-search agent twice (<code>CodeAgent</code> and <code>ToolCallingAgent</code>), open the black box with <b>Langfuse</b> tracing to read the hidden system prompt, token counts and every step, then build a <b>vision agent</b> that looks at photos.</p>
+   </div>
+   <div class="box">
+    <h4>The whole lecture in three sentences</h4>
+    <p>Both agent types run the same Thought → Action → Observation loop; they differ only in <b>how the action is written</b>: as one JSON tool call per step, or as a Python snippet that can call several tools, loop and use libraries. Code agents are more flexible and concise but need safe code execution; tool agents are simpler and more predictable. <b>There is no evaluation without observability</b>, so trace every run.</p>
+   </div>
+  </div>
+  <div class="map">
+   <div class="maptitle"><h3 style="margin:0">The path through the lecture</h3><span class="small muted">Click any box to jump to it</span></div>
+   <div class="stations st4">
+    <a class="st" href="#what"><i></i><b>smolagents</b><span>Hugging Face, few lines</span></a>
+    <a class="st" href="#two"><i></i><b>Two agent types</b><span>JSON vs code actions</span></a>
+    <a class="st" href="#loop"><i></i><b>The loop + memory</b><span>Observations pile up</span></a>
+    <a class="st" href="#choose"><i></i><b>Which to pick</b><span>Flexibility vs safety</span></a>
+    <a class="st tool" href="#colab"><i></i><b>Book agent</b><span>DuckDuckGo search</span></a>
+    <a class="st tool" href="#langfuse"><i></i><b>Langfuse traces</b><span>Open the black box</span></a>
+    <a class="st tool" href="#langfuse"><i></i><b>Hidden prompt</b><span>"…using code blobs"</span></a>
+    <a class="st tool" href="#vision"><i></i><b>Vision agent</b><span>Joker or Wonder Woman?</span></a>
+   </div>
+  </div>
+ </div>
+</header>
+
+<!-- WHAT -->
+<section class="band" id="what">
+ <div class="wrap two even">
+  <div>
+   <p class="part">Part 1 · What smolagents is</p>
+   <h2>Hugging Face's open-source library for building agents in a few lines of Python</h2>
+   <p>The instructor starts here because it's "the simplest code-based agentic framework available right now", a gentle way into code frameworks. Two goals for the lecture:</p>
+   <ol class="steps">
+    <li><b>Build agents in code</b> with smolagents, on your own.</li>
+    <li><b>Evaluate them</b>: not only read the final output but open the black box with <b>Langfuse</b>.</li>
+   </ol>
+   <p>An agent in smolagents is three things, which you should recognise by now:</p>
+   <ul class="clean">
+    <li><b>Agent type</b>: <code>CodeAgent</code> or <code>ToolCallingAgent</code> (how actions are written).</li>
+    <li><b>Tools</b>: e.g. <code>DuckDuckGoSearchTool()</code>, the search engine used throughout the bootcamp.</li>
+    <li><b>Model</b>: e.g. <code>InferenceClientModel(provider="together")</code>. With no model named, it used Hugging Face's default, an open <b>Qwen 2.5 Coder 32B</b>, hosted by an <b>inference provider</b> (Together AI): a company that runs open models on its GPUs for you.</li>
+   </ul>
+  </div>
+  <div class="analogy">
+   <h4>Analogy: two ways to give orders to an assistant</h4>
+   <ul class="clean">
+    <li><b>Tool agent</b> = filling in one request form at a time: "Form: look up price. Country: Germany." Hand it in, wait, fill in the next form. Simple and easy to check, but 50 countries means 50 forms.</li>
+    <li><b>Code agent</b> = writing a short note: "For each country, look up the price, convert it to dollars, and tell me the cheapest." One note does it all, and the assistant can use a calculator or a spreadsheet along the way.</li>
+    <li>The note is more powerful, but you must trust what it asks for, which is why code agents need a <b>safe place to run code</b>.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- TWO TYPES -->
+<section class="band alt" id="two">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 2 · Tool-calling agents vs code agents</p>
+   <h2>Same thought, same tools, different way of writing the action</h2>
+   <p class="lead">The class example: "Find the most cost-effective country to buy this smartphone: USA, Japan, Germany or India." Tools: <code>lookup_phone_price</code>, <code>convert_price</code>, <code>lookup_tax</code>, <code>estimate_final_price</code>. Both agents first think: "calculate the price in USD for each country, then find the cheapest". Then they act differently.</p>
+  </div>
+  <div class="demo">
+   <h4><span>Try it: change the number of countries</span><span class="small muted">LLM calls needed (simplified)</span></h4>
+   <label class="field"><span>Countries to compare: <b id="nC">4</b></span><input type="range" id="nCountries" min="2" max="50" value="4"></label>
+   <div class="vs" style="margin-top:10px">
+    <div><h4>Tool-calling agent <span class="pill">JSON</span></h4><div class="cnt" id="toolN"></div><div class="term" id="toolV"></div></div>
+    <div><h4>Code agent <span class="pill g">Python</span></h4><div class="cnt" id="codeN"></div><div class="term" id="codeV"></div></div>
+   </div>
+   <div class="answer" id="twoOut"></div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+   <div class="card"><h4>Who writes the code?</h4><p><b>Not you.</b> The LLM generates the code. The system prompt of a code agent tells it: "whenever you act, write Python". The tool agent's prompt says: "use the tools given to you". Same loop, different instructions.</p></div>
+   <div class="card"><h4>Why "code" is a confusing name</h4><p>Both types use tools. In a code agent, the tools appear as <b>Python functions</b> the generated code can call, alongside ordinary Python (<code>min()</code>, loops, pandas, plotly). You can even list which extra libraries it may import.</p></div>
+  </div>
+  <p class="note">The idea comes from research on "executable code actions" (CodeAct, Wang et al., 2024), which found LLM agents often succeed more and use fewer steps when acting in code. smolagents makes <code>CodeAgent</code> its main agent type.</p>
+ </div>
+</section>
+
+<!-- COLAB -->
+<section class="band" id="colab">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 3 · Hands-on: your first smolagents agent in Colab</p>
+   <h2>A web-search agent that recommends books on implementing AI in the workplace</h2>
+  </div>
+  <div class="two">
+   <div>
+    <ol class="steps">
+     <li><b>Install</b>: <code>pip install smolagents duckduckgo-search</code>.</li>
+     <li><b>Log in to Hugging Face</b> (optional today): Profile → <b>Access Tokens</b> → Create new token (<i>write</i>) → paste it into <code>notebook_login()</code>. Needed later to use HF models and to push your own agents to the Hub.</li>
+     <li><b>Define and run</b> the agent: three imports, one line to build it, one to run it.</li>
+     <li><b>Watch the steps</b>: each step is one pass of the loop. Thought, then "Executing parsed code", then execution logs.</li>
+     <li><b>Stop</b>: the agent calls <code>final_answer(...)</code> when it thinks it's done. That's how an agent knows when to stop.</li>
+    </ol>
+    <div class="say"><h4>"How many steps did your agent take?"</h4><p>Students reported 2, 3, 6… It isn't fixed: the LLM decides. If you get an error, run it again; sometimes the agent gets stuck and a re-run gets past it.</p></div>
+    <p>The resulting book list included <i>AI Superpowers</i> (Kai-Fu Lee) and <i>Life 3.0</i> (Max Tegmark). But the console output was hard to read, the first hint that we need a better view (Langfuse, below).</p>
+   </div>
+   <div class="demo">
+    <h4><span>The notebook code, and what it prints</span></h4>
+    <div class="seg" id="agSeg" role="group" aria-label="Agent type" style="margin-bottom:8px"><button data-a="code" class="on">CodeAgent</button><button data-a="tool">ToolCallingAgent</button></div>
+    <div class="term" id="agCode"></div>
+    <div class="term" id="agLog" style="margin-top:8px"></div>
+    <p class="small muted" style="margin:6px 0 0">Code from the course notebook; console output abbreviated and illustrative.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- LOOP -->
+<section class="band alt" id="loop">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 4 · The loop, with memory</p>
+   <h2>Each observation is added to the prompt, so the next thought knows what already happened</h2>
+   <p class="lead">The instructor showed Hugging Face's animation: system prompt + task "how much is 2<sup>0.27</sup>?". Step through it and watch the context grow. <b>This loop is what makes an agent different from an LLM</b>: the LLM is just one box inside it.</p>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4><span>Try it: run the loop</span><span id="lpStep" class="small muted"></span></h4>
+    <div class="ctxbox" id="ctx"></div>
+    <div class="row" style="margin-top:10px"><button id="lpNext">Next step</button><button id="lpReset" class="ghost">Reset</button></div>
+    <div class="answer" id="lpOut"></div>
+   </div>
+   <div>
+    <ol class="steps">
+     <li>The user's task arrives.</li>
+     <li>The LLM gets <b>system prompt + memory</b> (empty at first) and returns a thought and an action.</li>
+     <li>The action runs (in a code agent: the generated Python is executed).</li>
+     <li>The result, the <b>observation</b>, is appended to memory.</li>
+     <li>Back to step 2 with the longer prompt, until the LLM calls <code>final_answer</code>.</li>
+    </ol>
+    <div class="card"><h4>"Do reasoning models do this?"</h4><p>Not by themselves. A reasoning model thinks before answering, but it doesn't take actions in an environment and read back observations unless you wrap it in this loop.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- MEMORY -->
+<section class="band" id="memory">
+ <div class="wrap two even">
+  <div>
+   <p class="part">Part 5 · How much memory?</p>
+   <h2>Keep everything, keep a window, or keep a summary</h2>
+   <p>A student asked how much memory an agent needs. It depends on the app; chat apps need the past conversation. Frameworks let you choose:</p>
+   <ul class="clean">
+    <li><b>Full history</b>: most accurate, but the prompt keeps growing (cost, latency, context limits).</li>
+    <li><b>Window buffer</b> (e.g. LangChain's <i>conversation window buffer memory</i>): keep only the last <i>k</i> messages.</li>
+    <li><b>Summary</b>: an LLM writes an abridged version of the history, "like remembering the gist of what someone said for five minutes". Cheaper, slightly less accurate.</li>
+   </ul>
+   <p>Here memory isn't a database; it's simply added to the prompt on the fly. You <i>can</i> store it in a database for long-term memory.</p>
+  </div>
+  <div class="demo">
+   <h4><span>Try it: prompt size after N steps</span></h4>
+   <label class="field"><span>Loop steps so far: <b id="mN">10</b></span><input type="range" id="memN" min="1" max="60" value="10"></label>
+   <div id="memBars" class="bars" style="margin-top:8px"></div>
+   <p class="small muted">Assumes ~3,000-token system prompt and ~800 tokens per step (thought + code + observation); window = last 5 steps; summary ≈ 600 tokens. Illustrative.</p>
+  </div>
+ </div>
+</section>
+
+<!-- CHOOSE -->
+<section class="band alt" id="choose">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 6 · Which agent type should you pick?</p>
+   <h2>The instructor's comparison table</h2>
+  </div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Feature</th><th>Code agent</th><th>Tool-calling agent</th></tr></thead><tbody>
+   <tr><td data-l="Feature"><b>Complexity</b></td><td data-l="Code">Higher: the LLM must write correct code</td><td data-l="Tool">Lower</td></tr>
+   <tr><td data-l="Feature"><b>Flexibility</b></td><td data-l="Code">Very flexible and dynamic; can use any Python library (e.g. <code>min()</code>, plotly, pandas)</td><td data-l="Tool">Structured and predictable</td></tr>
+   <tr><td data-l="Feature"><b>Best for</b></td><td data-l="Code">Complex tasks: "most modern production workflows use code agents"</td><td data-l="Tool">Simple, structured tasks</td></tr>
+   <tr><td data-l="Feature"><b>Safety</b></td><td data-l="Code">Executes Python, so security implications; runtime errors more likely</td><td data-l="Tool">Safer: only predefined tools can run</td></tr>
+   <tr><td data-l="Feature"><b>Steps</b></td><td data-l="Code">Fewer (one snippet can do many tool calls)</td><td data-l="Tool">One tool call per step</td></tr>
+  </tbody></table></div>
+  <div class="grid2" style="margin-top:14px">
+   <div class="card"><h4>Questions from chat</h4><ul class="clean">
+    <li><b>"Is a code agent faster?"</b> Usually: fewer steps means fewer LLM calls. The difference didn't show in these small examples.</li>
+    <li><b>"Can we tell a code agent which libraries to use?"</b> Yes: list them with <code>additional_authorized_imports=["pandas", "plotly"]</code>.</li>
+    <li><b>"Can agents cache responses?"</b> Yes, caching avoids repeating identical LLM calls.</li>
+    <li><b>"What if the agent fails?"</b> If it never reaches <code>final_answer</code> (or hits its step limit), you get an error or a fallback answer, not a result.</li>
+   </ul></div>
+   <div class="card bad"><h4>A correction worth knowing</h4><p>In class it was said the generated code "runs on the server we use through Together AI". In fact only the <b>LLM</b> runs at Together; smolagents executes the generated Python <b>where your program runs</b> (here, the Colab machine) using its restricted local Python interpreter, unless you configure a sandbox (E2B, Docker, Modal…). That's exactly why code-agent safety matters.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- LANGFUSE -->
+<section class="band" id="langfuse">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 7 · Opening the black box: OpenTelemetry + Langfuse</p>
+   <h2>Two problems with console output (hard to read, can't see inside) solved by tracing</h2>
+   <p class="lead"><b>OpenTelemetry</b> is an open standard for recording traces and metrics from software. smolagents supports it via an instrumentor, and <b>Langfuse</b> (an LLM observability platform) receives the traces and shows every step, prompt, tool call, token count and latency.</p>
+  </div>
+  <div class="two">
+   <div>
+    <h3 style="margin-top:0">Setup, as done in class</h3>
+    <ol class="steps">
+     <li>Sign up at langfuse.com (data region <b>US</b>), create an organization and a project.</li>
+     <li><b>Create API key</b>: copy the <b>public</b> and <b>secret</b> keys.</li>
+     <li>Install: <code>smolagents[telemetry] opentelemetry-sdk opentelemetry-exporter-otlp openinference-instrumentation-smolagents</code>.</li>
+     <li>Set the keys and the OTLP endpoint, then instrument smolagents (code on the right).</li>
+     <li>Re-run the <b>same agent</b>. Nothing changes in Colab, but in Langfuse → <b>Tracing → Traces</b> a new trace appears.</li>
+    </ol>
+    <div class="term" id="lfCode"></div>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: click through a trace</span><span class="small muted">mock of the class trace</span></h4>
+    <div class="tree" id="trace"></div>
+    <div class="term" id="spanView" style="margin-top:8px"></div>
+   </div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+   <div class="card good"><h4>What the trace revealed</h4><ul class="clean">
+    <li>The hidden <b>system prompt</b>: "You are an expert assistant who can solve any task using code blobs… proceed in a series of steps, in 'Thought:', 'Code:', and 'Observation:' sequences."</li>
+    <li><b>Few-shot examples</b> inside that prompt: about a dozen worked tasks showing what good thought/code/observation looks like.</li>
+    <li>The ToolCallingAgent's prompt instead says "…solve any task using <b>tool calls</b>", with no mention of code.</li>
+    <li><b>Input, output and total tokens</b> per LLM call, latency, and the number of steps ("observation levels"); errors are highlighted.</li>
+   </ul></div>
+   <div class="card"><h4>"Can I change the system prompt?"</h4><p>For enterprise use the instructor suggested cloning the smolagents repo and editing its prompts. <span class="muted">(Simpler today: smolagents loads its prompts from templates you can override via the agent's <code>prompt_templates</code>, or add text with <code>instructions</code> in recent versions.)</span> Either way, copying the structure of this prompt is good practice for your own agents.</p></div>
+  </div>
+  <div class="two even" style="margin-top:16px">
+   <div class="say"><h4>Observability first, then evaluation</h4><p>"There is no evaluation without observability." First you must <b>see</b> what the agent did (traces); then you <b>judge</b> it. Once traces exist, Langfuse lets you add <b>human annotation</b> or <b>LLM-as-a-judge</b> evaluators with metrics you define.</p></div>
+   <div class="card"><h4>Metrics people use most</h4><p><b>Hallucination</b>, <b>relevance</b>, <b>faithfulness</b> and <b>context recall</b>, plus <b>toxicity</b> when you add guardrails in an enterprise. Also mentioned: <b>Ragas</b>, an open-source library for LLM/RAG evaluation, and <b>Arize</b>. The ideal number of loops is "like a hyperparameter": more loops = more planning but more tokens and cost.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- VISION -->
+<section class="band alt" id="vision">
+ <div class="wrap two">
+  <div>
+   <p class="part">Part 8 · Hands-on: a vision agent</p>
+   <h2>Same CodeAgent, no tools, a multimodal model, and two photos</h2>
+   <p>Images of a Joker costume are downloaded and passed in with <code>images=[...]</code>. The model is <b>GPT-4o</b> (via <code>OpenAIServerModel</code>, so you need an OpenAI key), which can see images, so <b>no tools are needed</b>. The run still goes through the loop with code actions, and still appears in Langfuse with the same "code blobs" system prompt.</p>
+   <p>Answer: "white face paint, bright red exaggerated smile, green hair, purple suit… <b>The guest is the Joker</b>." <span class="muted">(The Hugging Face course story: Alfred the butler checks whether a party guest is a hero or a villain.)</span></p>
+   <div class="class"><h4>Next lecture</h4><p>Multi-agent systems (a manager agent handing work to a web agent, because ~60 loops is too much for one agent) and a <b>browser agent</b> that controls a real browser like OpenAI's Operator. Five lectures done, halfway through.</p></div>
+  </div>
+  <div class="term" id="visCode"></div>
+ </div>
+</section>
+
+<!-- INTERVIEW -->
+<section class="band" id="interview">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Interview prep</p>
+   <h2>Questions you should be able to answer after this lecture</h2>
+  </div>
+  <div class="two">
+   <div>
+    <div class="flash">
+     <div class="fc"><div class="q" id="fcQ"></div><div class="a" id="fcA" hidden></div></div>
+     <div class="row"><button id="fcShow">Show answer</button><button id="fcNext" class="ghost">Next card</button><span class="small muted" id="fcN"></span></div>
+    </div>
+    <div class="card"><h4>One-line summary</h4><p>smolagents = <b>agent type + tools + model</b>. Code agents act in Python (flexible, fewer steps, need sandboxing); tool agents act in JSON (simple, predictable). Trace with OpenTelemetry → Langfuse, then evaluate.</p></div>
+   </div>
+   <div id="qaList"></div>
+  </div>
+  <h3>Glossary</h3>
+  <div class="scroll"><table class="stack" id="gloss"><thead><tr><th>Term</th><th>Plain meaning</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><p><b>Study notes.</b> A visual explanation of Lecture 05 of the Vizuara AI Agents 10-Day Bootcamp, written from the lecture recording and the course's public notebooks. Outputs are illustrative; smolagents' API changes quickly. Continue with <a href="instructor.html">how I'd teach it</a>, or go back to <a href="../index.html">the bootcamp index</a>.</p></div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

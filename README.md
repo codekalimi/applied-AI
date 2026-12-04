@@ -25,6 +25,7 @@ Course index: [ai-agents-bootcamp/index.html](ai-agents-bootcamp/index.html)
 | 02 Large Language Models | [Lesson notes](ai-agents-bootcamp/02-Large-Language-Models-Visual-Guide/index.html) · [How I'd teach it](ai-agents-bootcamp/02-Large-Language-Models-Visual-Guide/instructor.html) |
 | 03 How Agents Work: Tools and ReAct | [Lesson notes](ai-agents-bootcamp/03-How-Agents-Work-ReAct-Visual-Guide/index.html) · [How I'd teach it](ai-agents-bootcamp/03-How-Agents-Work-ReAct-Visual-Guide/instructor.html) |
 | 04 Agentic Frameworks | [Lesson notes](ai-agents-bootcamp/04-Agentic-Frameworks-Visual-Guide/index.html) · [How I'd teach it](ai-agents-bootcamp/04-Agentic-Frameworks-Visual-Guide/instructor.html) |
+| 05 smolagents: Code Agents and Langfuse | [Lesson notes](ai-agents-bootcamp/05-Smolagents-Code-Agents-Visual-Guide/index.html) · [How I'd teach it](ai-agents-bootcamp/05-Smolagents-Code-Agents-Visual-Guide/instructor.html) |
 
 ## After the courses
 

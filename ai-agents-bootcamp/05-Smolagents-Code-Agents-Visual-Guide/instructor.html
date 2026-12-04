@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Code Agents in Production: Safe, Traced, Budgeted</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* VOICE a teacher's notebook: direct, first person, one idea at a time
+   IDEA hardening the demo agent stage by stage until it's production-safe
+   PICTURE the stack of practices added stage by stage, plus a token-cost calculator
+   COLOUR same sky / ink / orange system as the rest of the course
+   TYPE Outfit 600 + Inter
+   LAYOUT ladder rail left + growing stack right on laptop; stacked on phone */
+.ctx{display:grid;gap:8px}
+.ctxrow{display:grid;grid-template-columns:8em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
+.ctxrow .t{height:22px;background:var(--panel);border-radius:5px;overflow:hidden}
+.ctxrow .t i{display:block;height:100%;background:var(--sky);transition:width .4s}
+.ctxrow .t i.o{background:var(--orange)}
+.ctxrow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kv dd,.complaint{overflow-wrap:anywhere}
+.ladder{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,3vw,32px);background:var(--bg);color:var(--ink);border-radius:16px;padding:clamp(14px,2.4vw,26px)}
+.rungs{display:grid;gap:6px;align-content:start}
+.rung{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:8px;align-items:center;text-align:left;background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-height:48px;font:600 15px Inter,sans-serif;cursor:pointer}
+.rung .lv{font:600 14px Outfit,Inter,sans-serif;color:var(--soft)}
+.rung.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.rung.on .lv{color:var(--orangeink)}
+.rung.done{border-color:var(--sky)}
+.pipe{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.chip{border:1.5px dashed var(--line);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--soft);transition:all .35s}
+.chip.act{border-style:solid;border-color:var(--sky);color:var(--ink);background:light-dark(#e6f4fc,#0f2c44)}
+.chip.new{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f);color:var(--ink);font-weight:600}
+.complaint{font:600 clamp(20px,2.4vw,26px)/1.25 Outfit,Inter,sans-serif;margin:0 0 12px}
+.complaint::before{content:"\201C";color:var(--orange)}
+.complaint::after{content:"\201D";color:var(--orange)}
+.kv{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 14px;font-size:15px}
+.kv dt{font-weight:600;color:var(--soft)}
+.kv dd{margin:0}
+.meter{height:10px;background:var(--panel);border-radius:99px;overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--orange);border-radius:99px;transition:width .5s}
+@media(max-width:860px){.ladder{grid-template-columns:minmax(0,1fr)}.rungs{grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr))}}
+.rolecard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.rolecard{grid-template-columns:minmax(0,1fr)}}
+.week{border-left:4px solid var(--sky);padding:4px 0 4px 16px;margin-bottom:16px}
+.week h4{margin-bottom:4px}
+.big2{font:600 clamp(26px,3.2vw,36px)/1.1 Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timeline{display:grid;gap:8px}
+.tl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:8px}
+.tl b{font:600 18px Outfit,Inter,sans-serif;color:var(--orangeink);white-space:nowrap}
+.q5{display:grid;gap:4px}
+.rec{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.rec span{border:1.5px solid var(--orange);border-radius:99px;padding:6px 12px;font-weight:600;font-size:14px;background:light-dark(#fff4ec,#2a1a0f)}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">How I'd teach it</span>
+  <nav class="nav" id="nav">
+    <a href="../index.html">Bootcamp</a><a href="index.html">Lesson notes</a><a href="#ladder">The ladder</a><a href="#principles">First principles</a><a href="#levels">Level by level</a><a href="#chooser">Code or tool?</a><a href="#calc">Cost calculator</a><a href="#debug">Read the trace</a><a href="#roles">By role</a><a href="#beyond">Beyond the lecture</a><a href="#script">Interview script</a><a href="#plan">Homework</a><a href="#drill">Drills</a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="ladder">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>The demo agent works in five lines. Making it safe, cheap and debuggable is the actual job.</h1>
+    <p class="lead" style="margin-top:14px">The lecture shows <code>CodeAgent(tools, model).run(task)</code> and a first Langfuse trace. I'd take that same book-search agent and harden it step by step: limits, tracing, good tools, a sandbox, evaluations, budgets. That's the path every Applied AI engineer walks with every agent.</p>
+   </div>
+   <div class="box">
+    <h4>The two facts to memorize</h4>
+    <p style="font-size:18px"><b>Code agents execute model-written code</b>, so where that code runs is a security decision.<br><b>Every step re-sends the whole history</b>, so cost grows faster than the number of steps.</p>
+    <p class="small muted">Both facts are invisible in the console and obvious in a trace. That's why tracing comes before everything else.</p>
+   </div>
+  </div>
+  <div class="ladder">
+   <div class="rungs" id="rungs" role="tablist" aria-label="Levels"></div>
+   <div>
+    <div class="small muted" id="lvTitle"></div>
+    <p class="complaint" id="lvComplaint"></p>
+    <div class="pipe" id="pipe"></div>
+    <dl class="kv" id="lvKv"></dl>
+    <div class="grid2" style="margin-top:14px">
+     <div><span class="small muted">Production readiness</span><div class="meter"><i id="mQ"></i></div></div>
+     <div><span class="small muted">Engineering effort</span><div class="meter"><i id="mC" style="background:var(--sky)"></i></div></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button id="lvPrev" class="ghost">Previous stage</button><button id="lvNext">Harden it →</button></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band" id="principles">
+ <div class="wrap">
+  <p class="part">Lesson zero · First principles</p>
+  <h2>Four ideas that explain everything in this lecture</h2>
+  <div class="grid2" style="margin-top:16px">
+   <div class="card"><h4>1. An action is just text the program parses</h4><p>The LLM only outputs text. A tool agent's text is parsed as JSON (<code>{"name": …, "arguments": …}</code>); a code agent's text is parsed as Python and executed. The "agent type" is simply <b>which parser and executor</b> sits after the model, and which system prompt teaches the format.</p></div>
+   <div class="card"><h4>2. Code is a better action language, and a riskier one</h4><p>Code composes: loops, variables, function results passed to other functions, libraries. That's why code agents need fewer steps. But code can also read files, open network connections or loop forever. Power and risk come from the same place.</p></div>
+   <div class="card"><h4>3. The context is the agent's only memory, and you pay for it every step</h4><p>Step k sends the system prompt plus all previous steps. Total input tokens ≈ steps × system prompt + (steps²/2) × per-step size. Long runs get expensive quadratically, which is why fewer steps (code agents), trimming and summaries matter.</p></div>
+   <div class="card"><h4>4. You can't improve what you can't see</h4><p>Agents are non-deterministic and multi-step. A trace (spans for each LLM call and tool call, with inputs, outputs, tokens, latency, errors) is the agent equivalent of a stack trace plus a profiler. Evaluation is built on top of traces.</p></div>
+  </div>
+  <div class="two even" style="margin-top:16px">
+   <div class="analogy"><h4>My analogy: an intern with a laptop</h4><p>A <b>tool agent</b> is an intern who may only press the buttons on a panel you built. A <b>code agent</b> is an intern with a laptop and a terminal: far more capable, and you'd never give them the production database password on day one. You give them a <b>sandbox</b>, a list of allowed programs, a time limit, and you <b>record their screen</b> (tracing) so you can review what they did.</p></div>
+   <div class="say"><h4>What I'd make you do in class</h4><p>Open the Langfuse trace and read the hidden system prompt aloud. Count its tokens. Then notice that this prompt is re-sent at <b>every step</b>. Students never forget why agents are expensive after that.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="levels">
+ <div class="wrap">
+  <p class="part">Level by level</p>
+  <h2>Each stage: the problem you'd hit, the fix, and what it costs</h2>
+  <div id="levelCards" style="margin-top:18px"></div>
+ </div>
+</section>
+
+<section class="band" id="chooser">
+ <div class="wrap">
+  <p class="part">Decision tool</p>
+  <h2>Code agent or tool-calling agent? Answer five questions</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="demo"><div class="q5" id="q5"></div></div>
+   <div>
+    <h3 style="margin-top:0">Recommended</h3>
+    <div class="rec" id="recChips"></div>
+    <div class="answer" id="recWhy"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="calc">
+ <div class="wrap">
+  <p class="part">The cost calculator</p>
+  <h2>Why the number of steps matters so much: input tokens grow with the square of the steps</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="demo">
+    <label class="field"><span>Items to process (e.g. countries): <b id="cItemsV">20</b></span><input type="range" id="cItems" min="1" max="100" value="20"></label>
+    <label class="field"><span>System prompt tokens: <b id="cSysV">3000</b></span><input type="range" id="cSys" min="500" max="8000" step="250" value="3000"></label>
+    <label class="field"><span>Tokens added per step: <b id="cPerV">400</b></span><input type="range" id="cPer" min="100" max="2000" step="50" value="400"></label>
+    <label class="field"><span>Input price ($ per million tokens): <b id="cPriceV">2.5</b></span><input type="range" id="cPrice" min="0.1" max="15" step="0.1" value="2.5"></label>
+    <label class="field"><span>Runs per day: <b id="cRunsV">1000</b></span><input type="range" id="cRuns" min="10" max="50000" step="10" value="1000"></label>
+   </div>
+   <div>
+    <div class="ctx" id="cOut"></div>
+    <div class="answer" id="cMsg"></div>
+    <p class="note">Model: tool agent ≈ 1 step per item + 1; code agent ≈ 3 steps (search/plan, compute, final answer). Input tokens at step k = system prompt + (k−1) × per-step tokens. Ignores output tokens and prompt caching. Prices vary by model; check current pricing.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="debug">
+ <div class="wrap">
+  <p class="part">Reading traces</p>
+  <h2>What you see in Langfuse, what it means, and what to change</h2>
+  <div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>You see in the trace</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody id="dbgRows"></tbody></table></div>
+ </div>
+</section>
+
+<section class="band alt" id="roles">
+ <div class="wrap">
+  <p class="part">Which job are you aiming for?</p>
+  <h2>Same lecture, three different jobs</h2>
+  <div class="seg" id="roleSeg" role="group" aria-label="Role" style="margin:14px 0 16px"><button data-r="0" class="on">Applied AI Engineer</button><button data-r="1">AI Architect</button><button data-r="2">AI Infrastructure Engineer</button></div>
+  <div class="rolecard" id="roleBody"></div>
+ </div>
+</section>
+
+<section class="band" id="beyond">
+ <div class="wrap">
+  <p class="part">What I'd add to the lecture</p>
+  <h2>Ten things interviewers ask about code agents and observability</h2>
+  <div class="grid2" id="beyondCards" style="margin-top:16px"></div>
+ </div>
+</section>
+
+<section class="band alt" id="script">
+ <div class="wrap">
+  <p class="part">Interview script</p>
+  <h2>45 minutes: "Your team ships a data-analysis code agent to 2,000 employees. Design how it runs safely and how you know it's working."</h2>
+  <p class="lead">This combines both halves of the lecture: code execution and observability/evaluation.</p>
+  <div class="two" style="margin-top:16px">
+   <div class="timeline" id="tl"></div>
+   <div>
+    <div class="card good" style="margin-bottom:14px"><h4>Phrases that signal seniority</h4><ul class="clean">
+     <li>"Model-generated code runs in an ephemeral sandbox with no network and no secrets."</li>
+     <li>"Every run is traced with OpenTelemetry; we sample traces into an evaluation queue."</li>
+     <li>"We track success rate, steps, tokens and p95 latency per run, by release."</li>
+     <li>"max_steps and a token budget are hard limits, not hopes."</li>
+     <li>"Traces contain user data, so we redact and set retention."</li>
+    </ul></div>
+    <div class="card bad"><h4>Traps candidates fall into</h4><ul class="clean">
+     <li>Running generated code on the app server.</li>
+     <li>Putting API keys in the environment the code can read.</li>
+     <li>"We'll check the output" with no metrics or test set.</li>
+     <li>Logging full prompts with PII forever.</li>
+     <li>No limit on steps or tokens.</li>
+    </ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="plan">
+ <div class="wrap">
+  <p class="part">Your homework, as I'd assign it</p>
+  <h2>This week: one agent, two types, one trace-backed comparison</h2>
+  <div class="two even" style="margin-top:16px">
+   <div id="weeks"></div>
+   <div>
+    <div class="card" style="margin-bottom:14px"><h4>What your write-up should contain</h4><ul class="clean">
+     <li>A table: steps, input tokens, output tokens, latency, success, for CodeAgent vs ToolCallingAgent on 10 tasks.</li>
+     <li>Screenshots of one good trace and one failed trace, with your diagnosis.</li>
+     <li>The system prompt length in tokens, and what share of total tokens it was.</li>
+     <li>Which type you'd ship for this task, and the safety controls you'd add.</li>
+    </ul></div>
+    <div class="say"><h4>Why this matters for interviews</h4><p>"I compared code and tool-calling agents on ten tasks; the code agent used 40% fewer tokens but failed twice on imports; here's the trace" is a story that gets you hired. "I ran the notebook" isn't.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="drill">
+ <div class="wrap">
+  <p class="part">Drills</p>
+  <h2>Scenario questions: diagnose and decide</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="flash">
+    <div class="fc"><div class="q" id="dQ"></div><div class="a" id="dA" hidden></div></div>
+    <div class="row"><button id="dShow">Reveal my answer</button><button id="dNext" class="ghost">Next scenario</button><span class="small muted" id="dN"></span></div>
+   </div>
+   <div class="card"><h4>How to practise</h4><ol class="steps"><li>Answer out loud in under 60 seconds.</li><li>Say <b>what you'd look at in the trace</b> first.</li><li>Name one fix and the metric that would prove it worked.</li></ol></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><p><b>Companion page.</b> The <a href="index.html">lesson notes</a> follow Lecture 05 of the Vizuara AI Agents bootcamp closely; this page is my own teaching take for Applied AI, Architect and Infrastructure interviews. smolagents and Langfuse APIs change; check current docs. Back to <a href="../index.html">the bootcamp index</a>.</p></div>
+</footer>
+<script src="instructor.js"></script>
+</body>
+</html>
