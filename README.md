@@ -11,6 +11,6 @@ Start at [index.html](index.html), the home page listing every lesson.
 | 003 Building Agents That Work | [Lesson notes](003-Building-Agents-Visual-Guide/index.html) · [How I'd teach it](003-Building-Agents-Visual-Guide/instructor.html) |
 | 004 Multi-Agent Systems and Memory | [Lesson notes](004-Multi-Agent-and-Memory-Visual-Guide/index.html) · [How I'd teach it](004-Multi-Agent-and-Memory-Visual-Guide/instructor.html) |
 | 005 Evaluation, Safety, and Agentic Systems | [Lesson notes](005-Evals-and-Safety-Visual-Guide/index.html) · [How I'd teach it](005-Evals-and-Safety-Visual-Guide/instructor.html) |
-| 006 Productionization and Gotchas | coming soon |
+| 006 Productionization and Gotchas | [Lesson notes](006-Production-and-Gotchas-Visual-Guide/index.html) · [How I'd teach it](006-Production-and-Gotchas-Visual-Guide/instructor.html) |
 
 Each lesson lives in its own folder. Open any `index.html` in a browser; no build step needed.

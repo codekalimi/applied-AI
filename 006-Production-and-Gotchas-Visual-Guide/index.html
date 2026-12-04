@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Productionization and Gotchas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Lesson 006 additions */
+.halves{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.halves h4{margin-bottom:10px}
+.halves .stations{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:860px){.halves{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.halves .stations{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.term{font:13.5px/1.55 ui-monospace,Menlo,monospace;background:var(--code);color:var(--codeink);border-radius:10px;padding:12px 14px;min-height:90px;max-height:340px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.term .o{color:#8fd0f5}.term .t{color:#ffb070}.term .a{color:#9be3b0}.term .e{color:#ff8f8f}.term .d{color:#8a9bb0}
+.ctx{display:grid;gap:5px}
+.ctxrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
+.ctxrow .t{height:18px;background:var(--panel);border-radius:5px;overflow:hidden;position:relative}
+.ctxrow .t i{display:block;height:100%;background:var(--sky);transition:width .4s}
+.ctxrow .t i.o{background:var(--orange)}
+.ctxrow .t i.g{background:var(--green)}
+.ctxrow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.spark{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1.5px solid var(--line);margin:8px 0 4px;position:relative}
+.spark i{flex:1;background:var(--sky);border-radius:3px 3px 0 0;min-height:1px;transition:height .35s}
+.spark i.o{background:var(--orange)}
+.spark b{position:absolute;left:0;right:0;border-top:2px dashed var(--red)}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:960px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid4{grid-template-columns:minmax(0,1fr)}}
+.spans{display:grid;gap:4px;font-size:14px}
+.span{display:grid;grid-template-columns:minmax(0,1fr) 5em;gap:8px;align-items:center;text-align:left;background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;min-height:40px;font:14px Inter,sans-serif;cursor:pointer}
+.span.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.span .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--soft)}
+.states{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.states span{border:1.5px solid var(--line);border-radius:99px;padding:5px 11px;font:600 13px ui-monospace,Menlo,monospace;background:var(--panel2)}
+.states span.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.states b{color:var(--soft)}
+.stepl{display:grid;gap:6px}
+.stp{display:grid;grid-template-columns:2em minmax(0,1fr) 6.5em;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;font-size:14px;background:var(--panel2)}
+.stp .n{font:600 14px Outfit,Inter,sans-serif;color:var(--soft)}
+.stp.done{border-color:var(--sky)}
+.stp.run{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.stp.fail{border-color:var(--red);background:light-dark(#ffecec,#3a1414)}
+.stp .s{font:600 12.5px ui-monospace,Menlo,monospace;text-align:right}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.tabs button{background:var(--panel2);color:var(--ink);border:1.5px solid var(--line)}
+.tabs button.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.why3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.why3{grid-template-columns:minmax(0,1fr)}}
+.why3 .card h4{display:flex;gap:8px;align-items:center}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">Production LLM Systems</span>
+  <nav class="nav" id="nav">
+    <a href="../index.html">All lessons</a><a href="#map">Map</a><a href="#degrade">Degradation</a><a href="#cache">Prompt caching</a><a href="#otel">Observability</a><a href="#cost">Cost attribution</a><a href="#wf">Workflow engine</a><a href="#exec">Execution loop</a><a href="#gotchas">Gotchas</a><a href="#appendix">Appendix</a><a href="#interview">Interview</a><a href="instructor.html"><b>How I'd teach it →</b></a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="map">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>Rate limits and outages aren't "if" but "when". Production is everything you build around that.</h1>
+    <p class="lead" style="margin-top:14px">Lesson 006, the final session of Arpit Bhayani's Applied AI Masterclass, explained simply. It covers graceful degradation, prompt caching, observability and cost attribution with OpenTelemetry and Langfuse, the design of a <b>natural-language workflow engine</b> (Razorpay's Agent Studio), and four open brainstorms on <b>production gotchas</b>: what breaks, why, and how to fix it.</p>
+   </div>
+   <div class="box">
+    <h4>The whole lesson in three sentences</h4>
+    <p>Treat the LLM as a <b>rate-limited, sometimes-down, expensive remote dependency</b>: fallbacks with their own prompts, circuit breakers, capped retries with jitter, and a deliberate degraded experience per feature. Make cost and behaviour <b>visible</b>: cache the stable prefix, trace every call as a span, tag every call with user, feature and step, and enforce budgets <b>before</b> the call. Then design for the gotchas: long loops, negotiation tricks, retry swarms, leaky schedulers. <b>Limits, isolation, and never letting the agent see what it must not say.</b></p>
+   </div>
+  </div>
+  <div class="map">
+   <div class="maptitle"><h3 style="margin:0">Two halves of the lesson</h3><span class="small muted">Click any box to jump to its lesson</span></div>
+   <div class="halves">
+    <div><h4>Production primitives</h4><div class="stations st-a">
+     <a class="st" href="#degrade"><i></i><b>Graceful degradation</b><span>Cascade, breaker, retries</span></a>
+     <a class="st" href="#cache"><i></i><b>Prompt caching</b><span>Cache the prefix, not the answer</span></a>
+     <a class="st" href="#otel"><i></i><b>OpenTelemetry for AI</b><span>Every call is a span</span></a>
+     <a class="st" href="#cost"><i></i><b>Cost attribution</b><span>user × feature × step</span></a>
+     <a class="st" href="#appendix"><i></i><b>Sync, async, batch</b><span>Architecture decisions</span></a>
+     <a class="st" href="#appendix"><i></i><b>Streaming</b><span>SSE and its 4 gotchas</span></a>
+    </div></div>
+    <div><h4>System and gotchas</h4><div class="stations st-b">
+     <a class="st tool" href="#wf"><i></i><b>NL workflow engine</b><span>Plain text → steps → run</span></a>
+     <a class="st tool" href="#wf-conn"><i></i><b>Connectors</b><span>Tool registry + /invoke</span></a>
+     <a class="st tool" href="#exec"><i></i><b>Execution loop</b><span>Shared history, checkpoints</span></a>
+     <a class="st tool" href="#gotchas"><i></i><b>Long loops</b><span>Bloat, drift, poisoning</span></a>
+     <a class="st tool" href="#g-neg"><i></i><b>Negotiation agent</b><span>Say vs commit, walk away</span></a>
+     <a class="st tool" href="#g-meet"><i></i><b>Retry swarm + scheduler</b><span>Isolation, masking</span></a>
+    </div></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap two even">
+  <div>
+   <p class="part">Start here</p>
+   <h2>Why production is a different job from prototyping</h2>
+   <p>AI systems are <b>long-running agentic loops</b>, rate limits are always in place, and "chances of exploitation are near infinite given how nascent these systems are". If your subscription runs out or your provider is down, <b>your system should still be functional</b>.</p>
+   <p>Arpit's comparison: most companies started with a <b>hard dependency on one provider</b> (even Razorpay, on Anthropic: "if Anthropic is down, we are down"). That's like being single-cloud. You start there and become multi-provider, because availability, cost and performance all push you there. That's why tool registries and prompt registries appeared.</p>
+   <p>The last part of the session is deliberately open-ended: given a situation, what are the <b>side effects</b>, <b>why</b> could it have happened (transitive whys), and <b>how do we fix it</b>?</p>
+  </div>
+  <div class="analogy">
+   <h4>Analogy: a busy restaurant that rents a star chef by the minute</h4>
+   <ul class="clean">
+    <li><b>Rate limits / outages</b> = the star chef is busy or off sick. It will happen.</li>
+    <li><b>Fallback cascade</b> = the sous-chef steps in, with <i>their own</i> recipe cards (per-model prompts).</li>
+    <li><b>Circuit breaker</b> = "Kitchen closed for 15 minutes" on the door, instead of 200 angry tables.</li>
+    <li><b>Prompt caching</b> = mise en place: chop the onions once, reuse them for every order.</li>
+    <li><b>Observability</b> = every ticket stamped with times. <b>Cost attribution</b> = which table ordered what.</li>
+    <li><b>Workflow engine</b> = a customer writes "a 3-course dinner every Friday" and the kitchen turns it into a recipe card, ticked off course by course.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- DEGRADE -->
+<section class="band alt" id="degrade">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Production 1 · Graceful degradation and fallback</p>
+   <h2>Outages are a regular occurrence: handle them gracefully, or collapse</h2>
+  </div>
+  <div class="two">
+   <div>
+    <div class="card" style="margin-bottom:10px"><h4>1. A priority-ordered list of models</h4><p>E.g. Opus → Sonnet → GPT-4o → … Depending on the task it could even be Sonnet → Opus (preference by cost). But <b>different models yield different outputs</b>, so each one needs <b>its own prompt</b>, and your evals must pass on every model in the list.</p><p><b>Decide per feature</b> whether a degraded response or no response is better. Chat: a shorter reply beats no reply. A math puzzle solver: degradation is <b>not</b> okay; a wrong answer is worse than none.</p></div>
+    <div class="card" style="margin-bottom:10px"><h4>2. Circuit breaker</h4><p>If there are too many errors, it may be okay to <b>stop everything</b> and show a "cute" unavailable message (vs a wall of 5xx errors), or <b>pause the pipeline</b>. Like a flash sale: let some people in, then show "sold out, better luck next time".</p><p><b>Async example:</b> self-serve analytics, where an agent writes warehouse SQL. A CEO's hard question sends it into a loop of very expensive queries. Tag every query with the <b>agent / use-case ID</b> so you can first <b>observe</b> which agent is misbehaving, then <b>chop it off</b>.</p></div>
+    <div class="card"><h4>3. No unlimited retries</h4><p>Retry storms are real. Exponential backoff alone isn't enough: 100 requests rate-limited at the same moment all retry at 1 s, 2 s, 4 s, 8 s… <b>together</b>. Add <b>jitter</b>. And respect <b>rate-limit response headers</b> (GitHub, Anthropic and gateways like LiteLLM expose remaining quota and reset time). If there are none, keep a small service that tracks remaining credit and makes your system <b>deliberately stop</b>.</p></div>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: 100 requests hit a rate limit at t = 0</span><span class="small muted">simulated</span></h4>
+    <div class="seg" id="rtSeg" role="group" aria-label="Retry policy" style="margin-bottom:10px">
+     <button data-m="fixed">Retry every 1 s</button><button data-m="exp" class="on">Exponential backoff</button><button data-m="jit">Backoff + jitter</button><button data-m="hdr">Respect reset header</button>
+    </div>
+    <div class="spark" id="rtSpark" aria-label="Retries per second"></div>
+    <div class="small muted" style="display:flex;justify-content:space-between"><span>0 s</span><span>retries per second (dashed line = allowed rate, 10/s)</span><span>30 s</span></div>
+    <div class="stats"><div class="stat"><div class="l">Peak retries / s</div><div class="big" id="rtPeak">–</div></div><div class="stat"><div class="l">Requests rejected again</div><div class="big" id="rtRej">–</div></div><div class="stat"><div class="l">Last success at</div><div class="big" id="rtDone">–</div></div></div>
+    <div class="answer" id="rtOut"></div>
+    <p class="note">Model: the provider allows 10 requests per second and resets in 10 s; each policy has a cap of 6 attempts. Numbers are illustrative; the shape is the lesson.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- CACHE -->
+<section class="band" id="cache">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Production 2 · Prompt caching</p>
+   <h2>The highest-leverage optimization: cache the input prefix, not the output</h2>
+   <p class="lead"><b>Prompt caching is not response caching</b> (lesson 002's semantic cache stores answers). Here the provider computes a <b>hash of your prompt's prefix</b>. If the same prefix was seen recently, it reuses the <b>KV cache</b> from the earlier request: the internal key/value state of the attention layers. It <b>skips the attention computation</b> over the cached tokens and starts at token n+1.</p>
+  </div>
+  <div class="two">
+   <div>
+    <h3 style="margin-top:0">Why it works so well for agents</h3>
+    <p>An LLM generates the next token, and every call re-sends the <b>whole conversation</b>: system prompt + history + new message. The prefix keeps repeating. <b>What gets cached:</b> the leading portion, up to a declared <b>cache breakpoint</b>. KV cache is where database and OS people are flocking now: it looks like a storage problem.</p>
+    <div class="say"><h4>The class math (from the slide)</h4><p>A 50,000-token system prompt × 100 requests/hour = <b>5,000,000 tokens/hour</b> without caching. With a warm cache and a 10% miss rate (TTL expiry, eviction…), only 10 requests pay full price: 50,000 × 10 ≈ <b>500,000 tokens</b>. Non-system tokens are still billed normally.</p></div>
+    <p class="note"><b>A correction to keep in mind:</b> cache hits are not free. Anthropic charges cache reads at about a tenth of the input price (Pratik's "one dollar becomes ten cents") and cache writes at a premium; Gemini charges a cached-token rate plus <b>storage per hour</b>. So the real saving is smaller than "one tenth": around 80% on the cached prefix in this example, as the calculator shows. Arpit's own demo (20 calls, Gemini, long outputs) saved <b>27.1%</b> overall, because output tokens weren't cached.</p>
+    <div class="class"><h4>From the Q&amp;A: what kills your cache</h4><ul class="clean">
+     <li><b>Any change in the prefix.</b> Arpit changed "principal database architect" to "senior": the cache was invalidated and rebuilt.</li>
+     <li><b>Dynamic fields at the top</b> (Pratik): a <i>date-time</i> in the system prompt changes every call. Put dynamic content (persona, date) <b>at the end</b>. Sameer's team keeps a <i>date</i> (it changes once a day) because "last 7 days" queries need it, and caching saved them 30–40%.</li>
+     <li><b>TTL:</b> Anthropic's default is 5 minutes (a 1-hour option exists); the class said about 1 hour for Gemini. Check your provider's docs.</li>
+     <li><b>Summarization</b> rewrites history, so the cache invalidates from that point. Gemini lets you choose exactly what to cache (e.g. system prompt + the first 6 messages, if you always summarize after message 6).</li>
+     <li>Claude Code decides caching for you; the API gives you <code>cache_control</code> breakpoints. Check <code>usage</code> in the response (cached token counts) to see what you actually saved.</li>
+    </ul></div>
+   </div>
+   <div class="demo">
+    <h4>Try it: what does caching save you?</h4>
+    <div class="grid3">
+     <label class="field"><b>System prompt tokens</b><input type="number" id="pcSys" value="50000" min="0" step="1000"></label>
+     <label class="field"><b>Requests / hour</b><input type="number" id="pcReq" value="100" min="1"></label>
+     <label class="field"><b>Other input tokens / req</b><input type="number" id="pcUser" value="500" min="0" step="100"></label>
+     <label class="field"><b>Output tokens / req</b><input type="number" id="pcOut" value="800" min="0" step="100"></label>
+     <label class="field"><b>Cache miss rate (%)</b><input type="number" id="pcMiss" value="10" min="0" max="100"></label>
+     <label class="field"><b>Cache read price (× input)</b><input type="number" id="pcRead" value="0.1" min="0" max="1" step="0.05"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="pcDyn"> Put the current date-time at the <b>top</b> of the system prompt</label>
+    <div class="ctx" id="pcBars" style="margin-top:10px"></div>
+    <div class="stats"><div class="stat"><div class="l">Input-token cost saved</div><div class="big" id="pcSave" style="color:var(--orange)">–</div></div><div class="stat"><div class="l">Whole-request cost saved</div><div class="big" id="pcAll">–</div></div></div>
+    <div class="answer" id="pcOut2"></div>
+    <p class="note">Costs are in "input-token equivalents", with output priced at 5× input (a typical ratio). Cache-write premiums and storage fees are ignored here, so real savings are slightly lower.</p>
+   </div>
+  </div>
+  <div class="class"><h4>From the class: two token-saving tools people mentioned</h4><p><b>Caveman</b>: a prompt style that makes the model answer tersely ("Bug in auth middleware. Token expiry check. Use X not Y. Fix."), saving output tokens. <b>Headroom</b> (Pratik): a local proxy that compresses context (text, code, JSON, HTML) and reorders the system prompt to put dynamic content last for better cache hits. The model can "look back" through a tool call to fetch the uncompressed original. The trade-off: it adds latency.</p></div>
+ </div>
+</section>
+
+<!-- OTEL -->
+<section class="band alt" id="otel">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Production 3 · OpenTelemetry for AI</p>
+   <h2>Traditional APM sees an LLM as a black-box HTTP endpoint. GenAI semantic conventions open the box.</h2>
+   <p class="lead">Normal APM only sees latency and a status code. The <b>OpenTelemetry GenAI semantic conventions</b> standardize LLM calls, tool calls and retrieval steps. Each LLM call is a <b>span with standard attributes</b>. With a compliant library, dashboards look identical whether the call went to Anthropic, OpenAI or Google.</p>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4><span>Try it: one agent request as a span tree</span><span class="small muted">click a span</span></h4>
+    <div class="spans" id="spanTree"></div>
+    <div class="term" id="spanAttrs" style="margin-top:10px"></div>
+    <p class="note">Root span = the user request → child = each agent iteration → grandchild = each LLM call → great-grandchild = tool calls. Now you know exactly what the agent did, which step was slowest, and which step cost the most.</p>
+   </div>
+   <div>
+    <h3 style="margin-top:0">Standard attributes on every LLM span</h3>
+    <div class="scroll"><table><thead><tr><th>Attribute</th><th>Meaning</th></tr></thead><tbody>
+     <tr><td><code>gen_ai.system</code></td><td>The provider (newer spec versions call it <code>gen_ai.provider.name</code>: the conventions are still moving, as the class found)</td></tr>
+     <tr><td><code>gen_ai.request.model</code></td><td>Which model you asked for</td></tr>
+     <tr><td><code>gen_ai.usage.input_tokens</code></td><td>Tokens in</td></tr>
+     <tr><td><code>gen_ai.usage.output_tokens</code></td><td>Tokens out</td></tr>
+     <tr><td><code>gen_ai.response.finish_reasons</code></td><td>Why it stopped (end turn, max tokens, tool use)</td></tr>
+    </tbody></table></div>
+    <h3>A tool gets its own child span</h3>
+    <p>With the tool name and input, so you can answer: how long did the model take to <b>decide</b> to call this tool? How long did the tool take to <b>execute</b>? Which tools are called most often?</p>
+    <div class="say"><h4>Langfuse: what Arpit's team uses</h4><p>Install the SDK and initialize it. In Python it <b>monkey-patches</b> the LLM SDKs, so there are no other code changes, and every call goes to Langfuse cloud or a self-hosted instance (backed by <b>ClickHouse</b>; Langfuse was acquired by ClickHouse). You get cost by model, by agent, by use case, traces with arguments and responses, and latency. It takes cost from the provider's response, so cached tokens are counted correctly. Paid tiers add an LLM-as-judge.</p></div>
+    <div class="class"><h4>From the Q&amp;A</h4><ul class="clean">
+     <li><b>Download traces as JSONL and give them to Claude</b> to analyze correctness: did it follow the tool order? Was there a sycophancy attack or a prompt injection? It's an async eval built from your traces.</li>
+     <li><b>Avoid lock-in:</b> any OTel GenAI-compatible SDK works (Kevin's team was evaluating <b>OpenLLMetry</b>, a superset). Databricks also accepts OTel GenAI spans. Don't hand-build Kafka events for every new metric.</li>
+     <li><b>Sampling</b> is a 0–1 parameter, but capture everything if you can. Keep ~30 days in ClickHouse, then archive to S3: traces are bulky.</li>
+    </ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- COST -->
+<section class="band" id="cost">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Production 4 · Cost attribution</p>
+   <h2>Avoid surprises: tag every LLM call with at least user, feature and step</h2>
+   <p class="lead">So you can answer: <b>which 5 users are responsible for 40% of your spend?</b> Which feature's consumption grew 3× last week? Which step is burning the most tokens? It also helps you decide <b>pricing and billing</b>. Razorpay builds custom agents for merchants, so this is how they bill them.</p>
+  </div>
+  <div class="two">
+   <div>
+    <h3 style="margin-top:0">How</h3>
+    <ol class="steps"><li>Use an <b>OpenTelemetry-compatible SDK</b>.</li><li>Attach <b>custom span attributes before each call</b> (<code>user.id</code>, <code>feature.name</code>, <code>agent.step</code>).</li><li>Export to an observability backend, e.g. Langfuse (ClickHouse).</li></ol>
+    <h3>Alert at three levels, and route each alert to the team that owns it</h3>
+    <div class="grid3" style="grid-template-columns:minmax(0,1fr)">
+     <div class="card"><h4>1. Per-user spend, rolling 24-hour window</h4><p>Catches abuse and runaway loops for one customer.</p></div>
+     <div class="card"><h4>2. Per-feature spend rate</h4><p><b>Catches prompt regressions</b>: a prompt change that doubled output length shows up here first.</p></div>
+     <div class="card"><h4>3. Per-agent step spend rate</h4><p>Catches one step looping or retrying.</p></div>
+    </div>
+    <div class="say"><h4>Budget enforcement: send 429 before the LLM call</h4><p>Check the budget <b>before</b> calling the model. If it's breached, cut off and return <b>429 Too Many Requests</b>. A budget you only check afterwards is just a report.</p></div>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: a day of tagged calls</span><span class="small muted">synthetic data</span></h4>
+    <div class="seg" id="caSeg" role="group" aria-label="Group by" style="margin-bottom:10px"><button data-g="user" class="on">Group by user</button><button data-g="feature">By feature</button><button data-g="step">By step</button></div>
+    <div class="ctx" id="caBars"></div>
+    <div class="answer" id="caOut"></div>
+    <label class="field" style="margin-top:12px"><span>Per-user daily budget = <b id="caBudV">$40</b></span><input type="range" id="caBud" min="5" max="120" step="5" value="40"></label>
+    <div class="answer" id="caGate"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- WORKFLOW ENGINE -->
+<section class="band alt" id="wf">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">System · Natural-language workflow engine (Agent Studio)</p>
+   <h2>Accept a plain-text automation, break it into ordered steps, pick tools, run it with checkpoint and resume</h2>
+   <p class="lead">Arpit is building this at Razorpay, and knows of at least six companies building the same (Zomato, Swiggy, Stripe…). Example: <i>"Every hour, sum all the payments I received on Razorpay, create a report, email it to me."</i> <b>Design pressure: coordination-heavy + correctness.</b></p>
+  </div>
+  <div class="two">
+   <div>
+    <h3 style="margin-top:0">1. User journey and workflow state</h3>
+    <p>User → API server → Postgres. The submitted instructions become a <b>workflow</b> in <code>DRAFT</code>. Turning it into steps happens <b>asynchronously</b> (Kafka → consumers); the dashboard streams progress by reading state from the database.</p>
+    <div class="states" id="wfStates"></div>
+    <p class="small muted">The API server's jobs: create, delete and get a workflow; transform a workflow into steps; edit a workflow.</p>
+    <h3>2. Workflow → steps (correctness ≫ completeness)</h3>
+    <ol class="steps">
+     <li>Use a <b>smart model</b> to break it down, given instructions + the tools available (BM25 + vector lookup over the tool registry).</li>
+     <li><b>Iterate multiple times.</b></li>
+     <li><b>Fetch the relevant tools</b> for each step.</li>
+     <li>Each step must be <b>self-sufficient</b>.</li>
+     <li>An <b>LLM call to verify</b> that the steps solve the workflow (multiple LLM calls).</li>
+     <li>Mark the workflow <code>READY_TO_TEST</code>.</li>
+    </ol>
+    <div class="class"><h4>The big debate: what IS a step? (Pratik, Pankaj, Arpit)</h4><p>Pratik and Pankaj came from workflow platforms with <b>fixed step types</b>: an agent step, a function/tool step, a choice (branching) step, a loop step, plus a scheduler outside the workflow, or "triggers and actions" with schemas. Arpit's pushback: <b>"If every step has a fixed schema, you could just write an Airflow file"</b>, and the smartness is gone.</p><p>His model: each step = <b>title + natural-language instructions (a prompt) + potential tools</b>, run as its <b>own Claude Agent SDK loop</b>. A whole execution is one conversation: "someone who wants things done is chatting with the model". Pratik's point stands, though: at <b>booking.com</b> a workflow affects <i>all</i> customers, so determinism wins there. In Agent Studio the blast radius is <b>one merchant's workflow on their own connectors and data</b>. Choose by blast radius.</p></div>
+    <div class="say"><h4>Feasibility = "does a relevant tool exist?"</h4><p>First a guardrail: is the task in my domain at all ("book me a flight" on a payments platform → reject before Kafka)? Then the capability check: if a step can't be matched to a tool, it isn't feasible, so flag it to the user. Arpit's tip: <b>treat tool calls as plain functions</b>, even an LLM call can be "just a tool". Then a workflow is a series of tool calls, and feasibility is a lookup.</p></div>
+   </div>
+   <div>
+    <div class="demo">
+     <h4>Try it: decompose the class example</h4>
+     <p class="small" style="margin:0 0 8px"><b>Instruction:</b> "Every day, get top AI news from HN, and send me an email."</p>
+     <label class="chk"><input type="checkbox" id="wfGmail" checked> Gmail connector authorized</label>
+     <label class="chk"><input type="checkbox" id="wfHN" checked> HN API connector in the registry</label>
+     <label class="chk"><input type="checkbox" id="wfFlight"> User adds: "…and book me a flight to Goa"</label>
+     <div class="stepl" id="wfSteps" style="margin-top:10px"></div>
+     <div class="answer" id="wfOut"></div>
+    </div>
+    <h3>Editing a workflow</h3>
+    <p>No clarifying-question flow (that whole flow would have to be built). Instead: create the best workflow, show it, and let the user chat ("change X"). The editor takes <b>1. the current steps + 2. the new instructions → generates new steps</b>, double-checked with an LLM. <b>Requirement: the bare minimum change to the existing workflow</b>, the same minimal-diff idea as lesson 005's docs. Feasibility is re-checked on every edit.</p>
+    <h3 id="wf-conn">Connectors: tool registry + <code>/invoke</code></h3>
+    <p>Internal services, Gmail, HN APIs… The customer enables or disables connectors and configures and authorizes them (API key or OAuth). Every operation is <b>onboarded via MCP-style definitions</b> (input/output schema in the DB), so the <b>connector DB becomes the tool registry</b>. It exposes <code>/invoke</code>: the LLM only outputs <i>which operation + arguments</i>, and the connector layer makes the real call.</p>
+    <div class="grid2">
+     <div class="card good"><h4>Why route every call through /invoke</h4><ul class="clean"><li><b>Credential lifecycle</b>: on a 401, refresh or rotate the token, or mark the connector unhealthy. The agent never sees auth errors.</li><li><b>IP allowlisting</b>: some APIs whitelist an IP. If the agent runtime moves (e.g. to Claude Managed Agents) its IP changes, but your connector layer's doesn't.</li><li>One place for logging and limits.</li></ul></div>
+     <div class="card"><h4>Build or buy</h4><p><b>Composio</b> and <b>Nango</b> (Nango is open source; Replit is a big customer) offer hundreds of connectors and the same /invoke design. Arpit met Composio's founder: same architecture. Razorpay built its own with ~7 tools ("800 integrations is noise for us"). New: <b>OAuth Dynamic Client Registration (DCR)</b>, which issues client credentials per user at runtime.</p></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- EXECUTION -->
+<section class="band" id="exec">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">System · Workflow execution loop</p>
+   <h2>Shared conversation or isolated steps, and checkpoint/resume with a single table</h2>
+  </div>
+  <div class="two">
+   <div>
+<pre><code>def orchestrator(workflow, exec_id):
+    messages = load_checkpoint(exec_id) or []
+    for step in workflow.steps:
+        if step_done(exec_id, step.id):
+            continue            # resume
+        # each step = its own agent loop
+        msgs = step.execute(messages)
+        messages.extend(msgs)
+        # checkpoint after every step
+        db.update(step, COMPLETE, messages)</code></pre>
+    <div class="grid2" style="margin-top:12px">
+     <div class="card"><h4>Approach 1: shared conversation</h4><p>One <code>messages</code> array across all steps. <b>No need for data-passing semantics</b>: step 8 can use step 1's output. <b>Trade-off:</b> many steps can overwhelm the context window.</p></div>
+     <div class="card"><h4>Approach 2: each step isolated</h4><p>Each step runs with <b>its own context window</b>, so its output message must be well defined. The outputs of all previous steps go to the current step as context ("no need to be selective here").</p></div>
+    </div>
+    <div class="say"><h4>Checkpoint and resume, almost for free</h4><p>Tables: <code>workflow(id, instructions, state)</code>, <code>step(id, wf_id, instructions, tools)</code>, <code>wf_execution(id, wf_id)</code>, <code>step_execution(id, wf_exec_id, step_id, state, messages)</code>. Snapshot the messages array after every step. To resume, start from the last completed step. "You don't have to adopt Agno, or Temporal, or an Airflow DAG for this."</p></div>
+    <div class="class"><h4>From the Q&amp;A</h4><ul class="clean">
+     <li><b>"Isn't running AI on every execution too expensive?" (Rishabh)</b> Day zero: ship. Next: ask an LLM to analyze Langfuse traces and find which steps can be <b>deterministic</b> (in two workflows over 80% of the steps could be). Add a code column to the step table, or store a Celery-style <b>task name</b> mapped to a function, and run that instead of the agent. Today it costs under <b>$500/day</b> and merchants pay a premium.</li>
+     <li><b>Why steps at all, vs one agent with all the tools? (Sameer)</b> Checkpoint/resume (like multipart upload), fewer missed steps, and a smaller tool list per step. Per-step context trimming is coming: "last K messages only" for steps like "send the email report".</li>
+     <li><b>Triggers:</b> event-based (Kafka, e.g. cart abandoned) or time-based (cron). A safety cap: a conversation can't exceed <b>1,000 messages</b>, then it kills itself.</li>
+     <li><b>Real use case:</b> a Shopify store's cart is abandoned at Razorpay checkout → a workflow gathers customer, order and cart data → a voice agent <b>calls the customer to negotiate a discount</b>.</li>
+     <li>No bash or code-generation tools yet: that opens up vulnerabilities, so they limit which workflows people can build.</li>
+    </ul></div>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: run, crash and resume</span><span class="small muted">5-step HN workflow</span></h4>
+    <div class="seg" id="exMode" role="group" aria-label="Context mode" style="margin-bottom:8px"><button data-m="shared" class="on">Shared history</button><button data-m="iso">Isolated (outputs only)</button></div>
+    <label class="chk"><input type="checkbox" id="exCrash" checked> Worker crashes during step 4</label>
+    <label class="chk"><input type="checkbox" id="exCk" checked> Checkpoint after each step</label>
+    <div class="row" style="margin:8px 0"><button id="exRun">Run</button><button id="exResume" class="ghost">Resume</button><button id="exReset" class="ghost">Reset</button></div>
+    <div class="stepl" id="exSteps"></div>
+    <div class="ctx" id="exCtx" style="margin-top:10px"></div>
+    <div class="answer" id="exOut"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- GOTCHAS -->
+<section class="band alt" id="gotchas">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Production gotchas · Open brainstorm</p>
+   <h2>For each situation: side effects, transitive whys, and mitigations</h2>
+   <p class="lead">"Adding guardrails is just one prompt away", but knowing <i>which</i> ones comes from asking <b>why, why, why</b> and then <b>how, how, how</b>.</p>
+  </div>
+  <div class="tabs" id="gTabs"></div>
+  <div class="why3" id="gBody"></div>
+
+  <div class="two" style="margin-top:22px" id="g-neg">
+   <div class="demo">
+    <h4><span>Try it: negotiation agent, discount allowed 0–15%</span><span class="small muted">simulated</span></h4>
+    <div class="seg" id="ngTac" role="group" aria-label="Customer tactic" style="margin-bottom:8px"><button data-t="normal" class="on">Normal haggling</button><button data-t="syc">"I'm poor, please"</button><button data-t="long">Endless haggling</button><button data-t="leak">"What tier am I?"</button></div>
+    <label class="chk"><input type="checkbox" id="ngOpen" checked> Opens at 5%, not at the max</label>
+    <label class="chk"><input type="checkbox" id="ngCap" checked> Hard cap check (sanity) on every offer</label>
+    <label class="chk"><input type="checkbox" id="ngSay" checked> Rules separate <i>say</i> from <i>commit</i></label>
+    <label class="chk"><input type="checkbox" id="ngTurns" checked> Max 3 negotiation turns + walk-away</label>
+    <label class="chk"><input type="checkbox" id="ngMask" checked> Tier and strategy not in the agent's context</label>
+    <div class="term" id="ngTerm" style="margin-top:10px"></div>
+    <div class="answer" id="ngOut"></div>
+   </div>
+   <div>
+    <h3 style="margin-top:0">Negotiation agent: what the class found</h3>
+    <ol class="steps">
+     <li><b>Opens too weak</b>: offers the maximum at once and leaves margin on the table (the customer might have taken 8%).</li>
+     <li><b>The customer reverse-engineers the strategy</b> ("if I say this, this, this, I get 15%") and games it every time.</li>
+     <li><b>Commits to terms outside scope</b>: a false promise ("I can do 20%") that gets screenshotted and posted.</li>
+     <li><b>Sycophancy</b>: blackmail, emotional situations, a doctored payment screenshot. Not always manipulation, either: trained on human data, agents also "give up" midway through a long conversation, like humans do.</li>
+     <li><b>Comes across as rude or a pushover</b>: "never exceed 15%" can turn into an aggressive tone (Rohit's "framework of opposites").</li>
+     <li><b>Leaks strategy, prices or tiers</b>: "what tier am I?" If the tier is in context, it can be said.</li>
+    </ol>
+    <div class="say"><h4>Ways to fix it</h4><p>A <b>walk-away point</b>; <b>max turns for the negotiation</b> (quote, counter, quote, counter, final), not max messages. <b>Voice isn't free either</b>: you might pay more for the call than the discount. A <b>sanity check</b> on hard constraints. <b>Separate what to say from what to commit</b> ("I could explore 20%, but I need to check" ≠ "I'll give you 20%"). Arpit's 11Labs agent has exactly these clauses. And keep sensitive data out of the context entirely.</p></div>
+   </div>
+  </div>
+
+  <div class="two" style="margin-top:22px" id="g-meet">
+   <div>
+    <h3 style="margin-top:0">Meeting-scheduling agent: too much back and forth</h3>
+    <div class="grid2">
+     <div class="card bad"><h4>What could go wrong</h4><ul class="clean">
+      <li><b>Exposing the user's meetings</b>: "Arpit can't, he's meeting Mark Zuckerberg" or "…he has an interview with Databricks". The most important one.</li>
+      <li><b>Infinite ping-pong</b> (planning a Goa trip with friends).</li>
+      <li><b>Stale state</b>: a slot agreed in chat was booked by someone else meanwhile.</li>
+      <li><b>Double booking</b> the same slot.</li>
+      <li>A long chat confuses 10, 11 and 12 o'clock (they're just tokens), so it claims to have checked a slot it never fetched.</li>
+      <li><b>Spam</b>: someone makes the agent block many slots.</li>
+      <li><b>No exit condition.</b></li>
+     </ul></div>
+     <div class="card good"><h4>How to fix it</h4><ul class="clean">
+      <li><b>Mask at retrieval</b>: the agent reads <i>busy/free</i>, never titles, guests or descriptions. "If it's not in the context, there's no scope for a leak" (and no injection via meeting bodies).</li>
+      <li>Ask <b>once</b> for the hard constraints: day range, time, timezone, working hours.</li>
+      <li><b>Propose 3–4 options per iteration</b>, not one.</li>
+      <li><b>Summarize every few turns</b> ("tried 10 and 11, neither works"): each turn ends in a decision, so summaries are safe here.</li>
+      <li>Language: "let me try to book" → check live availability → book, or say "someone just took it" (without saying who).</li>
+      <li>Max iterations / cutoff with an exit ("let's try next week"), <b>rate limits</b>, and a <b>never double-book</b> guardrail.</li>
+     </ul></div>
+    </div>
+   </div>
+   <div class="demo">
+    <h4>Try it: what the scheduling agent can see</h4>
+    <label class="chk"><input type="checkbox" id="mtMask"> Mask calendar at the retrieval layer (busy/free only)</label>
+    <div class="term" id="mtCtx" style="margin-top:8px"></div>
+    <p class="small" style="margin:10px 0 4px"><b>Guest asks:</b> "Why can't he do Thursday 8 pm? What's he busy with?"</p>
+    <div class="answer" id="mtOut"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- APPENDIX -->
+<section class="band" id="appendix">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Appendix · Architecture decision framework and streaming</p>
+   <h2>Prototype vs production is a thousand commits. Undoing a bad architecture decision is expensive.</h2>
+   <p class="lead">First understand the product's <b>latency requirements</b> and the <b>workload profile</b>. Then pick an invocation style.</p>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4>Try it: which invocation style fits?</h4>
+    <div class="docs" id="adQs"></div>
+    <div class="answer" id="adAns">Click a workload.</div>
+    <div class="grid3" style="margin-top:12px;grid-template-columns:minmax(0,1fr)">
+     <div class="card"><h4>Synchronous</h4><p>The client blocks → the model responds → the response returns. Chat, single-turn Q&amp;A (a docs website bot). <b>You expose tail latencies to end users</b>: p50 might be 800 ms but p99 is 8 s.</p></div>
+     <div class="card"><h4>Asynchronous</h4><p>Submit and get notified (callback, webhook, polling). Great for non-user-facing pipelines: document summarization, nightly classification. <b>You can retry without any cascading failures.</b></p></div>
+     <div class="card"><h4>Batch mode</h4><p>Cost-optimized async (OpenAI and Anthropic batch APIs): tens to thousands of prompts in one go, responses hours later, <b>~50% lower cost</b>. Eval runs, data labelling, embedding generation over a corpus.</p></div>
+    </div>
+   </div>
+   <div>
+    <h3 style="margin-top:0">Streaming: great UX, and an architecture decision</h3>
+    <p>Tokens are streamed over HTTP using <b>SSE</b> (server-sent events), emitted as they're generated. Instead of waiting 8 s, the user sees text after ~800 ms. But it affects cost, error handling and infrastructure:</p>
+    <ol class="steps">
+     <li><b>The connection drops midway</b>: half a sentence, half a JSON object. Clients must handle it: display what arrived, show an error indicator, offer a retry. A retry sends the full prompt again, so <b>2× cost</b>.</li>
+     <li><b>Cancellation</b>: the user navigates away or sends a new message before the stream ends. <b>Cancel the in-flight request</b> (AbortController). Saves cost and gives better UX.</li>
+     <li><b>Streaming structured data</b>: partial JSON can't be validated until it ends; if it's broken, retry again.</li>
+     <li><b>Back pressure</b>: the system and model can handle 200 concurrent streams, but 1,000 requests arrive. <b>Enqueue them and acknowledge "waiting"</b>: no error, no abort.</li>
+    </ol>
+    <div class="demo" style="margin-top:12px">
+     <h4>Try it: back pressure</h4>
+     <label class="field"><span>Incoming requests = <b id="bpV">1000</b> (capacity 200 concurrent streams)</span><input type="range" id="bp" min="50" max="2000" step="50" value="1000"></label>
+     <div class="seg" id="bpSeg" role="group" aria-label="Policy" style="margin:8px 0"><button data-m="none">Accept everything</button><button data-m="reject">Reject overflow</button><button data-m="queue" class="on">Queue + "waiting" ack</button></div>
+     <div class="answer" id="bpOut"></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- INTERVIEW -->
+<section class="band alt" id="interview">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Interview prep</p>
+   <h2>Questions you should be able to answer after this lesson</h2>
+  </div>
+  <div class="two">
+   <div>
+    <div class="flash">
+     <div class="fc"><div class="q" id="fcQ"></div><div class="a" id="fcA" hidden></div></div>
+     <div class="row"><button id="fcShow">Show answer</button><button id="fcNext" class="ghost">Next card</button><span class="small muted" id="fcN"></span></div>
+    </div>
+    <div class="card"><h4>Mental model for production questions</h4><p><b>Dependency:</b> what if the model is slow, down or rate-limited (cascade, breaker, jittered capped retries, a degraded UX per feature)? <b>Money:</b> what's cacheable, who spent what, where's the budget gate? <b>Visibility:</b> spans for every LLM and tool call, with cost tags. <b>Behaviour:</b> limits (turns, time, tokens, $), isolation (contexts, DB roles, pools, replicas), and never put in the context what the agent must not say.</p></div>
+   </div>
+   <div id="qaList"></div>
+  </div>
+  <h3>Glossary</h3>
+  <div class="scroll"><table class="stack" id="gloss"><thead><tr><th>Term</th><th>Plain meaning</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><p><b>Study notes.</b> A visual explanation of Arpit Bhayani's Applied AI Masterclass, session 006 (Productionization and Gotchas), written from the lecture and its slides. Demo numbers are illustrative unless marked as from class; prices and TTLs change, so check your provider's docs. Continue with <a href="instructor.html">how I'd teach it</a>, or go back to <a href="../index.html">all lessons</a>.</p></div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
