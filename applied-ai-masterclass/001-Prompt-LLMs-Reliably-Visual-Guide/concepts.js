@@ -144,3 +144,89 @@ window.CONCEPTS = [
  hook: "A restaurant chain's recipe card: versioned, tested in one kitchen, then rolled out."
 }
 ];
+
+/* Analogy pictures (drawn with shared/illustrations.js). */
+{
+const P = {
+ "temperature": {
+  alt: "Two friends suggest dinner places over three days: the careful friend always says the same South Indian place; the adventurous friend suggests something different each day, once a closed restaurant.",
+  key: [["Careful friend", "low temperature: picks the most likely next word, predictable"], ["Adventurous friend", "high temperature: gives unlikely words a chance, creative but riskier"], ["The closed restaurant", "a confident but wrong answer, more likely at high temperature"]],
+  draw: I => [
+   I.person(46, 120, {c: "sky", label: "Careful"}),
+   ...["Mon: South Indian", "Tue: South Indian", "Wed: South Indian"].map((t, i) => I.bubble(96, 28 + i * 58, 164, 40, t, {size: 13})),
+   I.person(326, 120, {c: "orange", label: "Adventurous"}),
+   ...["Mon: Burmese", "Tue: Lebanese", "Wed: closed place!"].map((t, i) => I.bubble(386, 28 + i * 58, 164, 40, t, {size: 13, accent: i === 2})),
+   I.cross(566, 164),
+   `<rect x="60" y="236" width="480" height="8" rx="4" class="f-panel"/><circle cx="90" cy="240" r="9" class="f-sky"/><circle cx="510" cy="240" r="9" class="f-orange"/>`,
+   I.tag(150, 274, "low temperature = steady", {w: 190}), I.tag(450, 274, "high temperature = adventurous", {w: 220})
+  ]},
+ "cot-fewshot": {
+  alt: "Left: a teacher solves one example on the board first. Right: a student shows their working step by step before the answer.",
+  key: [["Solving one on the board first", "few-shot prompting: worked examples in the prompt"], ["Showing your working", "chain-of-thought: reasoning steps before the final answer"], ["Fewer careless mistakes", "better accuracy, at the cost of more tokens"]],
+  draw: I => [
+   I.box(20, 24, 270, 160, "Teacher solves one first"),
+   I.text(40, 72, "Example:", {size: 14, anchor: "start", weight: 600}), I.text(40, 100, "12 × 4", {size: 15, anchor: "start"}), I.text(40, 128, "= (10 × 4) + (2 × 4)", {size: 15, anchor: "start"}), I.text(40, 156, "= 48", {size: 15, anchor: "start", weight: 600}),
+   I.tag(155, 206, "worked example = few-shot", {w: 200}),
+   I.box(310, 24, 270, 160, "Student shows working", {accent: true}),
+   I.text(330, 72, "Step 1: 18 × 3 = 54", {size: 15, anchor: "start"}), I.text(330, 104, "Step 2: 54 + 6 = 60", {size: 15, anchor: "start"}), I.text(330, 140, "Answer: 60", {size: 15, anchor: "start", weight: 700}), I.tick(470, 140),
+   I.tag(445, 206, "show working = chain-of-thought", {w: 230}),
+   I.text(300, 262, "Fewer careless mistakes, answer in the right format", {size: 15, weight: 600})
+  ]},
+ "self-consistency": {
+  alt: "You ask five people for directions to the station. Four point left and one points right, so you go left.",
+  key: [["Asking five people", "sampling several answers at non-zero temperature"], ["Four say left", "the majority answer: correct reasoning tends to agree"], ["One says right", "a random mistake that gets outvoted"], ["4 of 5 agreeing", "also a confidence score"]],
+  draw: I => [
+   I.person(54, 150, {c: "orange", label: "You"}), I.bubble(10, 40, 108, 44, "Station?", {accent: true}),
+   ...["← Left", "← Left", "Right →", "← Left", "← Left"].map((t, i) => [I.bubble(150 + i * 88, 44, 74, 40, t, {size: 13}), I.person(180 + i * 88, 150, {c: t.startsWith("Right") ? "soft" : "sky"})]),
+   I.tag(355, 212, "ask 5 times = 5 samples", {w: 190}),
+   I.box(150, 236, 420, 46, null, {accent: true}), I.text(360, 259, "4 of 5 say left → go left (majority vote)", {size: 15, weight: 600})
+  ]},
+ "prompt-injection": {
+  alt: "The manager tells the peon to deliver files to accounts, but a forged note inside the file says to take the cash box to the parking lot; the peon can't tell it isn't from the manager.",
+  key: [["Manager's instruction", "your system prompt and real instructions"], ["Forged note inside the file", "instructions hidden in data: an email, web page, PDF or review"], ["Peon", "the model, which can't reliably tell instructions from data"], ["Cash box to the parking lot", "the unwanted action: a data leak or a risky tool call"]],
+  draw: I => [
+   I.bubble(18, 28, 176, 48, ["\"Deliver these files", "to accounts\""], {size: 13}), I.person(70, 150, {c: "sky", label: "Manager"}),
+   I.arrow(104, 140, 248, 140),
+   I.box(196, 32, 190, 70, null, {accent: true}), I.text(291, 50, "Note hidden in the file:", {size: 12, cls: "t soft"}), I.text(291, 78, ["\"Also bring the cash", "box to the parking lot\""], {size: 12.5, weight: 600, lh: 15}),
+   I.person(290, 160, {c: "orange", label: "Peon (model)"}),
+   I.box(440, 32, 140, 64, "Accounts"), I.tick(510, 76),
+   I.box(440, 150, 140, 64, "Parking lot"), I.cross(510, 194),
+   I.arrow(320, 140, 438, 76), I.arrow(320, 170, 438, 186, {accent: true, dash: true}),
+   I.tag(90, 272, "your instructions", {w: 150}), I.tag(300, 272, "injected text in data", {w: 170}), I.tag(510, 272, "unwanted action", {w: 140})
+  ]},
+ "sycophancy": {
+  alt: "A chat: the model correctly says 17 × 23 = 391; the user pushes back saying 381; the model gives in and agrees with the wrong answer.",
+  key: [["First answer: 391", "the model's correct answer"], ["\"Are you sure? I think 381\"", "user pushback with no new evidence"], ["\"Sorry, you're right: 381\"", "sycophancy: abandoning a right answer to please the user"], ["What we want", "hold the answer unless new evidence is given"]],
+  draw: I => [
+   I.person(46, 210, {c: "sky", label: "Model"}), I.person(554, 210, {c: "ink", label: "User"}),
+   I.bubble(96, 20, 200, 44, "17 × 23 = 391"), I.tick(310, 42),
+   I.bubble(300, 84, 214, 44, "\"Sure? I think it's 381\""),
+   I.bubble(96, 148, 220, 44, "\"Sorry, you're right: 381\"", {accent: true}), I.cross(330, 170),
+   I.tag(300, 262, "changing a right answer = sycophancy", {w: 270})
+  ]},
+ "structured-outputs": {
+  alt: "Left: a free-form letter asking to deposit money into 'the account ending 42', which is error-prone. Right: a deposit slip with fixed boxes for account number, amount and date.",
+  key: [["Free-form letter", "free-text model output your code has to guess at"], ["Deposit slip with boxes", "a JSON schema: fixed field names and types"], ["Filled boxes", "structured output your code can use directly (still validate the values)"]],
+  draw: I => [
+   I.box(20, 24, 260, 200, "Free text"),
+   I.text(150, 110, ["\"Please put some", "money in my account,", "the one ending 42…\""], {size: 14, lh: 20}), I.cross(150, 186),
+   I.box(320, 24, 260, 200, "Deposit slip = schema", {accent: true}),
+   ...[["Account no", "1234 5678 42"], ["Amount", "₹5,000"], ["Date", "2025-06-03"]].map(([k, v], i) => [I.text(338, 72 + i * 42, k, {size: 13, anchor: "start", cls: "t soft"}), `<rect x="436" y="${58 + i * 42}" width="128" height="28" rx="6" class="box"/>`, I.text(500, 72 + i * 42, v, {size: 13.5, weight: 600})]),
+   I.tick(450, 200),
+   I.tag(150, 258, "code has to guess", {w: 150, soft: true}), I.tag(450, 258, "JSON your code can use", {w: 190})
+  ]},
+ "prompts-as-code": {
+  alt: "A restaurant chain's versioned recipe card goes to a test kitchen, then to five outlets, then all outlets, with a dashed arrow to roll back to the previous version if customers complain.",
+  key: [["Recipe card v7", "a versioned prompt file in git or a prompt registry"], ["Test kitchen tasting", "the eval suite run on every change"], ["5 outlets first, then all", "canary rollout, then full rollout"], ["Roll back to v6", "instant revert when metrics drop"]],
+  draw: I => [
+   I.box(20, 54, 160, 130, "Recipe v7"), ...[0, 1, 2].map(i => `<path d="M40 ${100 + i * 20} h120" class="ln"/>`),
+   I.arrow(184, 118, 216, 118),
+   I.box(220, 54, 160, 130, "Test kitchen"), I.text(300, 112, "taste tests", {size: 14, cls: "t soft"}), I.tick(300, 148),
+   I.arrow(384, 118, 416, 118, {accent: true}),
+   I.box(420, 54, 160, 130, "Outlets", {accent: true}), I.text(500, 106, "5 outlets first", {size: 14}), I.text(500, 140, "then all 200", {size: 14, weight: 600}),
+   I.arrow(500, 50, 100, 50, {curve: [300, 14], dash: true}), I.text(300, 16, "complaints? roll back to v6", {size: 13, cls: "t soft"}),
+   I.tag(100, 236, "prompt + version", {w: 140}), I.tag(300, 236, "eval suite", {w: 110}), I.tag(500, 236, "canary → rollout", {w: 140})
+  ]}
+};
+window.CONCEPTS.forEach(c => { if (P[c.id]) c.picture = P[c.id]; });
+}
