@@ -182,7 +182,7 @@
      <label class="field"><b>Cache miss rate (%)</b><input type="number" id="pcMiss" value="10" min="0" max="100"></label>
      <label class="field"><b>Cache read price (× input)</b><input type="number" id="pcRead" value="0.1" min="0" max="1" step="0.05"></label>
     </div>
-    <label class="chk"><input type="checkbox" id="pcDyn"> Put the current date-time at the <b>top</b> of the system prompt</label>
+    <label class="chk"><input type="checkbox" id="pcDyn"> <span>Put the current date-time at the <b>top</b> of the system prompt</span></label>
     <div class="ctx" id="pcBars" style="margin-top:10px"></div>
     <div class="stats"><div class="stat"><div class="l">Input-token cost saved</div><div class="big" id="pcSave" style="color:var(--orange)">–</div></div><div class="stat"><div class="l">Whole-request cost saved</div><div class="big" id="pcAll">–</div></div></div>
     <div class="answer" id="pcOut2"></div>
@@ -292,9 +292,9 @@
     <div class="demo">
      <h4>Try it: decompose the class example</h4>
      <p class="small" style="margin:0 0 8px"><b>Instruction:</b> "Every day, get top AI news from HN, and send me an email."</p>
-     <label class="chk"><input type="checkbox" id="wfGmail" checked> Gmail connector authorized</label>
-     <label class="chk"><input type="checkbox" id="wfHN" checked> HN API connector in the registry</label>
-     <label class="chk"><input type="checkbox" id="wfFlight"> User adds: "…and book me a flight to Goa"</label>
+     <label class="chk"><input type="checkbox" id="wfGmail" checked> <span>Gmail connector authorized</span></label>
+     <label class="chk"><input type="checkbox" id="wfHN" checked> <span>HN API connector in the registry</span></label>
+     <label class="chk"><input type="checkbox" id="wfFlight"> <span>User adds: "…and book me a flight to Goa"</span></label>
      <div class="stepl" id="wfSteps" style="margin-top:10px"></div>
      <div class="answer" id="wfOut"></div>
     </div>
@@ -346,8 +346,8 @@
    <div class="demo">
     <h4><span>Try it: run, crash and resume</span><span class="small muted">5-step HN workflow</span></h4>
     <div class="seg" id="exMode" role="group" aria-label="Context mode" style="margin-bottom:8px"><button data-m="shared" class="on">Shared history</button><button data-m="iso">Isolated (outputs only)</button></div>
-    <label class="chk"><input type="checkbox" id="exCrash" checked> Worker crashes during step 4</label>
-    <label class="chk"><input type="checkbox" id="exCk" checked> Checkpoint after each step</label>
+    <label class="chk"><input type="checkbox" id="exCrash" checked> <span>Worker crashes during step 4</span></label>
+    <label class="chk"><input type="checkbox" id="exCk" checked> <span>Checkpoint after each step</span></label>
     <div class="row" style="margin:8px 0"><button id="exRun">Run</button><button id="exResume" class="ghost">Resume</button><button id="exReset" class="ghost">Reset</button></div>
     <div class="stepl" id="exSteps"></div>
     <div class="ctx" id="exCtx" style="margin-top:10px"></div>
@@ -372,11 +372,11 @@
    <div class="demo">
     <h4><span>Try it: negotiation agent, discount allowed 0–15%</span><span class="small muted">simulated</span></h4>
     <div class="seg" id="ngTac" role="group" aria-label="Customer tactic" style="margin-bottom:8px"><button data-t="normal" class="on">Normal haggling</button><button data-t="syc">"I'm poor, please"</button><button data-t="long">Endless haggling</button><button data-t="leak">"What tier am I?"</button></div>
-    <label class="chk"><input type="checkbox" id="ngOpen" checked> Opens at 5%, not at the max</label>
-    <label class="chk"><input type="checkbox" id="ngCap" checked> Hard cap check (sanity) on every offer</label>
-    <label class="chk"><input type="checkbox" id="ngSay" checked> Rules separate <i>say</i> from <i>commit</i></label>
-    <label class="chk"><input type="checkbox" id="ngTurns" checked> Max 3 negotiation turns + walk-away</label>
-    <label class="chk"><input type="checkbox" id="ngMask" checked> Tier and strategy not in the agent's context</label>
+    <label class="chk"><input type="checkbox" id="ngOpen" checked> <span>Opens at 5%, not at the max</span></label>
+    <label class="chk"><input type="checkbox" id="ngCap" checked> <span>Hard cap check (sanity) on every offer</span></label>
+    <label class="chk"><input type="checkbox" id="ngSay" checked> <span>Rules separate <i>say</i> from <i>commit</i></span></label>
+    <label class="chk"><input type="checkbox" id="ngTurns" checked> <span>Max 3 negotiation turns + walk-away</span></label>
+    <label class="chk"><input type="checkbox" id="ngMask" checked> <span>Tier and strategy not in the agent's context</span></label>
     <div class="term" id="ngTerm" style="margin-top:10px"></div>
     <div class="answer" id="ngOut"></div>
    </div>
@@ -419,7 +419,7 @@
    </div>
    <div class="demo">
     <h4>Try it: what the scheduling agent can see</h4>
-    <label class="chk"><input type="checkbox" id="mtMask"> Mask calendar at the retrieval layer (busy/free only)</label>
+    <label class="chk"><input type="checkbox" id="mtMask"> <span>Mask calendar at the retrieval layer (busy/free only)</span></label>
     <div class="term" id="mtCtx" style="margin-top:8px"></div>
     <p class="small" style="margin:10px 0 4px"><b>Guest asks:</b> "Why can't he do Thursday 8 pm? What's he busy with?"</p>
     <div class="answer" id="mtOut"></div>
