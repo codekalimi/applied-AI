@@ -10,7 +10,7 @@ Start at [index.html](index.html), the home page listing every course.
 index.html                 home: one card per course
 applied-ai-masterclass/    Course 1 (index.html, 001…006, next-steps)
 ai-agents-bootcamp/        Course 2 (index.html, 01…10)
-shared/                    concept-card styles and renderer used by every concepts.html
+shared/                    concept-card styles, renderer and illustrations.js (analogy pictures) used by every concepts.html
 glossary/                  AI Engineering Dictionary: every term across courses (terms-*.js data, compare.js tables)
 ```
 
