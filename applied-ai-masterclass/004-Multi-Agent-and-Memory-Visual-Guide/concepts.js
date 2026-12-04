@@ -132,3 +132,85 @@ window.CONCEPTS = [
  hook: "The government office runaround: counter 1 sends you to 2, counter 2 sends you to 1."
 }
 ];
+
+/* Analogy pictures (drawn with shared/illustrations.js). */
+{
+const P = {
+ "context-window": {
+  alt: "A chef's small kitchen counter: only what's on the counter goes into the dish; the big pantry behind holds everything else, and items piled in the middle of the counter get lost.",
+  key: [["Counter", "the context window: limited, and every token on it costs money"], ["Pantry", "everything else: documents, history and databases outside the prompt"], ["Clutter in the middle", "lost in the middle: facts buried mid-context get missed"], ["Picking only what the dish needs", "retrieval, trimming and summaries instead of dumping everything"]],
+  draw: I => [
+   I.box(18, 18, 200, 262, "Pantry"), ...Array.from({length: 12}, (_, k) => `<rect x="${36 + (k % 3) * 58}" y="${52 + Math.floor(k / 3) * 54}" width="46" height="40" rx="5" class="box-d"/>`),
+   I.text(118, 268, "documents, history, DBs", {size: 12, cls: "t soft"}),
+   I.arrow(220, 120, 262, 140, {accent: true}), I.text(244, 100, "only what's needed", {size: 12.5, cls: "t soft"}),
+   I.box(266, 120, 314, 110, "Counter (context window)", {accent: true}),
+   ...[0, 1, 2, 3, 4].map(i => `<rect x="${284 + i * 58}" y="158" width="44" height="40" rx="5" class="${i === 2 ? "box-d" : "box"}"/>`),
+   I.text(400, 214, "lost in the middle", {size: 12.5, cls: "t soft"}),
+   I.person(424, 70, {c: "sky"}), I.text(470, 40, "Chef = LLM", {size: 13, anchor: "start", weight: 600}),
+   I.tag(423, 262, "limited, paid per token", {w: 180})
+  ]},
+ "memory-types": {
+  alt: "A teacher uses four memories: today's lesson, last week's struggles of a student, textbook facts, and how to run a class.",
+  key: [["Today's lesson", "working memory: the current context"], ["\"Ravi struggled with fractions\"", "episodic memory: past events with this user"], ["Textbook facts", "semantic memory: stable facts and preferences"], ["How to run a class", "procedural memory: instructions, tools, how-to"]],
+  draw: I => [
+   I.person(300, 150, {c: "orange"}), I.text(300, 30, ["Teacher", "= agent"], {size: 14, weight: 600}),
+   ...[["Working", "today's lesson", 20, 24], ["Episodic", "\"Ravi struggled", 400, 24, "with fractions\""], ["Semantic", "textbook facts", 20, 176], ["Procedural", "how to run a class", 400, 176]].map(([h, a, x, y, b]) => [
+     I.box(x, y, 180, 100, h, {accent: h === "Working"}), I.text(x + 90, y + 58, b ? [a, b] : a, {size: 13.5, lh: 17})
+   ]),
+   I.arrow(202, 74, 270, 120), I.arrow(398, 74, 330, 120), I.arrow(202, 226, 270, 186), I.arrow(398, 226, 330, 186)
+  ]},
+ "memory-compression": {
+  alt: "A thick pile of lecture notes becomes a single formula sheet before an exam: recent notes kept, older ones summarised, key formulas pinned.",
+  key: [["Pile of lecture notes", "the full conversation or agent history"], ["Last two lectures kept as they are", "sliding window of recent turns"], ["Summary page", "a running summary of older history"], ["Formula sheet", "key facts extracted and pinned (IDs, decisions, preferences)"]],
+  draw: I => [
+   I.stack(30, 150, 7, {w: 70, h: 90}), I.text(80, 266, "all lecture notes", {size: 13, cls: "t soft"}),
+   I.arrow(140, 140, 200, 140, {accent: true}), I.text(170, 116, "shrink", {size: 13, cls: "t soft"}),
+   I.box(210, 30, 116, 108, "Last 2"), I.text(268, 94, ["kept as", "they are"], {size: 13}),
+   I.box(340, 30, 116, 108, "Summary"), I.text(398, 94, ["older notes", "in short"], {size: 13}),
+   I.box(470, 30, 112, 108, "Formulas", {accent: true}), I.text(526, 94, ["key facts", "pinned"], {size: 13}),
+   I.tag(268, 176, "window", {w: 80}), I.tag(398, 176, "summary", {w: 90}), I.tag(526, 176, "extracted facts", {w: 120}),
+   I.text(396, 236, "Fits the budget, keeps what matters", {size: 15, weight: 600})
+  ]},
+ "orchestrator": {
+  alt: "A building contractor hires an electrician, plumber and painter, gives each a job, and checks that their work fits together.",
+  key: [["Contractor", "the orchestrator: receives, splits, dispatches and assembles"], ["Electrician, plumber, painter", "specialist agents with focused prompts and tools"], ["Making sure switches aren't behind the wardrobe", "assembling means real synthesis, not stapling outputs together"]],
+  draw: I => [
+   I.person(300, 70, {c: "orange", label: "Contractor"}),
+   ...[["Electrician", 100], ["Plumber", 300], ["Painter", 500]].map(([n, x]) => [I.arrow(300, 124, x, 168, {accent: true}), I.person(x, 210, {c: "sky", label: n})]),
+   I.tag(80, 288, "specialist agents", {w: 140}), I.tag(300, 288, "orchestrator assembles", {w: 180}),
+   I.text(500, 32, "\"does it all fit?\"", {size: 13, cls: "t soft"})
+  ]},
+ "critic": {
+  alt: "A reporter files a story; an editor marks specific problems in red; the reporter fixes them; after a couple of rounds the story is printed.",
+  key: [["Reporter's draft", "the refiner agent's output"], ["Editor's red-pen notes", "the critic's specific, actionable feedback (from a rubric, tests or sources)"], ["Revised story", "the refiner fixing exactly those issues"], ["Printed after round 2", "stop when the critic passes it, or after a round limit"]],
+  draw: I => [
+   I.person(60, 160, {c: "sky", label: "Reporter"}),
+   I.doc(120, 70, {w: 60, h: 80}), I.text(150, 170, "draft", {size: 13, cls: "t soft"}),
+   I.arrow(186, 110, 246, 110),
+   I.box(250, 40, 200, 140, "Editor's notes", {accent: true}),
+   I.text(268, 84, "✗ para 3: no source", {size: 13.5, anchor: "start"}), I.text(268, 114, "✗ headline overstates", {size: 13.5, anchor: "start"}), I.text(268, 144, "✓ tone is fine", {size: 13.5, anchor: "start"}),
+   I.arrow(350, 184, 160, 194, {dash: true, curve: [250, 236], label: "fix these", lx: 250, ly: 240}),
+   I.arrow(454, 110, 506, 110, {accent: true}), I.doc(512, 70, {w: 60, h: 80, hl: true}), I.text(542, 170, "printed", {size: 13, weight: 600}),
+   I.tag(350, 278, "critic = specific feedback", {w: 200})
+  ]},
+ "mixture-of-agents": {
+  alt: "Five cooks each make their own biryani from the same brief; the head chef tastes all five and writes the final recipe from the best parts.",
+  key: [["Five cooks, same brief", "several proposer agents or models working independently"], ["Head chef tasting all five", "the aggregator reading every answer"], ["Final recipe from the best parts", "one synthesised answer that combines strengths and notes disagreements"]],
+  draw: I => [
+   ...[0, 1, 2, 3, 4].map(i => [I.person(60 + i * 120, 90, {c: "sky"}), I.text(60 + i * 120, 140, "Cook " + (i + 1), {size: 13, cls: "t soft"}), I.arrow(60 + i * 120, 154, 300, 196, {accent: i === 1 || i === 3})]),
+   I.person(300, 232, {c: "orange"}), I.text(390, 232, "Head chef", {size: 14, anchor: "start", weight: 600}),
+   I.tag(100, 274, "independent proposers", {w: 170}), I.tag(500, 274, "aggregator picks the best", {w: 190})
+  ]},
+ "deadlocks": {
+  alt: "Two government office counters each send the citizen to the other one, so they walk back and forth all day and nothing gets done.",
+  key: [["Counter 1 ↔ counter 2", "two agents handing the task back to each other"], ["Walking back and forth", "a hand-off loop that burns tokens and time"], ["Supervisor with a rule", "hop limits, loop detection and one owner for the final decision"]],
+  draw: I => [
+   I.box(20, 40, 170, 120, "Counter 1"), I.text(105, 110, ["\"Get it stamped", "at counter 2\""], {size: 13}),
+   I.box(410, 40, 170, 120, "Counter 2"), I.text(495, 110, ["\"First get approval", "from counter 1\""], {size: 13}),
+   I.arrow(194, 80, 406, 80, {accent: true}), I.arrow(406, 124, 194, 124, {accent: true}),
+   I.person(300, 112, {c: "sky"}), I.text(300, 176, "citizen = the task", {size: 13, cls: "t soft"}),
+   I.box(150, 212, 300, 66, null, {dim: true}), I.text(300, 234, "Fix: max 2 hand-offs, then escalate", {size: 14, weight: 600}), I.text(300, 258, "one counter owns the final decision", {size: 13, cls: "t soft"})
+  ]}
+};
+window.CONCEPTS.forEach(c => { if (P[c.id]) c.picture = P[c.id]; });
+}
