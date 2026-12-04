@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>n8n: AI Workflow Automation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Bootcamp lecture 10 additions */
+.st4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:860px){.st4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.term{font:13.5px/1.6 ui-monospace,Menlo,monospace;background:var(--code);color:var(--codeink);border-radius:10px;padding:12px 14px;min-height:60px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:380px;overflow:auto}
+.term .o{color:#8fd0f5}.term .t{color:#ffb070}.term .a{color:#9be3b0}.term .e{color:#ff8f8f}.term .d{color:#8a9bb0}.term .y{color:#ffe08a}
+.fin{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font:15px Inter,sans-serif;background:var(--bg);color:var(--ink)}
+.flowline{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.nnode{border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--panel2);font:600 14px Outfit,Inter,sans-serif;cursor:pointer;min-height:44px;color:var(--ink);text-align:left}
+.nnode small{display:block;font:12px Inter,sans-serif;color:var(--soft)}
+.nnode.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.nnode.trig{border-radius:22px 12px 12px 22px}
+.flowline .ar{color:var(--soft)}
+.panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);gap:8px;margin-top:10px}
+@media(max-width:860px){.panes{grid-template-columns:minmax(0,1fr)}}
+.pane{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);font-size:13.5px;overflow-wrap:anywhere}
+.pane h5{margin:0 0 6px;font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--soft)}
+.sheet{width:100%;border-collapse:collapse;font-size:13.5px}
+.sheet th,.sheet td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.sheet th{background:var(--panel)}
+.mail{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13.5px;background:var(--panel2)}
+.mail.in{border-color:var(--green)}
+.mail.out{opacity:.55}
+.recap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media(max-width:860px){.recap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.recap a{display:block;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--panel2);color:var(--ink);text-decoration:none;font-size:13.5px;min-height:44px}
+.recap a b{display:block;font:600 15px Outfit,Inter,sans-serif;color:var(--orange)}
+.recap a:hover{border-color:var(--orange)}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">n8n automation</span>
+  <nav class="nav" id="nav">
+    <a href="../index.html">Bootcamp</a><a href="#map">Map</a><a href="#what">What n8n is</a><a href="#triggers">Triggers</a><a href="#hosting">Hosting</a><a href="#plan">The workflow</a><a href="#build">Build it</a><a href="#run">Run the data</a><a href="#activate">Activate</a><a href="#hitl">Human in the loop</a><a href="#recap">Bootcamp recap</a><a href="#interview">Interview</a><a href="instructor.html"><b>How I'd teach it →</b></a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="map">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>n8n chains apps together with boxes and arrows, and an LLM can be one of the boxes.</h1>
+    <p class="lead" style="margin-top:14px">Lecture 10, the final lecture of the Vizuara AI Agents bootcamp, taught by a guest instructor (a Vizuara co-founder). <b>n8n</b> ("node automation", once "nodemation") is a visual workflow tool with hundreds of integrations. The class builds an <b>invoice aggregator</b> live: fetch emails from Gmail → an LLM classifies real invoices → another LLM call extracts <b>JSON</b> (provider, price, date) → filter empties → append rows to <b>Google Sheets</b>. Then it's switched from a manual run to an <b>automatic Gmail trigger</b>.</p>
+   </div>
+   <div class="box">
+    <h4>The whole lecture in three sentences</h4>
+    <p>Any repetitive task that moves data between apps with APIs is a workflow you can automate. A workflow starts with a <b>trigger</b> (manual, scheduled, or event) and passes items from <b>node to node</b>; LLM nodes add judgement (classify, extract) where rules can't. Keep a <b>human in the loop</b> for anything sensitive.</p>
+   </div>
+  </div>
+  <div class="map">
+   <div class="maptitle"><h3 style="margin:0">The path through the lecture</h3><span class="small muted">Click any box to jump to it</span></div>
+   <div class="stations st4">
+    <a class="st" href="#what"><i></i><b>Workflows</b><span>Repetitive app-to-app work</span></a>
+    <a class="st" href="#triggers"><i></i><b>Triggers</b><span>Manual · schedule · event</span></a>
+    <a class="st" href="#hosting"><i></i><b>Hosting</b><span>Cloud, Docker, npx</span></a>
+    <a class="st" href="#hitl"><i></i><b>Human in the loop</b><span>Approve before sending</span></a>
+    <a class="st tool" href="#build"><i></i><b>Gmail node</b><span>Get many, filtered</span></a>
+    <a class="st tool" href="#build"><i></i><b>Text classifier</b><span>Invoice / not invoice</span></a>
+    <a class="st tool" href="#run"><i></i><b>Extract JSON</b><span>Provider, price, date</span></a>
+    <a class="st tool" href="#activate"><i></i><b>Sheets + activate</b><span>Rows appear by themselves</span></a>
+   </div>
+  </div>
+ </div>
+</header>
+
+<!-- WHAT -->
+<section class="band" id="what">
+ <div class="wrap two even">
+  <div>
+   <p class="part">Part 1 · What n8n is for</p>
+   <h2>Boring, repeated tasks across apps that have APIs</h2>
+   <p>The instructor's examples:</p>
+   <ul class="clean">
+    <li>Each morning: scan the inbox, flag important email, save attachments.</li>
+    <li>Booking a meeting room: email the building manager, wait, confirm, add to Google Calendar, several times a week.</li>
+    <li>A customer pays via Razorpay/PayPal → update the CRM → send an invoice on email or WhatsApp.</li>
+    <li>The accountant wants every software invoice in a spreadsheet: <b>today's build</b>.</li>
+   </ul>
+   <p>These can be automated because Gmail, Slack, Razorpay, GitHub and others all offer <b>APIs</b>. An <b>integration</b> means n8n can talk to that app's API: fetch data, change things, pass data on. n8n has hundreds (~400 at the time; growing).</p>
+  </div>
+  <div>
+   <div class="analogy"><h4>Analogy: a factory conveyor belt</h4><ul class="clean"><li>The <b>trigger</b> is the switch that starts the belt: a button, a timer, or a sensor (a new email arrives).</li><li>Each <b>node</b> is a station that does one thing to each item passing by: fetch, sort, label, pack.</li><li>An <b>LLM node</b> is a station staffed by a clever worker who can read and judge, but who occasionally makes mistakes, so you check their work.</li></ul></div>
+   <div class="card"><h4>n8n vs Zapier</h4><p>Zapier ("Zaps") is older and bigger with more integrations; online opinion says it's easier for beginners, though the instructor found them similar. n8n can be <b>self-hosted for free</b> (open source, fair-code licence) and is popular with developers. Zapier can suggest steps from a plain-English description.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- TRIGGERS -->
+<section class="band alt" id="triggers">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 2 · Every workflow starts with a trigger</p>
+   <h2>What makes the belt start? You, the clock, or an event</h2>
+  </div>
+  <div class="demo">
+   <div class="seg" id="trSeg" role="group" aria-label="Trigger" style="margin-bottom:10px"><button data-t="0" class="on">Manual</button><button data-t="1">Schedule (cron)</button><button data-t="2">Event: webhook</button><button data-t="3">Event: polling</button></div>
+   <div class="two">
+    <div class="card" id="trCard" style="margin:0"></div>
+    <div class="term" id="trDemo"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- HOSTING -->
+<section class="band" id="hosting">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 3 · Three ways to run n8n</p>
+   <h2>Cloud is easiest; self-hosting is free but you run the server</h2>
+  </div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Option</th><th>How</th><th>Good</th><th>Watch out</th></tr></thead><tbody>
+   <tr><td data-l="Option"><b>n8n Cloud</b></td><td data-l="How">Sign up at n8n.io (used in class)</td><td data-l="Good">Fastest; "Sign in with Google" for Gmail/Sheets credentials</td><td data-l="Watch out">Free trial (14 days at the time), then paid</td></tr>
+   <tr><td data-l="Option"><b>Docker</b></td><td data-l="How">Docker Desktop → Images → search <code>n8nio/n8n</code> → pull → run a container</td><td data-l="Good">Free; your data stays with you</td><td data-l="Watch out">For production you must host it on a server; OAuth credentials need manual setup (client IDs/keys)</td></tr>
+   <tr><td data-l="Option"><b>Node.js</b></td><td data-l="How"><code>npx n8n</code> (one line; a student's suggestion)</td><td data-l="Good">Quickest local try-out</td><td data-l="Watch out">Same as Docker; not for production as-is</td></tr>
+  </tbody></table></div>
+  <p class="note">The instructor's local Docker demo crashed during class, which is fine: the rest of the lecture used the cloud version.</p>
+ </div>
+</section>
+
+<!-- PLAN -->
+<section class="band alt" id="plan">
+ <div class="wrap two even">
+  <div>
+   <p class="part">Part 4 · Designing the invoice aggregator</p>
+   <h2>Fetch → classify → extract → store</h2>
+   <ol class="steps">
+    <li><b>Fetch</b> emails from Gmail between two dates, with keywords like invoice / receipt / bill.</li>
+    <li><b>Classify</b> with an LLM: keyword matches include junk (customer invoices, reminders), so ask "is this an invoice for a software subscription I paid?"</li>
+    <li><b>Extract</b> from the real ones: service provider, date, price.</li>
+    <li><b>Store</b> as rows in a Google Sheet.</li>
+   </ol>
+   <p>Tools used: <b>Gmail</b>, <b>OpenAI</b>, <b>Google Sheets</b> (and Slack could notify the accountant at the end).</p>
+  </div>
+  <div>
+   <div class="card"><h4>Why JSON?</h4><p>A spreadsheet needs structured data, so the LLM must answer in a structured format: key-value pairs.</p>
+   <div class="term">{
+  <span class="a">"service_provider_name"</span>: <span class="y">"Notion Labs"</span>,
+  <span class="a">"pricing"</span>: <span class="y">"$10.00"</span>,
+  <span class="a">"date"</span>: <span class="y">"2025-06-03"</span>
+}</div></div>
+   <div class="card"><h4>Get ready</h4><ul class="clean"><li>An n8n account (cloud trial).</li><li>An OpenAI API key (needs credit; Gemini, Claude, Ollama or Hugging Face models can be connected instead).</li><li>An empty Google Sheet titled e.g. "Invoice data" with columns: Date, Service provider, Price.</li></ul></div>
+   <div class="card bad"><h4>Never use leaked keys</h4><p>A "hack" was mentioned in class: search GitHub for exposed OpenAI keys. Don't: it's using someone else's account without permission, keys get revoked, and it's a security incident. The instructor also said not to.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- BUILD -->
+<section class="band" id="build">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 5 · Hands-on: build it node by node</p>
+   <h2>Click each node to see its settings, like n8n's three panes: input · parameters · output</h2>
+  </div>
+  <div class="demo">
+   <div class="flowline" id="flow"></div>
+   <div class="panes"><div class="pane" id="pIn"></div><div class="pane" id="pMid"></div><div class="pane" id="pOut"></div></div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+   <div class="card"><h4>Fixed vs Expression</h4><p>A parameter can be <b>Fixed</b> (the same text every time) or an <b>Expression</b> (a variable that changes per item). Email subjects and bodies differ per email, so drag the <code>subject</code> and <code>snippet</code> fields from the input pane into an expression like <code>{{ $json.subject }}</code>. n8n runs the node <b>once per item</b>: 25 emails → 25 classifications.</p></div>
+   <div class="card"><h4>Handy settings</h4><ul class="clean"><li><b>Always output data</b> and <b>Retry on fail</b> (node Settings tab).</li><li>Start with <b>Limit = 10–25</b> while testing; switch to <b>Return all</b> later (it fetched ~400 emails for two months).</li><li>Right-click → <b>Tidy up workflow</b> to auto-arrange messy canvases.</li><li>View output as Schema, Table or JSON.</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<!-- RUN -->
+<section class="band alt" id="run">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 6 · Watch items flow, and the bugs the class hit</p>
+   <h2>Eight sample emails go in; how many rows come out depends on three settings</h2>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4><span>Toggle the fixes</span><span class="small muted">sample emails are made up</span></h4>
+    <label class="chk" style="display:flex"><input type="checkbox" id="fxPrompt"> <span>Better classifier prompt (require price + date + payment confirmation, temperature 0)</span></label>
+    <label class="chk" style="display:flex"><input type="checkbox" id="fxString"> <span>Prompt says "all values must be strings"</span></label>
+    <label class="chk" style="display:flex"><input type="checkbox" id="fxFilter"> <span>Filter keeps items where price and provider are <b>not empty</b></span></label>
+    <div id="mails" style="display:grid;gap:5px;margin-top:10px"></div>
+   </div>
+   <div>
+    <h4 style="margin:0 0 6px">Google Sheet: "Invoice data"</h4>
+    <div class="scroll"><table class="sheet" id="sheet"></table></div>
+    <div class="answer" id="runMsg"></div>
+   </div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+   <div class="card"><h4>Classification drift</h4><p>The same 25 emails gave 4 invoices on one run and 7 on the next: "the classic effect of my prompt not being good." Fix: specific criteria ("only if it confirms a payment I made for software, with a price"), a few examples, temperature 0, and spot-checking.</p></div>
+   <div class="card"><h4>The filter bug</h4><p>The Filter node <b>keeps</b> items that match its conditions. Writing "price <i>is empty</i> OR provider <i>is empty</i>" kept the junk (27 kept, 49 discarded). Flipping to "<b>is not empty</b>" (AND) kept the good ones (70 kept, 6 discarded). Also a type error: "object, but expecting a string", fixed by asking the LLM for string values.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ACTIVATE -->
+<section class="band" id="activate">
+ <div class="wrap two even">
+  <div>
+   <p class="part">Part 7 · From a manual run to an automatic workflow</p>
+   <h2>Swap the trigger, then <b>activate</b> (executing once isn't the same thing)</h2>
+   <ol class="steps">
+    <li>Delete the manual trigger + "get many" node.</li>
+    <li>Add <b>Gmail Trigger → On message received</b>, polling <b>every minute</b>.</li>
+    <li>Connect it to the classifier; keep the rest.</li>
+    <li><b>Execute workflow</b> only tests once ("fetch test event"). To run continuously you must toggle <b>Active</b>.</li>
+   </ol>
+   <p>In class, students emailed the instructor fake invoices ("ABC Hosting, $20, October 5"); a minute later new rows appeared in the sheet, untouched by a human. Some test emails likely went to spam, since many identical emails arrived at once.</p>
+  </div>
+  <div>
+   <div class="card"><h4>Cost and hygiene</h4><p>"Don't keep workflows unnecessarily active; you'll incur cost." Every polled email that passes the trigger costs an LLM call. Deactivate experiments.</p></div>
+   <div class="card bad"><h4>Privacy</h4><p>"For production, it's not good practice to send inbox data to a public API." In client projects the team hosted a private LLM on AWS. Options: self-host n8n, use an LLM endpoint in your cloud, minimise what's sent (snippet, not the whole thread).</p></div>
+   <div class="card"><h4>Gmail search syntax</h4><p>The class typed <code>invoice or receipt</code>. Gmail's operator is uppercase: <code>invoice OR receipt</code> (or <code>{invoice receipt}</code>); lowercase "or" may be read as a word. Dates can also go in the query: <code>after:2025/05/01 before:2025/07/01</code>.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- HITL -->
+<section class="band alt" id="hitl">
+ <div class="wrap two">
+  <div>
+   <p class="part">Part 8 · Human in the loop</p>
+   <h2>"I don't fully trust agentic workflows yet, especially for sensitive tasks"</h2>
+   <p>The meeting-room example: say "2 pm, 1 hour, July 7" in Slack → an LLM drafts a proper email to the building manager → <b>Slack asks you to approve</b> → it's sent → the manager clicks approve/decline → on approval, Google Calendar is updated. n8n has <b>human-in-the-loop</b> nodes for exactly this.</p>
+   <p>Missing one invoice is OK; sending a wrong email from your personal account isn't. "So this isn't fully aligned with the agent philosophy," and that's deliberate.</p>
+  </div>
+  <div class="card"><h4>From the chat</h4><ul class="clean">
+   <li><b>Read PDF attachments?</b> Yes: download the attachment, extract text or send the file to a model, instead of the snippet.</li>
+   <li><b>Cold-email workflows: a spam bot?</b> Mass emails from a new domain land in spam anyway; quality and consent checks are on you.</li>
+   <li><b>Other models?</b> Gemini, Claude, Hugging Face, Ollama-hosted models can be connected; self-hosted ones need an endpoint n8n can reach.</li>
+   <li><b>MCP?</b> Not covered in this session; promised as separate material.</li>
+   <li><b>Staying current</b>: GitHub trending repos ("you can predict what LinkedIn will talk about next"), newsletters, Papers with Code.</li>
+  </ul></div>
+ </div>
+</section>
+
+<!-- RECAP -->
+<section class="band" id="recap">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Bootcamp recap · ten lectures on one page</p>
+   <h2>From "what is an agent?" to agents you can build, trace, evaluate and automate</h2>
+   <p class="lead">The one thing to keep from all ten: an <b>agent</b> is an LLM that can plan, decide and act with <b>tools</b> on an <b>environment</b>, with <b>memory</b>, through the <b>Thought → Action → Observation</b> loop, and you must <b>observe and evaluate</b> it.</p>
+  </div>
+  <div class="recap" id="recapGrid"></div>
+  <p class="note">Continue: <a href="../../next-steps/index.html">the "What to do next" plan</a> from Course 1 (capstone, role gaps, interview practice) applies here too.</p>
+ </div>
+</section>
+
+<!-- INTERVIEW -->
+<section class="band alt" id="interview">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Interview prep</p>
+   <h2>Questions you should be able to answer after this lecture</h2>
+  </div>
+  <div class="two">
+   <div>
+    <div class="flash">
+     <div class="fc"><div class="q" id="fcQ"></div><div class="a" id="fcA" hidden></div></div>
+     <div class="row"><button id="fcShow">Show answer</button><button id="fcNext" class="ghost">Next card</button><span class="small muted" id="fcN"></span></div>
+    </div>
+    <div class="card"><h4>One-line summary</h4><p>Trigger → nodes (fetch, LLM classify, LLM extract JSON, filter, write) → activate. LLM nodes for judgement, deterministic nodes for everything else, a human for sensitive actions.</p></div>
+   </div>
+   <div id="qaList"></div>
+  </div>
+  <h3>Glossary</h3>
+  <div class="scroll"><table class="stack" id="gloss"><thead><tr><th>Term</th><th>Plain meaning</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><p><b>Study notes.</b> A visual explanation of Lecture 10 of the Vizuara AI Agents 10-Day Bootcamp, written from the lecture recording. Sample emails and outputs are made up; n8n's UI changes often. Continue with <a href="instructor.html">how I'd teach it</a>, or go back to <a href="../index.html">the bootcamp index</a>.</p></div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

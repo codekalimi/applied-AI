@@ -64,7 +64,7 @@ const L = [
  {n:'07', t:'RAG and Agentic RAG with LlamaIndex', d:'Embeddings and similarity search, the 7-step RAG pipeline in LlamaIndex, why plain RAG retrieves once and generates once, agentic RAG with summary/vector query engines, a router and an AgentWorkflow, arXiv + Brave tools, and Arize Phoenix tracing.', dir:'07-Agentic-RAG-LlamaIndex-Visual-Guide'},
  {n:'08', t:'LangGraph: Nodes, Edges and State', d:'Why graphs beat linear chains for conditional logic, the N-E-S building blocks, an email-sorting agent with conditional edges, the assistant ⇄ tools loop with tools_condition, a vision agent, and adding a SendGrid email tool.', dir:'08-LangGraph-Visual-Guide'},
  {n:'09', t:'CrewAI: Agents, Tasks and Crews', d:'Crew-Agent-Task and Role-Goal-Backstory, orchestration processes, a planner → writer → editor blog crew, a customer-outreach crew with Serper, file tools and a custom tool, and the argument that small language models are the future of agentic AI.', dir:'09-CrewAI-Visual-Guide'},
- {n:'10', t:'Lecture 10', d:'Coming soon.'}
+ {n:'10', t:'n8n: AI Workflow Automation', d:'Workflows and triggers (manual, cron, webhooks, polling), hosting n8n, and a live invoice aggregator: Gmail → LLM text classifier → JSON extraction → filter → Google Sheets, then activated on a Gmail trigger; human in the loop, plus a recap of the whole bootcamp.', dir:'10-n8n-Workflow-Automation-Visual-Guide'}
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('lessons').innerHTML = L.map(l => l.dir

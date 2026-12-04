@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Automation Engineering: Twice, Failure, Data (and MCP)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* VOICE a teacher's notebook: direct, first person, one idea at a time
+   IDEA harden the invoice workflow rung by rung: schema, dedupe, attachments, errors, privacy, review, monitoring
+   PICTURE the stack of practices added rung by rung, plus an MCP primer and a cost calculator
+   COLOUR same sky / ink / orange system as the rest of the course
+   TYPE Outfit 600 + Inter
+   LAYOUT ladder rail left + growing stack right on laptop; stacked on phone */
+.ctx{display:grid;gap:8px}
+.ctxrow{display:grid;grid-template-columns:10em minmax(0,1fr) 7em;gap:10px;align-items:center;font-size:14px}
+.ctxrow .t{height:22px;background:var(--panel);border-radius:5px;overflow:hidden}
+.ctxrow .t i{display:block;height:100%;background:var(--sky);transition:width .4s}
+.ctxrow .t i.o{background:var(--orange)}
+.ctxrow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:600px){.ctxrow{grid-template-columns:7em minmax(0,1fr) 6.5em}}
+.kv dd,.complaint{overflow-wrap:anywhere}
+.ladder{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,3vw,32px);background:var(--bg);color:var(--ink);border-radius:16px;padding:clamp(14px,2.4vw,26px)}
+.rungs{display:grid;gap:6px;align-content:start}
+.rung{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:8px;align-items:center;text-align:left;background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-height:48px;font:600 15px Inter,sans-serif;cursor:pointer}
+.rung .lv{font:600 14px Outfit,Inter,sans-serif;color:var(--soft)}
+.rung.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.rung.on .lv{color:var(--orangeink)}
+.rung.done{border-color:var(--sky)}
+.pipe{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.chip{border:1.5px dashed var(--line);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--soft);transition:all .35s}
+.chip.act{border-style:solid;border-color:var(--sky);color:var(--ink);background:light-dark(#e6f4fc,#0f2c44)}
+.chip.new{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f);color:var(--ink);font-weight:600}
+.complaint{font:600 clamp(20px,2.4vw,26px)/1.25 Outfit,Inter,sans-serif;margin:0 0 12px}
+.complaint::before{content:"\201C";color:var(--orange)}
+.complaint::after{content:"\201D";color:var(--orange)}
+.kv{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 14px;font-size:15px}
+.kv dt{font-weight:600;color:var(--soft)}
+.kv dd{margin:0}
+.meter{height:10px;background:var(--panel);border-radius:99px;overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--orange);border-radius:99px;transition:width .5s}
+@media(max-width:860px){.ladder{grid-template-columns:minmax(0,1fr)}.rungs{grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr))}}
+.rolecard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.rolecard{grid-template-columns:minmax(0,1fr)}}
+.week{border-left:4px solid var(--sky);padding:4px 0 4px 16px;margin-bottom:16px}
+.week h4{margin-bottom:4px}
+.big2{font:600 clamp(26px,3.2vw,36px)/1.1 Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timeline{display:grid;gap:8px}
+.tl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:8px}
+.tl b{font:600 18px Outfit,Inter,sans-serif;color:var(--orangeink);white-space:nowrap}
+.q5{display:grid;gap:4px}
+.rec{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.rec span{border:1.5px solid var(--orange);border-radius:99px;padding:6px 12px;font-weight:600;font-size:14px;background:light-dark(#fff4ec,#2a1a0f)}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">How I'd teach it</span>
+  <nav class="nav" id="nav">
+    <a href="../index.html">Bootcamp</a><a href="index.html">Lesson notes</a><a href="#ladder">The ladder</a><a href="#principles">First principles</a><a href="#levels">Level by level</a><a href="#mcp">MCP primer</a><a href="#chooser">Which tool?</a><a href="#calc">Cost calculator</a><a href="#debug">Pitfalls</a><a href="#roles">By role</a><a href="#beyond">Beyond the lecture</a><a href="#script">Interview script</a><a href="#plan">Homework</a><a href="#drill">Drills</a><a href="#capstone">Capstone</a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="ladder">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>The demo filled a spreadsheet once. Production means it fills it correctly every day, exactly once, and tells you when it can't.</h1>
+    <p class="lead" style="margin-top:14px">The lecture builds a working invoice workflow in under two hours. I'd teach the <b>automation engineering</b> that makes it trustworthy: never processing an email twice, handling failures, controlling LLM cost, protecting private data, measuring accuracy, and putting a human where it matters. Plus the <b>MCP</b> primer that was promised but not covered.</p>
+   </div>
+   <div class="box">
+    <h4>The questions to memorize</h4>
+    <p style="font-size:18px">What happens if this runs <b>twice</b>?<br>What happens if a step <b>fails</b>?<br>What data <b>leaves</b> our systems?</p>
+    <p class="small muted">Every automation interview comes back to these three. They matter more than which tool you used.</p>
+   </div>
+  </div>
+  <div class="ladder">
+   <div class="rungs" id="rungs" role="tablist" aria-label="Levels"></div>
+   <div>
+    <div class="small muted" id="lvTitle"></div>
+    <p class="complaint" id="lvComplaint"></p>
+    <div class="pipe" id="pipe"></div>
+    <dl class="kv" id="lvKv"></dl>
+    <div class="grid2" style="margin-top:14px">
+     <div><span class="small muted">Trustworthiness</span><div class="meter"><i id="mQ"></i></div></div>
+     <div><span class="small muted">Build effort</span><div class="meter"><i id="mC" style="background:var(--sky)"></i></div></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button id="lvPrev" class="ghost">Previous rung</button><button id="lvNext">Harden it →</button></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band" id="principles">
+ <div class="wrap">
+  <p class="part">Lesson zero · First principles</p>
+  <h2>Four ideas for any LLM-powered automation</h2>
+  <div class="grid2" style="margin-top:16px">
+   <div class="card"><h4>1. Workflow ↔ agent is a dial, not a switch</h4><p>The invoice flow is a fixed path with LLM judgement inside two steps. Turn the dial toward "agent" (n8n's AI Agent node with tools) only where the path can't be known in advance. Fixed paths are cheaper, faster and easier to debug.</p></div>
+   <div class="card"><h4>2. Cheap filters first, LLM last</h4><p>Gmail search narrowed 1000s of emails to ~400 before any LLM call. Every rule you can apply in code (sender domain, keywords, attachments) saves money and reduces mistakes.</p></div>
+   <div class="card"><h4>3. Triggers deliver duplicates and gaps</h4><p>Polling can see the same email twice after a restart; webhooks can be retried by the sender. Design every write to be <b>idempotent</b>: key rows by message ID and skip ones you've seen.</p></div>
+   <div class="card"><h4>4. The LLM is a component with an error rate</h4><p>4 invoices on one run, 7 on the next. Treat classification and extraction like any model: labelled test set, measured precision/recall, schema validation, and a review path for low-confidence items.</p></div>
+  </div>
+  <div class="two even" style="margin-top:16px">
+   <div class="analogy"><h4>My analogy: a mailroom clerk</h4><p>A good mailroom clerk stamps each envelope "processed" so it's never filed twice, puts anything unclear in a "check with me" tray, logs what they did, and never photocopies private letters for strangers. Your workflow should do the same: <b>label processed emails</b>, route uncertain ones to review, log runs, and send the minimum data to outside services.</p></div>
+   <div class="say"><h4>What I'd make you do</h4><p>Run the lecture's workflow twice in a row and look at the sheet: every invoice appears twice. Then add a "processed" Gmail label (or a message-ID column check) and run it again. That ten-minute exercise teaches idempotency better than any slide.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="levels">
+ <div class="wrap">
+  <p class="part">Level by level</p>
+  <h2>Each rung: the problem, the fix, and what it costs</h2>
+  <div id="levelCards" style="margin-top:18px"></div>
+ </div>
+</section>
+
+<section class="band" id="mcp">
+ <div class="wrap">
+  <p class="part">The promised topic · MCP primer</p>
+  <h2>Model Context Protocol: one standard plug between AI apps and tools</h2>
+  <p class="lead">MCP was planned for this lecture but not covered. Here's the 5-minute version you need for interviews.</p>
+  <div class="two" style="margin-top:16px">
+   <div>
+    <div class="card"><h4>The problem it solves</h4><p>Every framework in this bootcamp defined tools its own way: smolagents <code>@tool</code>, LlamaIndex tool specs, LangChain tools, CrewAI <code>BaseTool</code>, n8n nodes. With N apps and M tools, that's N×M integrations. MCP makes it N+M: a tool is written once as an <b>MCP server</b>, and any <b>MCP client</b> (Claude Desktop, IDE agents, n8n, agent frameworks) can use it.</p></div>
+    <div class="card"><h4>The pieces</h4><ul class="clean"><li><b>Host/client</b>: the AI application that connects to servers.</li><li><b>Server</b>: exposes <b>tools</b> (actions), <b>resources</b> (data to read) and <b>prompts</b> (templates).</li><li><b>Transport</b>: local (stdio) or remote (HTTP).</li><li>The model still decides which tool to call; MCP standardises how tools are <i>described and invoked</i>.</li></ul></div>
+   </div>
+   <div>
+    <div class="term" style="font:13.5px/1.6 ui-monospace,Menlo,monospace;background:var(--code);color:var(--codeink);border-radius:10px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere"><span style="color:#8a9bb0"># a minimal MCP server in Python (official SDK, FastMCP style)</span>
+<span style="color:#8fd0f5">from</span> mcp.server.fastmcp <span style="color:#8fd0f5">import</span> FastMCP
+
+mcp = FastMCP(<span style="color:#9be3b0">"invoices"</span>)
+
+<span style="color:#ffe08a">@mcp.tool()</span>
+<span style="color:#8fd0f5">def</span> add_invoice(provider: str, price: str, date: str) -> str:
+    <span style="color:#9be3b0">"""Append an invoice row to the company invoice sheet."""</span>
+    ...  <span style="color:#8a9bb0"># write to the sheet / database</span>
+    <span style="color:#8fd0f5">return</span> <span style="color:#9be3b0">"added"</span>
+
+<span style="color:#8fd0f5">if</span> __name__ == <span style="color:#9be3b0">"__main__"</span>:
+    mcp.run()   <span style="color:#8a9bb0"># any MCP client can now list and call add_invoice</span></div>
+    <div class="card bad" style="margin-top:12px"><h4>Security notes interviewers like</h4><p>An MCP server is code with access to your systems: run trusted servers only, give them least-privilege credentials, require approval for write actions, and remember that tool descriptions and tool outputs can carry prompt injection.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="chooser">
+ <div class="wrap">
+  <p class="part">Decision tool</p>
+  <h2>n8n, Zapier, code, or an agent?</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="demo"><div class="q5" id="q5"></div></div>
+   <div>
+    <h3 style="margin-top:0">Recommended</h3>
+    <div class="rec" id="recChips"></div>
+    <div class="answer" id="recWhy"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="calc">
+ <div class="wrap">
+  <p class="part">The cost calculator</p>
+  <h2>Where the LLM money goes in an inbox workflow, and how pre-filtering saves it</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="demo">
+    <label class="field"><span>Emails per day: <b id="eV">300</b></span><input type="range" id="e" min="10" max="5000" step="10" value="300"></label>
+    <label class="field"><span>% passing the cheap keyword/sender filter: <b id="fV">15</b>%</span><input type="range" id="f" min="1" max="100" value="15"></label>
+    <label class="field"><span>% of those that are real invoices: <b id="iV">30</b>%</span><input type="range" id="i" min="1" max="100" value="30"></label>
+    <label class="field"><span>Tokens per classification: <b id="cV">600</b></span><input type="range" id="c" min="100" max="4000" step="50" value="600"></label>
+    <label class="field"><span>Tokens per extraction: <b id="xV">900</b></span><input type="range" id="x" min="100" max="6000" step="50" value="900"></label>
+    <label class="chk" style="display:flex"><input type="checkbox" id="small" checked> <span>Use a small model for classification</span></label>
+   </div>
+   <div>
+    <div class="ctx" id="cOut"></div>
+    <div class="answer" id="cMsg"></div>
+    <p class="note">Illustrative prices: large model $5/M tokens, small model $0.30/M. Monthly = 30 days. Plug in your own volumes and prices.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="debug">
+ <div class="wrap">
+  <p class="part">n8n pitfalls</p>
+  <h2>What goes wrong in automations, and the fix</h2>
+  <div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead><tbody id="dbgRows"></tbody></table></div>
+ </div>
+</section>
+
+<section class="band" id="roles">
+ <div class="wrap">
+  <p class="part">Which job are you aiming for?</p>
+  <h2>Same lecture, three different jobs</h2>
+  <div class="seg" id="roleSeg" role="group" aria-label="Role" style="margin:14px 0 16px"><button data-r="0" class="on">Applied AI Engineer</button><button data-r="1">AI Architect</button><button data-r="2">AI Infrastructure Engineer</button></div>
+  <div class="rolecard" id="roleBody"></div>
+ </div>
+</section>
+
+<section class="band alt" id="beyond">
+ <div class="wrap">
+  <p class="part">What I'd add to the lecture</p>
+  <h2>Ten automation topics that separate demos from production</h2>
+  <div class="grid2" id="beyondCards" style="margin-top:16px"></div>
+ </div>
+</section>
+
+<section class="band" id="script">
+ <div class="wrap">
+  <p class="part">Interview script</p>
+  <h2>45 minutes: "Automate accounts payable for a 200-person company: invoices arrive by email and must reach the finance system."</h2>
+  <p class="lead">The lecture's workflow, grown up: accuracy, money, approvals and audit.</p>
+  <div class="two" style="margin-top:16px">
+   <div class="timeline" id="tl"></div>
+   <div>
+    <div class="card good" style="margin-bottom:14px"><h4>Phrases that signal seniority</h4><ul class="clean">
+     <li>"Every invoice is keyed by message ID + vendor invoice number, so reprocessing can't duplicate payments."</li>
+     <li>"Extraction returns a validated schema; low-confidence or missing fields go to a review queue."</li>
+     <li>"We read the PDF attachment, not just the email snippet."</li>
+     <li>"Approval thresholds are rules in the workflow; the LLM never approves payments."</li>
+     <li>"An error workflow alerts finance ops; we track straight-through rate and extraction accuracy weekly."</li>
+    </ul></div>
+    <div class="card bad"><h4>Traps candidates fall into</h4><ul class="clean">
+     <li>Trusting email snippets instead of attachments.</li>
+     <li>No dedupe: double payments.</li>
+     <li>Letting the model decide what gets paid.</li>
+     <li>Sending vendor bank details to a public API without review.</li>
+     <li>No measurement of accuracy before automating.</li>
+    </ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="plan">
+ <div class="wrap">
+  <p class="part">Your homework, as I'd assign it</p>
+  <h2>This week: make the invoice workflow production-shaped</h2>
+  <div class="two even" style="margin-top:16px">
+   <div id="weeks"></div>
+   <div>
+    <div class="card" style="margin-bottom:14px"><h4>What to show at the end</h4><ul class="clean">
+     <li>A screenshot of the final workflow with dedupe, attachment parsing, validation and an error workflow.</li>
+     <li>A labelled set of 40 emails with classification precision/recall and extraction accuracy.</li>
+     <li>The cost per month at your email volume.</li>
+     <li>One MCP server (any small tool) called from an MCP client.</li>
+    </ul></div>
+    <div class="say"><h4>Why it matters</h4><p>Automation roles are common entry points into AI engineering. Showing you thought about duplicates, failures, privacy and accuracy puts you ahead of most applicants.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="drill">
+ <div class="wrap">
+  <p class="part">Drills</p>
+  <h2>Scenario questions: twice, failure, data</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="flash">
+    <div class="fc"><div class="q" id="dQ"></div><div class="a" id="dA" hidden></div></div>
+    <div class="row"><button id="dShow">Reveal my answer</button><button id="dNext" class="ghost">Next scenario</button><span class="small muted" id="dN"></span></div>
+   </div>
+   <div class="card"><h4>How to practise</h4><ol class="steps"><li>Ask: what if it runs twice?</li><li>Ask: what if a step fails?</li><li>Ask: what data leaves, and who sees it?</li></ol></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="capstone">
+ <div class="wrap">
+  <p class="part">After the bootcamp</p>
+  <h2>A capstone that uses all ten lectures</h2>
+  <div class="grid2" style="margin-top:16px">
+   <div class="card"><h4>Build: an "AI operations assistant" for a small team</h4><ol class="steps">
+    <li><b>Trigger + workflow</b> (L10): new emails and documents arrive via n8n.</li>
+    <li><b>Agentic RAG</b> (L7): answers questions over team documents with citations.</li>
+    <li><b>LangGraph</b> (L8): the core agent with structured routing, a tool loop, checkpoints and an approval interrupt before any email is sent.</li>
+    <li><b>Multi-agent</b> (L6/L9): a researcher and a writer for weekly reports, only if measurements justify the split.</li>
+    <li><b>Tracing + evals</b> (L5/L6): Langfuse or Phoenix, a golden set, an LLM judge you've calibrated.</li>
+    <li><b>MCP</b>: expose one internal tool as an MCP server and use it from the agent.</li>
+   </ol></div>
+   <div class="card good"><h4>What to put in your portfolio</h4><ul class="clean"><li>A 3-minute demo video: question → trace → approval → result.</li><li>A one-page design doc with the code-vs-model decision split.</li><li>An eval table: accuracy, faithfulness, cost and latency per run.</li><li>A short write-up of one failure you found in traces and how you fixed it.</li></ul><p style="margin:0">See also the <a href="../../next-steps/index.html">"What to do next" plan</a> for role gaps and interview practice.</p></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><p><b>Companion page.</b> The <a href="index.html">lesson notes</a> follow Lecture 10 of the Vizuara AI Agents bootcamp closely; this page is my own teaching take for Applied AI, Architect and Infrastructure interviews. Prices and APIs are illustrative. Back to <a href="../index.html">the bootcamp index</a>.</p></div>
+</footer>
+<script src="instructor.js"></script>
+</body>
+</html>
