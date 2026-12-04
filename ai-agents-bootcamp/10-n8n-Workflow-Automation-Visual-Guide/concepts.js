@@ -105,3 +105,85 @@ window.CONCEPTS = [
  hook: "Trains follow tracks; taxis choose the route."
 }
 ];
+
+/* Analogy pictures (drawn with shared/illustrations.js). */
+{
+const P = {
+ "workflow-automation": {
+  alt: "Mumbai's dabbawalas move lunch boxes from homes to a station, onto a train, and to offices through fixed hand-offs, with no manager approving each box.",
+  key: [["Fixed hand-offs", "workflow nodes connected in a set order"], ["Each lunch box", "one item of data flowing through"], ["No manager approving each box", "runs automatically once triggered"]],
+  draw: I => [
+   ...[["Home", "pick up"], ["Station", "sort by code"], ["Train", "carry"], ["Office", "deliver"]].map(([h, sub], i) => [
+     I.box(14 + i * 148, 70, 128, 100, h, {accent: i === 1}), I.text(78 + i * 148, 120, sub, {size: 13, cls: "t soft"}),
+     `<circle cx="${78 + i * 148}" cy="148" r="11" class="f-orange"/>`,
+     i < 3 ? I.arrow(144 + i * 148, 120, 160 + i * 148, 120, {accent: true}) : ""
+   ]),
+   I.tag(300, 36, "each stop = a node", {w: 150}),
+   I.text(300, 220, "Same steps every day, no approvals needed", {size: 14, weight: 600}),
+   I.tag(300, 260, "workflow = fixed, reliable hand-offs", {w: 270})
+  ]},
+ "triggers": {
+  alt: "Four ways to know someone is at the door: open it when you decide (manual), check every day at 9 am (cron), the visitor rings the bell (webhook), or peek through the window every minute (polling).",
+  key: [["You open the door when you decide", "manual trigger"], ["Check the door at 9 am daily", "schedule (cron) trigger"], ["Visitor rings the bell", "webhook: the other system calls you"], ["Peek through the window every minute", "polling: you keep asking for changes"]],
+  draw: I => [
+   ...[["Manual", "you decide", "✋"], ["Cron", "every day 9 am", "⏰"], ["Webhook", "doorbell rings", "🔔"], ["Polling", "peek every minute", "👀"]].map(([h, sub, em], i) => [
+     I.box(14 + i * 148, 40, 128, 180, h, {accent: i === 2}),
+     `<rect x="${48 + i * 148}" y="84" width="60" height="90" rx="6" class="f-panel"/>`, I.text(78 + i * 148, 128, em, {size: 26}),
+     I.text(78 + i * 148, 200, sub, {size: 12.5})
+   ]),
+   I.tag(300, 262, "trigger = how the workflow starts", {w: 250})
+  ]},
+ "llm-extraction": {
+  alt: "A mailroom clerk sorts envelopes into bills and junk, then copies the amount and due date from each bill into a register.",
+  key: [["Sorting into bills and junk", "classification with an LLM node"], ["Copying amount and due date", "extraction into fixed fields (JSON)"], ["Register", "a spreadsheet or database row"]],
+  draw: I => [
+   I.stack(20, 150, 4, {w: 60, h: 44}), I.text(56, 226, "mail", {size: 13, cls: "t soft"}),
+   I.arrow(100, 130, 140, 130),
+   I.person(180, 140, {c: "orange", label: "Clerk = LLM"}),
+   I.box(240, 40, 110, 60, "Bills", {accent: true}), I.box(240, 170, 110, 60, "Junk"),
+   I.arrow(212, 118, 236, 80, {accent: true}), I.arrow(212, 160, 236, 196),
+   I.arrow(354, 70, 386, 70, {accent: true}),
+   I.box(390, 30, 192, 120, "Register"),
+   I.text(406, 78, "Amount", {size: 13, anchor: "start", weight: 600}), I.text(500, 78, "Due date", {size: 13, anchor: "start", weight: 600}),
+   I.text(406, 108, "₹2,340", {size: 13, anchor: "start"}), I.text(500, 108, "10 Jun", {size: 13, anchor: "start"}),
+   I.tag(295, 268, "classify", {w: 90}), I.tag(486, 190, "extract fields", {w: 120})
+  ]},
+ "idempotency": {
+  alt: "Pressing the lift button five times doesn't call five lifts: the first press counts, the rest change nothing.",
+  key: [["Pressing five times", "the same request sent again (retries, double clicks, duplicate webhooks)"], ["Only one lift comes", "idempotent: repeating has no extra effect"], ["How", "an idempotency key: check 'already done?' before acting"]],
+  draw: I => [
+   `<rect x="70" y="60" width="90" height="150" rx="10" class="box"/>`, `<circle cx="115" cy="135" r="24" class="f-orange"/>`, I.text(115, 135, "▲", {size: 18, cls: "t on-o"}),
+   ...[0, 1, 2, 3, 4].map(i => I.text(190, 70 + i * 32, "press " + (i + 1), {size: 13.5, anchor: "start", weight: i === 0 ? 700 : null, cls: i === 0 ? "t" : "t soft"})),
+   I.arrow(270, 135, 340, 135, {accent: true}),
+   `<rect x="350" y="40" width="130" height="190" rx="8" class="box-o"/><path d="M415 40 V230" class="ln"/>`, I.text(415, 254, "1 lift arrives", {size: 14, weight: 700}),
+   I.tick(520, 135),
+   I.tag(300, 284, "same request twice = same result", {w: 250})
+  ]},
+ "mcp": {
+  alt: "Before USB-C every phone had its own charger; now one cable works with many devices. MCP is the common plug between AI apps and tools.",
+  key: [["Different chargers", "each framework defining tools its own way"], ["One USB-C cable", "MCP: one standard protocol for tools and data"], ["Any device, any cable", "any MCP client (Claude, n8n, IDEs) can use any MCP server"]],
+  draw: I => [
+   I.box(18, 24, 260, 210, "Before"),
+   ...[["▲", 0], ["●", 1], ["■", 2]].map(([s, i]) => [`<rect x="40" y="${60 + i * 52}" width="70" height="38" rx="6" class="box"/>`, I.text(75, 79 + i * 52, "app " + (i + 1), {size: 12.5}), I.text(150, 79 + i * 52, s, {size: 18}), `<rect x="190" y="${60 + i * 52}" width="70" height="38" rx="6" class="box"/>`, I.text(225, 79 + i * 52, "tool " + (i + 1), {size: 12.5})]),
+   I.box(302, 24, 280, 210, "With MCP", {accent: true}),
+   ...[0, 1, 2].map(i => [`<rect x="320" y="${60 + i * 52}" width="70" height="38" rx="6" class="box"/>`, I.text(355, 79 + i * 52, "app " + (i + 1), {size: 12.5}), `<path d="M390 ${79 + i * 52} L430 130" class="thick"/>`, `<rect x="494" y="${60 + i * 52}" width="70" height="38" rx="6" class="box"/>`, I.text(529, 79 + i * 52, "tool " + (i + 1), {size: 12.5}), `<path d="M466 130 L494 ${79 + i * 52}" class="thick"/>`]),
+   `<rect x="426" y="112" width="44" height="36" rx="8" class="f-orange"/>`, I.text(448, 130, "MCP", {size: 12, cls: "t on-o", weight: 700}),
+   I.tag(148, 270, "every pair custom-wired", {w: 190, soft: true}), I.tag(442, 270, "one common plug", {w: 150})
+  ]},
+ "workflow-vs-agent": {
+  alt: "A train follows fixed tracks and timetables: predictable but no detours. A taxi chooses its route based on traffic: flexible, but you trust the driver.",
+  key: [["Train on fixed tracks", "a workflow: predefined steps, predictable, cheap, easy to debug"], ["Taxi choosing the route", "an agent: the LLM decides the steps"], ["Trusting the driver", "agents need evals, guardrails and limits"], ["Often both", "a workflow with an agent inside one step"]],
+  draw: I => [
+   I.box(18, 24, 270, 210, "Train = workflow"),
+   `<path d="M40 150 H266 M40 166 H266" class="thick"/>`, ...[0, 1, 2, 3, 4, 5, 6].map(k => `<rect x="${46 + k * 32}" y="146" width="6" height="24" class="f-soft"/>`),
+   `<rect x="80" y="112" width="110" height="34" rx="8" class="f-sky"/>`,
+   I.text(153, 206, "fixed tracks, predictable", {size: 13, cls: "t soft"}),
+   I.box(312, 24, 270, 210, "Taxi = agent", {accent: true}),
+   `<path d="M336 200 C380 80 430 220 470 130 S540 90 556 70" class="ar-o nofill thick dash"/>`,
+   `<rect x="440" y="116" width="52" height="28" rx="8" class="f-orange"/>`,
+   I.text(447, 222, "picks the route, needs trust", {size: 13, cls: "t soft"}),
+   I.tag(153, 270, "predictable", {w: 110, soft: true}), I.tag(447, 270, "flexible", {w: 100})
+  ]}
+};
+window.CONCEPTS.forEach(c => { if (P[c.id]) c.picture = P[c.id]; });
+}
