@@ -137,3 +137,98 @@ window.CONCEPTS = [
  hook: "The driving instructor's brake: let the learner drive, brake only at risky moments."
 }
 ];
+
+/* Analogy pictures (drawn with shared/illustrations.js). */
+{
+const flag = (x, y, on) => `<g><path d="M${x} ${y} v-46" class="thick"/><path d="M${x + 2} ${y - 46} l26 9 l-26 9 z" class="${on ? "f-orange" : "f-soft"}"/></g>`;
+const P = {
+ "agent-loop": {
+  alt: "A cooking cycle: taste the dish, think it needs salt, add salt, and taste again, until it tastes right or you give up and order food.",
+  key: [["Taste", "observe: look at the real result (test output, API response)"], ["Think \"needs salt\"", "think: the LLM decides the next action"], ["Add salt", "act: call a tool"], ["Tastes right, or too many tries", "stop conditions: goal check passes, or a step, time or cost limit is hit"]],
+  draw: I => [
+   I.box(225, 16, 150, 62, null, {accent: true}), I.text(300, 38, "1. Taste", {size: 16, weight: 600}), I.text(300, 60, "observe", {size: 13, cls: "t soft"}),
+   I.box(420, 140, 162, 62, null), I.text(501, 162, "2. \"Needs salt\"", {size: 15, weight: 600}), I.text(501, 184, "think", {size: 13, cls: "t soft"}),
+   I.box(18, 140, 162, 62, null), I.text(99, 162, "3. Add salt", {size: 15, weight: 600}), I.text(99, 184, "act (tool)", {size: 13, cls: "t soft"}),
+   I.arrow(378, 52, 470, 136, {curve: [450, 70], accent: true}),
+   I.arrow(450, 206, 150, 206, {curve: [300, 262], accent: true}),
+   I.arrow(110, 136, 222, 52, {curve: [130, 70], accent: true}),
+   I.pot(300, 162),
+   I.text(300, 284, "Stop when it tastes right, or after too many tries (order Swiggy)", {size: 13, cls: "t soft"})
+  ]},
+ "react": {
+  alt: "A detective's notebook with alternating lines: Thought, Action, Observation, Thought, Final answer.",
+  key: [["Thought line", "the model writes its reasoning before acting"], ["Action line", "a tool call with its input"], ["Observation line", "the tool's real result, added to the context"], ["The notebook itself", "the trace you can read later to debug"]],
+  draw: I => [
+   I.person(62, 160, {c: "sky", label: "Agent"}),
+   I.box(120, 18, 330, 264, "Detective's notebook", {accent: true}),
+   ...[["Thought:", "muddy shoes → came via garden", "t"], ["Action:", "check the garden", "a"], ["Observation:", "footprints by the window", "o"], ["Thought:", "he climbed in through it", "t"], ["Final answer:", "entry via the window", "f"]].map(([k, v, kind], i) => [
+     I.text(138, 64 + i * 46, k, {size: 13.5, anchor: "start", weight: 700}),
+     I.text(138 + (k.length > 9 ? 96 : 70), 64 + i * 46, v, {size: 13.5, anchor: "start"})
+   ]),
+   I.tag(520, 64, "reasoning", {w: 100}), I.tag(520, 110, "tool call", {w: 100}), I.tag(520, 156, "tool result", {w: 100}),
+   I.tag(520, 248, "readable trace", {w: 120, soft: true})
+  ]},
+ "plan-execute": {
+  alt: "A wedding planner's checklist is written first; teams work through it item by item; when the venue cancels, the planner revises the plan instead of starting over.",
+  key: [["Checklist written first", "the planner LLM writes the whole plan up front"], ["Teams doing each item", "executors (often ReAct loops with tools) carry out each step"], ["Venue cancels", "a result that disagrees with the plan"], ["Revised plan", "re-planning from the current point, not from scratch"]],
+  draw: I => [
+   I.box(18, 18, 236, 264, "Wedding plan", {accent: true}),
+   ...[["Book venue", 1], ["Caterer", 1], ["Decorator", 0], ["Mehendi artist", 0], ["Send cards", 0]].map(([t, on], i) => [I.check(38, 64 + i * 40, !!on), I.text(66, 64 + i * 40, t, {size: 15, anchor: "start"})]),
+   I.tag(136, 262, "plan first = planner", {w: 160}),
+   I.box(300, 18, 280, 66, null, {dim: true}), I.text(440, 40, "Venue cancels!", {size: 15, weight: 600}), I.text(440, 64, "→ re-plan from here, new venue", {size: 13, cls: "t soft"}),
+   I.arrow(300, 56, 258, 64, {dash: true, accent: true}),
+   I.person(340, 190, {c: "sky"}), I.person(420, 190, {c: "sky"}), I.person(500, 190, {c: "sky"}),
+   I.arrow(258, 140, 316, 176),
+   I.tag(420, 262, "teams do each item = executors", {w: 230})
+  ]},
+ "ralph": {
+  alt: "A mason builds a brick wall in daily shifts. Each morning he reads the site notebook ('rows 1–12 done'), works, updates the notebook and goes home.",
+  key: [["Mason starting fresh each day", "the coding agent restarted with a fresh context each loop"], ["Site notebook", "progress files on disk: to-do list, notes, test results"], ["The wall itself", "the code: the real progress"], ["Daily routine", "the dumb outer loop that runs the agent again and again"]],
+  draw: I => [
+   ...Array.from({length: 6}, (_, j) => Array.from({length: 4}, (_, k) => `<rect x="${30 + k * 52 + (j % 2) * 26}" y="${236 - j * 30}" width="48" height="26" rx="3" class="${j < 4 ? "f-orange" : "box-d"}"/>`)).flat(),
+   I.text(150, 278, "the wall = your code", {size: 13, cls: "t soft"}),
+   I.box(330, 20, 250, 128, "Site notebook", {accent: true}),
+   I.text(350, 64, "✓ Rows 1–12 done", {size: 14, anchor: "start"}), I.text(350, 92, "✓ Cement mixed", {size: 14, anchor: "start"}), I.text(350, 120, "→ Next: row 13", {size: 14, anchor: "start", weight: 700}),
+   I.person(400, 222, {c: "sky", label: "Mason"}),
+   I.arrow(436, 196, 470, 152, {label: "read notes", lx: 500, ly: 176}),
+   I.arrow(366, 222, 272, 200, {accent: true, label: "build", lx: 318, ly: 196}),
+   I.tag(520, 274, "notes = files on disk", {w: 150})
+  ]},
+ "file-context": {
+  alt: "A chartered accountant keeps client files in a cabinet, pulls out only the file needed onto the desk, and always reads the latest version before signing.",
+  key: [["Filing cabinet", "the file system: large, persistent memory outside the context"], ["One file on the desk", "only what's needed is read into the context"], ["\"Read it before I sign\"", "track which files were read; never edit a file you haven't read recently"]],
+  draw: I => [
+   I.box(18, 24, 180, 250, "Client files"),
+   ...["Sharma", "Iyer", "Khan", "Patel"].map((n, i) => [`<rect x="34" y="${54 + i * 52}" width="148" height="42" rx="6" class="${i === 1 ? "box-o" : "box"}"/>`, I.text(108, 75 + i * 52, n, {size: 14, weight: i === 1 ? 700 : null})]),
+   I.arrow(200, 128, 262, 160, {accent: true}), I.text(244, 112, "pull one file", {size: 13, cls: "t soft"}),
+   I.box(266, 140, 150, 90, "Desk"), I.doc(324, 172, {hl: true}),
+   I.person(500, 190, {c: "sky", label: "CA (agent)"}),
+   I.bubble(430, 26, 150, 50, ["\"Read it before", "I sign\""], {accent: true}),
+   I.tag(108, 288, "files = disk memory", {w: 150}), I.tag(341, 262, "desk = context", {w: 120})
+  ]},
+ "checkpoint": {
+  alt: "A video-game level with save flags after each section. The player crashes after flag 3 and restarts from flag 3, not from the start.",
+  key: [["Flag after each section", "a checkpoint: state saved after every successful step"], ["Crash after flag 3", "a failure (API error, timeout) late in the run"], ["Restart from flag 3", "resume from the last good step"], ["Back to the start", "what happens without checkpoints"]],
+  draw: I => [
+   `<path d="M30 190 H570" class="thick"/>`,
+   flag(130, 190, true), flag(250, 190, true), flag(370, 190, true), flag(490, 190, false),
+   ...[1, 2, 3, 4].map(n => I.text(10 + n * 120 + 16, 210, "Flag " + n, {size: 12.5, cls: "t soft"})),
+   I.cross(436, 190),
+   I.arrow(430, 176, 380, 150, {accent: true, curve: [408, 132]}), I.text(430, 120, "resume at flag 3", {size: 14, weight: 600}),
+   I.arrow(440, 206, 40, 206, {dash: true, curve: [240, 290]}), I.text(240, 270, "no save points: start over", {size: 13, cls: "t soft"}),
+   I.tag(250, 40, "flag = state saved after each step", {w: 250})
+  ]},
+ "hitl": {
+  alt: "A driving-school car: the learner drives, and the instructor has a second brake used only at risky moments.",
+  key: [["Learner driving", "the agent working on its own by default"], ["Instructor's brake", "a human approval step"], ["Straight road", "low-risk actions that run automatically"], ["Risky turn", "irreversible or costly actions: payments, sending emails, deletes"]],
+  draw: I => [
+   I.box(18, 60, 300, 170, "Driving-school car"),
+   I.person(100, 170, {c: "sky", label: "Learner = agent"}), I.person(226, 170, {c: "orange", label: "Instructor = you"}),
+   `<rect x="262" y="190" width="40" height="12" rx="3" class="f-orange"/>`, I.text(282, 178, "brake", {size: 12.5, cls: "t soft"}),
+   I.box(350, 40, 232, 80, null), I.text(466, 64, "Straight road", {size: 15, weight: 600}), I.text(466, 92, "learner drives alone", {size: 13, cls: "t soft"}), I.tick(560, 64),
+   I.box(350, 150, 232, 80, null, {accent: true}), I.text(466, 174, "Risky turn", {size: 15, weight: 600}), I.text(466, 202, "instructor's brake ready", {size: 13, cls: "t soft"}),
+   I.tag(466, 270, "approve payments, sends, deletes", {w: 240})
+  ]}
+};
+window.CONCEPTS.forEach(c => { if (P[c.id]) c.picture = P[c.id]; });
+}
