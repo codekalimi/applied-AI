@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAG and Agentic RAG with LlamaIndex</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Bootcamp lecture 07 additions */
+.st4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:860px){.st4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.term{font:13.5px/1.6 ui-monospace,Menlo,monospace;background:var(--code);color:var(--codeink);border-radius:10px;padding:12px 14px;min-height:60px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:380px;overflow:auto}
+.term .o{color:#8fd0f5}.term .t{color:#ffb070}.term .a{color:#9be3b0}.term .e{color:#ff8f8f}.term .d{color:#8a9bb0}.term .y{color:#ffe08a}.term .c{color:#7fe3e3}.term .p{color:#c9a7ff}
+.pipe7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+@media(max-width:860px){.pipe7{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pst{border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--panel2);font-size:13.5px;transition:all .3s}
+.pst b{display:block;font:600 14px Outfit,Inter,sans-serif}
+.pst.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.pst.done{border-color:var(--green)}
+.chunks2{display:grid;gap:6px}
+.ck{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel2);font-size:14px;display:grid;grid-template-columns:minmax(0,1fr) 5.5em;gap:8px;align-items:center}
+.ck.hit{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.ck .sc{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.ck .sb{grid-column:1/-1;height:6px;background:var(--panel);border-radius:3px;overflow:hidden}
+.ck .sb i{display:block;height:100%;background:var(--sky)}
+.ck.hit .sb i{background:var(--orange)}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.vs{grid-template-columns:minmax(0,1fr)}}
+.flowbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.flowbox span{border:1.5px solid var(--line);border-radius:8px;padding:4px 8px;font-size:13.5px;background:var(--panel2)}
+.flowbox span.hl{border-color:var(--orange)}
+.flowbox em{font-style:normal;color:var(--soft)}
+#qText{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font:15px Inter,sans-serif;background:var(--bg);color:var(--ink)}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">Agentic RAG</span>
+  <nav class="nav" id="nav">
+    <a href="../index.html">Bootcamp</a><a href="#map">Map</a><a href="#llamaindex">LlamaIndex</a><a href="#why">Why RAG</a><a href="#embed">Embeddings</a><a href="#pipeline">RAG pipeline</a><a href="#code">RAG in code</a><a href="#limits">RAG's limits</a><a href="#agentic">Agentic RAG</a><a href="#router">Router + agent</a><a href="#phoenix">Phoenix</a><a href="#tools">More tools</a><a href="#interview">Interview</a><a href="instructor.html"><b>How I'd teach it →</b></a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="map">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>Agentic RAG = an agent whose toolbox includes a search over your documents.</h1>
+    <p class="lead" style="margin-top:14px">Lecture 07 of the Vizuara AI Agents bootcamp, explained simply. First <b>RAG</b> (Retrieval-Augmented Generation): turn a 26-page McKinsey <i>State of AI</i> report into vectors, find the chunks closest to a question, and let the LLM answer from them. Then <b>agentic RAG</b> in <b>LlamaIndex</b>: wrap that search as a <b>tool</b>, add a summary tool, a router, arXiv and Brave web search, and trace it all in <b>Arize Phoenix</b>.</p>
+   </div>
+   <div class="box">
+    <h4>The whole lecture in three sentences</h4>
+    <p>RAG retrieves the most relevant chunks of your documents and adds them to the prompt, grounding the answer and reducing hallucination. But plain RAG <b>retrieves once and generates once</b>: no loop, no tools, no second try. Agentic RAG gives an agent the retriever as one tool among many, so it can search again, choose sources and check its answer.</p>
+   </div>
+  </div>
+  <div class="map">
+   <div class="maptitle"><h3 style="margin:0">The path through the lecture</h3><span class="small muted">Click any box to jump to it</span></div>
+   <div class="stations st4">
+    <a class="st" href="#why"><i></i><b>Why RAG</b><span>Needle in a haystack</span></a>
+    <a class="st" href="#embed"><i></i><b>Embeddings</b><span>Meaning as vectors</span></a>
+    <a class="st" href="#pipeline"><i></i><b>7-step pipeline</b><span>Load → answer</span></a>
+    <a class="st" href="#limits"><i></i><b>RAG's limits</b><span>Retrieve once, generate once</span></a>
+    <a class="st tool" href="#code"><i></i><b>RAG in LlamaIndex</b><span>VectorStoreIndex</span></a>
+    <a class="st tool" href="#router"><i></i><b>Router + agent</b><span>Summary vs vector tool</span></a>
+    <a class="st tool" href="#phoenix"><i></i><b>Arize Phoenix</b><span>Read the colours</span></a>
+    <a class="st tool" href="#tools"><i></i><b>arXiv + Brave</b><span>Tools from LlamaHub</span></a>
+   </div>
+  </div>
+ </div>
+</header>
+
+<!-- LLAMAINDEX -->
+<section class="band" id="llamaindex">
+ <div class="wrap two even">
+  <div>
+   <p class="part">Part 1 · LlamaIndex</p>
+   <h2>Started as the RAG framework; now builds agents too</h2>
+   <p>LlamaIndex began as a library for building RAG applications (indexing documents into vectors) and has grown into an agent framework. What the instructor finds special:</p>
+   <ul class="clean">
+    <li><b>Easy document parsing</b>: <code>SimpleDirectoryReader</code> reads PDFs and other files directly; <b>LlamaParse</b> for harder documents.</li>
+    <li><b>Indexes and query engines</b> for RAG in a few lines.</li>
+    <li><b>LlamaHub</b>: a large open collection of community tools and data loaders, "much more than smolagents offers". Today: <b>arXiv</b> and <b>Brave Search</b>.</li>
+   </ul>
+   <p>The packages overlap a lot; the goal of the bootcamp is to be fluent in all the major ones.</p>
+  </div>
+  <div class="analogy">
+   <h4>Analogy: an open-book exam</h4>
+   <ul class="clean">
+    <li><b>Plain LLM</b> = a closed-book exam: answers from memory, sometimes confidently wrong.</li>
+    <li><b>Stuffing everything into the context</b> = bringing the whole library into the exam room: technically open-book, but you can't find the page.</li>
+    <li><b>RAG</b> = a librarian hands you the 2–3 most relevant pages for each question. You answer from them.</li>
+    <li><b>Agentic RAG</b> = you can ask the librarian again, check the internet, look up a paper, and keep going until you're satisfied.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- WHY -->
+<section class="band alt" id="why">
+ <div class="wrap two">
+  <div>
+   <p class="part">Part 2 · Why RAG?</p>
+   <h2>One document fits in the context window. Fifty don't, and even when they do, the needle gets lost</h2>
+   <p>Ask "Who is Lareina Yee?" about the State of AI report (she's mentioned three times: senior partner and McKinsey Global Institute director). Option 1: load the <b>whole document</b> into the context and ask. Fine for one or two documents.</p>
+   <p>With 50–60 documents it breaks down. Context windows are limited, and although some models now take ~1 million tokens, "as you load more and more, it gets difficult for the model, like finding a needle in a haystack". You also pay for every token on every question.</p>
+   <p><b>RAG</b> sends only the relevant pieces. It's also called <b>grounded generation</b>: answers are grounded in retrieved text, which <b>reduces hallucination</b>.</p>
+  </div>
+  <div class="demo">
+   <h4><span>Try it: whole documents vs retrieved chunks</span><span class="small muted">illustrative</span></h4>
+   <label class="field"><span>Documents in your knowledge base: <b id="ndV">5</b></span><input type="range" id="nd" min="1" max="200" value="5"></label>
+   <div class="bars" id="whyBars" style="margin-top:8px"></div>
+   <div class="answer" id="whyOut"></div>
+  </div>
+ </div>
+</section>
+
+<!-- EMBED -->
+<section class="band" id="embed">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 3 · Embeddings and similarity search</p>
+   <h2>Turn every chunk and the question into vectors; the closest vectors are the most relevant chunks</h2>
+   <p class="lead">An <b>embedding model</b> turns text into a long list of numbers (a vector) that captures its <b>meaning</b>; similar meanings → nearby vectors. The idea goes back to <b>word2vec</b> (2013), and embeddings sit at the start of every transformer. Closeness is measured with <b>cosine similarity</b> (or the dot product): high = similar, near zero or negative = unrelated.</p>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4><span>Try it: ask a question, see which chunks are retrieved</span><span class="small muted">toy word-vector model</span></h4>
+    <div class="seg" id="qSeg" role="group" aria-label="Question" style="margin-bottom:8px"></div>
+    <label class="field"><span>Or type your own question</span><input type="text" id="qText" placeholder="e.g. how do companies govern AI risk?"></label>
+    <label class="field"><span>Top-k chunks to retrieve: <b id="kV">2</b></span><input type="range" id="k" min="1" max="4" value="2"></label>
+    <div class="chunks2" id="chunkList"></div>
+    <p class="small muted">Chunks are short paraphrases standing in for the report's pages. This demo scores by shared words (a bag-of-words vector), which a real embedding model improves on: it would also match "rules for AI" with "governance".</p>
+   </div>
+   <div>
+    <div class="card"><h4>In the notebook</h4><p>The report loads as <b>26 documents</b> (one per page), splits into <b>27 chunks</b> (<code>SentenceSplitter(chunk_size=1024)</code>), and each chunk becomes a <b>1,536-number vector</b> from OpenAI's <code>text-embedding-ada-002</code>. Different embedding models give different sizes (768, 1,024, 3,072…).</p></div>
+    <div class="card"><h4>Choosing an embedding model</h4><p>Check the <b>MTEB leaderboard</b> on Hugging Face. Bigger dimensions aren't automatically better: some compact Qwen embedding models rank near the top. The instructor usually starts with a 1,536-dim model or Google's 768-dim <code>text-multilingual-embedding-002</code>.</p></div>
+    <div class="card"><h4>Vector databases and FAISS</h4><p>Thousands of vectors live in a <b>vector database</b>. Comparing against every one gets slow; libraries like Meta's <b>FAISS</b> use clever indexing (clustering, graphs, compression) for fast approximate search. In one project: ~2 s with plain dot products → ~2 ms with FAISS.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- PIPELINE -->
+<section class="band alt" id="pipeline">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 4 · The RAG pipeline</p>
+   <h2>Seven steps. The "R" is step 6, the "AG" is step 7</h2>
+  </div>
+  <div class="demo">
+   <h4><span>Try it: step through</span><span id="pStepN" class="small muted"></span></h4>
+   <div class="pipe7" id="pipe7"></div>
+   <div class="answer" id="pOut"></div>
+   <div class="row" style="margin-top:10px"><button id="pPrev" class="ghost">Back</button><button id="pNext">Next step</button></div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+   <div class="card"><h4>Chunking: how big is a piece?</h4><p>Per page loses detail; per sentence keeps it. "It depends on the data your client gives you": small code files can be one chunk each; long important documents need paragraph- or sentence-level chunks. Advanced options: <b>semantic chunking</b> (group by meaning) and <b>hybrid chunking</b>.</p></div>
+   <div class="card"><h4>Parsing comes first</h4><p>RAG works with anything you can <b>parse</b> into text (or embed directly): PDFs, slides, HTML, even images. The instructor's favourite parser for complex documents in industry: <b>Docling</b> (PDF, DOCX, PPTX, HTML, images). For SQL databases you don't need embeddings at all: the LLM writes an SQL query ("structured RAG").</p></div>
+   <div class="card bad"><h4>A correction worth knowing</h4><p>In class it was said "ultimately only embeddings are passed" to the LLM. In fact embeddings are used only to <b>find</b> chunks; the chunks' <b>text</b> is pasted into the prompt. The LLM reads words, not your vectors.</p></div>
+   <div class="card"><h4>RAG vs fine-tuning</h4><p>Fine-tuning changes the model's weights with your data (intensive, then fixed). RAG keeps a vector database you update as new data arrives, but searches it on every question. <span class="muted">Rule of thumb: fine-tune for behaviour, style or format; use RAG for facts that change or need citations.</span></p></div>
+  </div>
+ </div>
+</section>
+
+<!-- CODE -->
+<section class="band" id="code">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 5 · Hands-on: RAG in LlamaIndex</p>
+   <h2>Load, split, embed, index, query, then check which chunks it used</h2>
+  </div>
+  <div class="two">
+   <div class="term" id="ragCode"></div>
+   <div>
+    <ol class="steps">
+     <li>Upload <code>state.pdf</code> to Colab's file panel; set your OpenAI key (Colab <b>Secrets</b> is better).</li>
+     <li>Run the cell: "Loaded 26 document(s)."</li>
+     <li>Inspect the vector store: 27 embeddings, each of dimension 1,536.</li>
+     <li>Ask "Who is Lareina Yee?" → "a senior partner and McKinsey Global Institute director."</li>
+     <li><b>Don't stop at the answer</b>: print <code>response.source_nodes</code>. Two chunks, with similarity scores: page 1 (where her name appears) and the page with her quote. The retrieval was right.</li>
+    </ol>
+    <div class="say"><h4>Three things had to work for this demo</h4><p>Parsing (PDF → clean text), embeddings that capture meaning, and retrieval passing the right chunks. If any one fails, the answer fails, which is why you inspect source nodes.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- LIMITS -->
+<section class="band alt" id="limits">
+ <div class="wrap two even">
+  <div>
+   <p class="part">Part 6 · What plain RAG can't do</p>
+   <h2>"RAG retrieves once and generates once"</h2>
+   <p>The class's answers: "one pass might not reach the goal" and "no access to tools". Both right.</p>
+   <ul class="clean">
+    <li><b>No second try</b>: if the retrieved context isn't enough, the LLM can't search again.</li>
+    <li><b>No planning or reasoning</b> across steps.</li>
+    <li><b>No tools</b>: it can't check the web for newer information or search arXiv for a person's papers.</li>
+   </ul>
+   <p>Example: a 2020 Spain travel guide in your vector database. RAG finds "best winter places", but you also want to <b>check they're still open</b> (web search), plan flights and hotels, and loop until the plan is good.</p>
+  </div>
+  <div class="card"><h4>Industrial example</h4><p>A customer-support chatbot. Plain RAG answers from the help docs. Agentic RAG can <b>also</b> call the Stack Overflow API or internal APIs, and plan across several steps for hard queries, at more computational cost. "Going forward, when we talk about agents, they'll be agentic RAG by default."</p></div>
+ </div>
+</section>
+
+<!-- AGENTIC -->
+<section class="band" id="agentic">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 7 · Agentic RAG</p>
+   <h2>The first-principles answer: make the query engine one of the agent's tools</h2>
+   <p class="lead">The agent stays exactly the same: LLM, tools, Thought → Action → Observation loop, memory. You just add a <b>query engine tool</b>. If the agent doesn't need your documents, it doesn't use it. Two changes compared to RAG: <b>access to tools</b>, and <b>a loop</b> that asks "is this answer relevant?" before returning.</p>
+  </div>
+  <div class="demo">
+   <h4><span>Compare the flows</span></h4>
+   <div class="seg" id="flowSeg" role="group" aria-label="Flow" style="margin-bottom:10px"><button data-f="rag" class="on">Plain RAG</button><button data-f="agentic">Agentic RAG</button></div>
+   <div class="flowbox" id="flowView"></div>
+   <div class="answer" id="flowOut"></div>
+  </div>
+  <p class="note">How does the agent know when to use the document tool vs web search? <b>The prompt</b>: tool descriptions and the system prompt tell it. "That doesn't happen magically."</p>
+ </div>
+</section>
+
+<!-- ROUTER -->
+<section class="band alt" id="router">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 8 · Hands-on: two query engines, a router, and an agent</p>
+   <h2>Summary questions go to a summary index; specific questions go to the vector index</h2>
+   <p class="lead">Steps 1–3 are the same as RAG. Then: build a <b>SummaryIndex</b> as well as the VectorStoreIndex, wrap both as <b>QueryEngineTools</b> with descriptions, put them under a <b>RouterQueryEngine</b> that picks one, wrap the router as a tool, and give it to an <b>AgentWorkflow</b> with a detailed system prompt.</p>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4><span>Try it: which engine does the router pick?</span><span class="small muted">simplified</span></h4>
+    <div class="seg" id="rtSeg" role="group" aria-label="Query" style="margin-bottom:8px"></div>
+    <div class="term" id="rtOut"></div>
+   </div>
+   <div class="term" id="routerCode"></div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+   <div class="card"><h4>The router on its own</h4><p>"Who is Lareina Yee according to the document?" → <i>Selecting query engine 1: useful for retrieving specific context</i> → "one of the authors listed in the document". "Not a great response": no system prompt yet.</p></div>
+   <div class="card"><h4>How the instructor writes agent prompts</h4><p>Very detailed: who the assistant is, <b>which tool to use when</b> (with example questions for each), "refer only to the report; politely decline otherwise", "check your answer multiple times", "explain clearly, citing exact statistics". "If your prompt is very small, your answers won't be good at all."</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- PHOENIX -->
+<section class="band" id="phoenix">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 9 · Observability with Arize Phoenix</p>
+   <h2>A second tracing tool, because you should know more than one</h2>
+   <p class="lead">Sign up at Arize, open <b>Phoenix</b>, get an API key (students struggled to find it: look under profile/settings), install <code>llama-index-callbacks-arize-phoenix</code>, and set the global handler. Traces then appear in the default project. Read them <b>by colour</b>:</p>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4><span>Try it: click a span</span><span class="small muted">mock of the class trace</span></h4>
+    <div id="phTree"></div>
+    <div class="term" id="phView" style="margin-top:8px"></div>
+   </div>
+   <div>
+    <div class="term" id="phCode"></div>
+    <div class="card" style="margin-top:12px"><h4>Phoenix or Langfuse?</h4><p>"Very similar frameworks; both equally popular. Know both." The instructor sees Arize more with agents and Langfuse for all kinds of LLM apps. <span class="muted">(Both trace agents and plain LLM calls, and both use OpenTelemetry.)</span></p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- TOOLS -->
+<section class="band alt" id="tools">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 10 · Hands-on: add LlamaHub tools (arXiv + Brave Search)</p>
+   <h2>One question, three sources: the report, the web, and research papers</h2>
+  </div>
+  <div class="two">
+   <div class="term" id="toolsCode"></div>
+   <div>
+    <ul class="clean">
+     <li><b>arXiv tool</b>: searches research papers; no key needed.</li>
+     <li><b>Brave Search</b>: a web search API used a lot in industry. The free plan needs a card on file.</li>
+     <li>Install per tool (<code>llama-index-tools-arxiv</code>, <code>llama-index-tools-brave-search</code>), call <code>.to_tool_list()</code>, extend the tool list.</li>
+     <li>The test question asks the agent to profile Lareina Yee from the report, then web search, then arXiv. Phoenix showed <b>three yellow tool spans</b>: report assistant, Brave search, arXiv query.</li>
+    </ul>
+    <div class="card bad"><h4>A hallucination to learn from</h4><p>The arXiv step returned papers by other people surnamed "Yee". The agent matched on the surname. Fix it in the prompt ("only include papers where the full name matches; say if none are found") and by checking sources.</p></div>
+    <div class="class"><h4>Evaluation in industry</h4><p>"The most important thing." Get <b>test data from the client</b>, never touch it during development, and show results on it in the evaluation dashboard. Agentic RAG fights hallucination in three ways: grounded retrieval, the loop, and re-checking. Next lecture: <b>LangGraph</b>.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- INTERVIEW -->
+<section class="band" id="interview">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Interview prep</p>
+   <h2>Questions you should be able to answer after this lecture</h2>
+  </div>
+  <div class="two">
+   <div>
+    <div class="flash">
+     <div class="fc"><div class="q" id="fcQ"></div><div class="a" id="fcA" hidden></div></div>
+     <div class="row"><button id="fcShow">Show answer</button><button id="fcNext" class="ghost">Next card</button><span class="small muted" id="fcN"></span></div>
+    </div>
+    <div class="card"><h4>One-line summary</h4><p>RAG = embed chunks → find nearest to the question → paste their text into the prompt → answer. Agentic RAG = the retriever becomes a tool in an agent's loop, alongside other tools, with routing and self-checking.</p></div>
+   </div>
+   <div id="qaList"></div>
+  </div>
+  <h3>Glossary</h3>
+  <div class="scroll"><table class="stack" id="gloss"><thead><tr><th>Term</th><th>Plain meaning</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><p><b>Study notes.</b> A visual explanation of Lecture 07 of the Vizuara AI Agents 10-Day Bootcamp, written from the lecture recording and the course's public notebook. Chunks in demos are paraphrased stand-ins, not quotes from the report; outputs are illustrative. Continue with <a href="instructor.html">how I'd teach it</a>, or go back to <a href="../index.html">the bootcamp index</a>.</p></div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
