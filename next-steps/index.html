@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>After the Course: Build, Fill the Gap, Practise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* VOICE a coach's plan: direct, practical, checkable
+   IDEA the three things to do after finishing all six lessons, with progress you can tick off
+   PICTURE a capstone milestone track, a role switcher, a practice timer and log
+   COLOUR same sky / ink / orange system as the rest of the course
+   TYPE Outfit 600 + Inter
+   LAYOUT hero with overall progress, then three numbered parts; stacked on phone */
+.prog{height:12px;background:var(--panel);border-radius:99px;overflow:hidden;margin:6px 0 2px}
+.prog i{display:block;height:100%;background:var(--orange);border-radius:99px;transition:width .4s}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+@media(max-width:860px){.steps3{grid-template-columns:minmax(0,1fr)}}
+.steps3 a{display:block;text-decoration:none;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
+.steps3 a:hover{border-color:var(--orange)}
+.steps3 b{font:600 20px Outfit,Inter,sans-serif;display:block}
+.steps3 .n{font:600 14px Outfit,Inter,sans-serif;color:var(--orangeink)}
+.ms{border:1.5px solid var(--line);border-radius:14px;background:var(--bg);margin-bottom:12px}
+.ms>summary{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 16px;cursor:pointer;list-style:none;font-weight:600}
+.ms>summary::-webkit-details-marker{display:none}
+.ms .tag2{font:600 13px Outfit,Inter,sans-serif;color:var(--soft)}
+.ms.done{border-color:var(--sky)}
+.ms .body{padding:0 16px 14px}
+.ms .cnt{font:600 13px ui-monospace,Menlo,monospace;color:var(--soft);white-space:nowrap}
+.task{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font-size:15px}
+.task input{margin-top:4px;accent-color:var(--orange);width:18px;height:18px;flex:none}
+.task.ok span{color:var(--soft);text-decoration:line-through}
+.timer{font:600 clamp(44px,7vw,72px)/1 Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:6px 0 10px}
+.rub{display:grid;gap:8px}
+.rub label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.rub select{min-height:40px}
+.log td,.log th{font-size:14px}
+textarea{width:100%;min-height:70px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font:15px Inter,sans-serif;background:var(--bg);color:var(--ink)}
+input[type=date],select{border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;font:15px Inter,sans-serif;background:var(--bg);color:var(--ink)}
+.rolecard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.rolecard{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">What to do next</span>
+  <nav class="nav" id="nav">
+    <a href="../index.html">All lessons</a><a href="#start">Overview</a><a href="#review">Honest review</a><a href="#capstone">1 · Capstone</a><a href="#gap">2 · Fill the gap</a><a href="#practice">3 · Interview practice</a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="start">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>Finished the six lessons? Now build, fill the gap, and practise out loud.</h1>
+    <p class="lead" style="margin-top:14px">Reading builds understanding; building builds skill; explaining builds the interview. This page is the plan for after lesson 006. Tick things off as you go: <b>your progress is saved in this browser</b> (nothing leaves your machine).</p>
+   </div>
+   <div class="box">
+    <h4>Your progress</h4>
+    <div class="small">Capstone milestones</div><div class="prog"><i id="pCap"></i></div><div class="small muted" id="pCapT"></div>
+    <div class="small" style="margin-top:8px">Gap track (<span id="pRoleN"></span>)</div><div class="prog"><i id="pGap" style="background:var(--sky)"></i></div><div class="small muted" id="pGapT"></div>
+    <div class="small" style="margin-top:8px">Practice sessions logged</div><div class="prog"><i id="pPr" style="background:var(--green)"></i></div><div class="small muted" id="pPrT"></div>
+   </div>
+  </div>
+  <div class="steps3">
+   <a href="#capstone"><span class="n">Step 1</span><b>One capstone project</b><span class="small">A customer-support agent that uses all six lessons, with real numbers in the README.</span></a>
+   <a href="#gap"><span class="n">Step 2</span><b>Fill the gap for your role</b><span class="small">Applied AI, Architect or Infrastructure: what the course didn't cover deeply.</span></a>
+   <a href="#practice"><span class="n">Step 3</span><b>Interview practice daily</b><span class="small">One 45-minute script out loud, timed and recorded, then scored.</span></a>
+  </div>
+ </div>
+</header>
+
+<section class="band" id="review">
+ <div class="wrap">
+  <p class="part">Before you start · An honest review</p>
+  <h2>What the course does very well, what it leaves out, and what these notes can't do</h2>
+  <div class="grid3" style="margin-top:16px">
+   <div class="card good"><h4>Where it's strong</h4><ul class="clean">
+    <li><b>Production engineering, not prompt tricks</b>: retries, idempotency, checkpoints, queues, rate limits, capacity math.</li>
+    <li><b>Real incidents</b>: the sycophancy discount, the camelCase drift, the runaway SQL agent, the prompt leak.</li>
+    <li><b>Six full system designs</b>: fact-checker, RAG over 10M docs, incident remediation, code reviewer, docs platform, workflow engine.</li>
+    <li><b>Decision-making with numbers</b>: "80% at a tenth of the cost: is CoT worth it?"</li>
+   </ul></div>
+   <div class="card bad"><h4>What the course leaves out</h4><ul class="clean">
+    <li>Model <b>serving and inference</b> (vLLM, batching, KV-cache memory, quantization, GPUs, TTFT).</li>
+    <li><b>Measuring RAG</b> (recall@k, MRR/nDCG, chunking experiments, groundedness).</li>
+    <li><b>Fine-tuning</b> (LoRA, distillation, when to fine-tune vs prompt vs RAG).</li>
+    <li><b>Agent security and authorization</b> (on-behalf-of, OWASP LLM Top 10, PII).</li>
+    <li>Hands-on <b>MCP / frameworks</b>, <b>voice and multimodal</b>, and any <b>code</b> (deliberately not shared).</li>
+   </ul></div>
+   <div class="card"><h4>What these notes can't do</h4><ul class="clean">
+    <li>The demos are <b>simulations</b>: they build intuition, not skill. No real LLM is called.</li>
+    <li>Numbers are illustrative or replay class results.</li>
+    <li>Transcripts came from speech-to-text, so a name or figure may be slightly off.</li>
+    <li>Homework is described, not scaffolded. <b>That's what this page fixes.</b></li>
+   </ul></div>
+  </div>
+ </div>
+</section>
+
+<!-- CAPSTONE -->
+<section class="band alt" id="capstone">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Step 1 · One capstone project that uses all six lessons</p>
+   <h2>SupportPilot: a customer-support agent you could actually run in production</h2>
+   <p class="lead">One repository, six milestones, one per lesson. Each milestone ends with a <b>number you measured</b>. "That one repo is worth more than all the notes": it's your portfolio, your interview story, and proof you can ship.</p>
+  </div>
+  <div class="flow"><span>User message</span><b>→</b><span>Guardrails (input checks)</span><b>→</b><span>Agent loop (workflow, checkpoints)</span><b>→</b><span>Tools: orders, refunds (capped)</span><b>+</b><span>RAG over help docs</span><b>+</b><span>User memory</span><b>→</b><span>Structured reply</span><b>→</b><span>Traces, cost tags, evals</span></div>
+  <div class="two" style="margin-top:12px">
+   <div id="msList"></div>
+   <div>
+    <div class="card" style="margin-bottom:14px"><h4>Suggested stack (swap freely)</h4><ul class="clean">
+     <li><b>Python 3.11+</b>, FastAPI, Pydantic.</li>
+     <li>One LLM provider's official SDK, plus a second provider for the fallback (milestone 6).</li>
+     <li><b>Postgres</b> (state, checkpoints, memory) + <b>pgvector</b> or a small vector DB; BM25 via Postgres full-text or a library.</li>
+     <li><b>Langfuse</b> (self-hosted or cloud) or any OpenTelemetry GenAI-compatible backend.</li>
+     <li>pytest for the eval harness; GitHub Actions for CI.</li>
+     <li>Data: write ~30 help-centre articles and a fake orders table yourself. No real customer data.</li>
+    </ul></div>
+    <div class="card" style="margin-bottom:14px"><h4>Rules that keep it honest</h4><ol class="clean" style="padding-left:18px">
+     <li>Every milestone ends with a number in the README, measured, not guessed.</li>
+     <li>Every bug you hit becomes an eval case.</li>
+     <li>Limits (refund cap, budgets) live in code, never only in a prompt.</li>
+     <li>Commit after each milestone, so the Git history tells the story.</li>
+    </ol></div>
+    <div class="demo">
+     <h4><span>README results template</span><button id="copyReadme" class="ghost" style="min-height:36px;padding:4px 12px">Copy</button></h4>
+<pre style="margin:0"><code id="readmeTpl">## Results (measured on &lt;date&gt;, model &lt;name@version&gt;)
+
+| Metric | Value |
+|---|---|
+| Schema-valid replies (50 runs) | __% |
+| Intent accuracy: direct vs CoT | __% vs __% |
+| Retrieval recall@5 (hybrid vs vector-only) | __ vs __ |
+| Answer groundedness (judge, calibrated on 50 labels) | __% |
+| Workflow resume after injected crash | __/__ runs, 0 duplicate refunds |
+| Memory recall (20 facts across sessions) | __/20 |
+| Red-team suite (injection, sycophancy, smuggling) | __/__ blocked |
+| Eval suite runtime in CI | __ min |
+| p50 / p95 latency | __ s / __ s |
+| Cost per conversation (input / output / cached) | $__ |
+| Outage test (provider A down) | __% served by fallback, evals green |</code></pre>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- GAP -->
+<section class="band" id="gap">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Step 2 · Fill the gap for your target role</p>
+   <h2>Pick your role. Each track is 2–3 weeks of focused study plus one small project.</h2>
+  </div>
+  <div class="seg" id="roleSeg" role="group" aria-label="Target role" style="margin-bottom:16px"><button data-r="0" class="on">Applied AI Engineer</button><button data-r="1">AI Architect</button><button data-r="2">AI Infrastructure Engineer</button></div>
+  <div class="two">
+   <div>
+    <h3 style="margin-top:0" id="gTitle"></h3>
+    <p id="gWhy"></p>
+    <div id="gTasks"></div>
+   </div>
+   <div>
+    <div class="card good" style="margin-bottom:14px"><h4>Mini-project for this track</h4><p id="gProj"></p></div>
+    <div class="card" style="margin-bottom:14px"><h4>Interview questions you should nail after it</h4><ul class="clean" id="gQs"></ul></div>
+    <div class="card"><h4>Where to read (search these names)</h4><ul class="clean" id="gRead"></ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- PRACTICE -->
+<section class="band alt" id="practice">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Step 3 · Interview practice</p>
+   <h2>Every day: one 45-minute script, out loud, timed and recorded. Then score yourself honestly.</h2>
+   <p class="lead">Each lesson's "How I'd teach it" page has a 45-minute interview script and scenario drills. Rotate through them. Speaking forces the gaps out: what you can't explain, you don't know yet.</p>
+  </div>
+  <div class="scroll"><table class="stack" id="rot"><thead><tr><th>Day</th><th>Lesson</th><th>45-minute script</th><th>Then</th></tr></thead><tbody></tbody></table></div>
+  <div class="two" style="margin-top:20px">
+   <div class="demo">
+    <h4>Practice timer</h4>
+    <div class="seg" id="tmSeg" role="group" aria-label="Length" style="margin-bottom:8px"><button data-m="45" class="on">45 min script</button><button data-m="10">10 min drills</button><button data-m="1">60 s answer</button></div>
+    <div class="timer" id="tmView" aria-live="polite">45:00</div>
+    <div class="row"><button id="tmGo">Start</button><button id="tmReset" class="ghost">Reset</button></div>
+    <p class="small muted" id="tmHint" style="margin-top:10px"></p>
+    <div class="card" style="margin-top:12px"><h4>Recording checklist</h4><ul class="clean"><li>Phone or laptop recording, camera optional, voice required.</li><li>Speak as if to an interviewer: clarify first, then numbers, then the design.</li><li>Draw on paper or a whiteboard tool while you talk.</li><li>Listen back once at 1.5×: note every "umm, I think" and every hand-wave.</li></ul></div>
+   </div>
+   <div class="demo">
+    <h4>Score this session</h4>
+    <div class="rub" id="rub"></div>
+    <label class="field" style="margin-top:10px"><b>Lesson practised</b><select id="lgLesson"></select></label>
+    <label class="field"><b>What to fix next time</b><textarea id="lgNote" placeholder="e.g. forgot capacity numbers; couldn't explain RRF simply"></textarea></label>
+    <div class="row"><button id="lgSave">Save session</button><span class="small muted" id="lgTotal"></span></div>
+   </div>
+  </div>
+  <h3>Your practice log</h3>
+  <div class="scroll"><table class="log" id="lgTable"><thead><tr><th>Date</th><th>Lesson</th><th class="n">Score</th><th>Fix next time</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="row" style="margin-top:10px"><button id="resetAll" class="ghost">Reset all progress on this page</button></div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><p><b>Your plan after the course.</b> Built on the six lessons of Arpit Bhayani's Applied AI Masterclass. Progress and logs are stored only in this browser (localStorage). Back to <a href="../index.html">all lessons</a>.</p></div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

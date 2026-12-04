@@ -13,4 +13,6 @@ Start at [index.html](index.html), the home page listing every lesson.
 | 005 Evaluation, Safety, and Agentic Systems | [Lesson notes](005-Evals-and-Safety-Visual-Guide/index.html) · [How I'd teach it](005-Evals-and-Safety-Visual-Guide/instructor.html) |
 | 006 Productionization and Gotchas | [Lesson notes](006-Production-and-Gotchas-Visual-Guide/index.html) · [How I'd teach it](006-Production-and-Gotchas-Visual-Guide/instructor.html) |
 
+**After the course:** [What to do next](next-steps/index.html): a capstone project that uses all six lessons, a gap track for your target role, and daily interview practice with progress saved in your browser.
+
 Each lesson lives in its own folder. Open any `index.html` in a browser; no build step needed.
