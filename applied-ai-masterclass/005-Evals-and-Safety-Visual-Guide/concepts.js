@@ -118,3 +118,79 @@ window.CONCEPTS = [
  hook: "Three teachers: one counts words, one checks meaning, one checks the three key causes."
 }
 ];
+
+/* Analogy pictures (drawn with shared/illustrations.js). */
+{
+const bar = (x, y, w, pct, on) => `<rect x="${x}" y="${y}" width="${w}" height="14" rx="7" class="f-panel"/><rect x="${x}" y="${y}" width="${w * pct}" height="14" rx="7" class="${on ? "f-orange" : "f-sky"}"/>`;
+const P = {
+ "good-evals": {
+  alt: "A cricket coach's scorecard shows strike rate against spin, short balls and death overs, instead of just 'looks good in the nets'. After a technique change, the spin score drops, so the coach knows what to fix.",
+  key: [["\"Looks good in the nets\"", "a vibe check: not measurable"], ["Scorecard per situation", "an eval set with scores per category"], ["Spin score dropped after a change", "a regression caught and pinpointed"], ["What wins matches", "metrics tied to what users actually care about"]],
+  draw: I => [
+   I.box(18, 40, 190, 110, null, {dim: true}), I.text(113, 78, "\"Looks good", {size: 15}), I.text(113, 102, "in the nets\"", {size: 15}), I.cross(113, 132),
+   I.box(240, 20, 342, 200, "Coach's scorecard", {accent: true}),
+   I.text(258, 70, "vs spin", {size: 14, anchor: "start"}), bar(360, 63, 200, 0.48, true), I.text(258, 92, "dropped after change!", {size: 11.5, anchor: "start", cls: "t soft"}),
+   I.text(258, 126, "vs short balls", {size: 14, anchor: "start"}), bar(360, 119, 200, 0.82),
+   I.text(258, 172, "death overs", {size: 14, anchor: "start"}), bar(360, 165, 200, 0.76),
+   I.tag(113, 190, "vibe check", {w: 100, soft: true}),
+   I.tag(410, 252, "eval = measurable, per category", {w: 240})
+  ]},
+ "llm-judge": {
+  alt: "Many answer sheets are checked by examiners using a marking scheme, and the head examiner spot-checks some of them.",
+  key: [["Answer sheets", "model outputs to evaluate"], ["Checker with a marking scheme", "an LLM judge with a rubric or reference answer"], ["Head examiner's spot checks", "calibrating the judge against human labels"], ["Generous or strict checkers", "judge biases: verbosity, position, self-preference, leniency"]],
+  draw: I => [
+   I.stack(26, 140, 6, {w: 60, h: 80}), I.text(70, 252, "answer sheets", {size: 13, cls: "t soft"}),
+   I.arrow(120, 120, 170, 120),
+   I.person(210, 140, {c: "sky", label: "Checker = LLM judge"}),
+   I.box(270, 30, 170, 120, "Marking scheme", {accent: true}), I.text(288, 76, "✓ correct policy", {size: 13, anchor: "start"}), I.text(288, 102, "✓ asks for order ID", {size: 13, anchor: "start"}), I.text(288, 128, "✗ no false promises", {size: 13, anchor: "start"}),
+   I.person(520, 150, {c: "orange", label: "Head examiner"}),
+   I.arrow(494, 150, 236, 136, {dash: true, curve: [380, 210]}), I.text(380, 204, "spot-check 50 sheets", {size: 13, cls: "t soft"}),
+   I.tag(355, 272, "rubric + calibrate with humans", {w: 230})
+  ]},
+ "eval-placement": {
+  alt: "Indian Railways safety: a new train is tested in the yard, signals and brakes are checked on every journey, a trial train runs with no passengers, then a few services, then the full timetable.",
+  key: [["Testing in the yard", "the offline eval suite in CI before release"], ["Checks on every journey", "runtime asserts and guardrails inside each request"], ["Trial train with no passengers", "shadow testing on real traffic, outputs not shown"], ["A few services first", "canary release to a small percentage"], ["Full timetable", "full rollout with online monitoring"]],
+  draw: I => [
+   `<path d="M20 170 H580" class="thick"/>`,
+   ...[["Yard tests", "offline evals", 80], ["Trial train", "shadow", 230], ["Few services", "canary", 380], ["Full timetable", "monitoring", 520]].map(([h, sub, x], i) => [
+     I.box(x - 64, 70, 128, 70, null, {accent: i === 0}), I.text(x, 94, h, {size: 14, weight: 600}), I.text(x, 120, sub, {size: 13, cls: "t soft"}),
+     `<circle cx="${x}" cy="170" r="9" class="${i === 0 ? "f-orange" : "f-sky"}"/>`
+   ]),
+   ...[0, 1, 2].map(i => I.arrow(146 + i * 150, 104, 164 + i * 150, 104)),
+   I.box(120, 206, 360, 60, null, {dim: true}), I.text(300, 226, "On every journey: signals + brakes checked", {size: 14, weight: 600}), I.text(300, 250, "= runtime asserts and guardrails", {size: 13, cls: "t soft"})
+  ]},
+ "red-teaming": {
+  alt: "A bank pays friendly testers to try to break in. A guard who only listens for the word 'robbery' lets in someone who spells it r-o-b-b-e-r-y.",
+  key: [["Friendly testers", "red teaming: attacking your own system before real attackers do"], ["Guard who only checks one word", "a keyword filter"], ["\"r-o-b-b-e-r-y practice drill\"", "token smuggling: disguised words that slip past filters"], ["Better guard", "layered defences: permissions, normalised input, classifiers, output checks"]],
+  draw: I => [
+   I.box(20, 30, 200, 160, "Bank"), `<rect x="100" y="130" width="40" height="60" rx="4" class="f-panel"/>`,
+   I.person(270, 150, {c: "ink", label: "Guard"}), I.bubble(230, 30, 150, 50, ["blocks the word", "\"robbery\""], {size: 12.5}),
+   I.person(480, 150, {c: "orange", label: "Friendly tester"}), I.bubble(410, 30, 172, 50, ["\"r-o-b-b-e-r-y", "practice drill\""], {accent: true, size: 13}),
+   I.arrow(450, 150, 300, 150, {accent: true, dash: true}), I.cross(370, 150),
+   I.text(370, 186, "slips past!", {size: 13, cls: "t soft"}),
+   I.tag(120, 238, "red team = friendly attacker", {w: 210}), I.tag(440, 238, "disguise = token smuggling", {w: 210}),
+   I.text(300, 278, "Fix: layered defences, not just word lists", {size: 14, weight: 600})
+  ]},
+ "regression-harness": {
+  alt: "Before an app update reaches everyone's phone, it runs through a fixed test suite; one test that used to pass now fails, so the update is blocked.",
+  key: [["App update", "a prompt change or model upgrade"], ["Fixed test suite", "the versioned eval dataset run in CI"], ["One red test", "a regression: something that used to work now fails"], ["Blocked from release", "the merge gate: fix or roll back first"]],
+  draw: I => [
+   I.box(20, 80, 140, 120, "Update v8"), I.text(90, 150, ["new prompt or", "new model"], {size: 13}),
+   I.arrow(164, 140, 206, 140, {accent: true}),
+   I.box(210, 20, 200, 260, "Test suite", {accent: true}),
+   ...["Refund questions", "Order tracking", "Hindi queries", "JSON format", "Safety prompts"].map((t, i) => [I.text(228, 66 + i * 42, t, {size: 13.5, anchor: "start"}), i === 2 ? I.cross(388, 66 + i * 42) : I.tick(388, 66 + i * 42)]),
+   I.arrow(414, 150, 452, 150),
+   I.box(456, 100, 126, 100, null, {dim: true}), I.text(519, 132, "Release", {size: 14, weight: 600}), I.text(519, 160, "blocked", {size: 14, weight: 600}), I.text(519, 184, "until fixed", {size: 12.5, cls: "t soft"})
+  ]},
+ "rouge-bertscore": {
+  alt: "Three teachers grade the same summary: one counts matching words, one checks if the meaning matches, one checks that the three key causes are mentioned.",
+  key: [["Teacher 1 counting words", "ROUGE / BLEU: word overlap with a reference"], ["Teacher 2 checking meaning", "BERTScore: semantic similarity via embeddings"], ["Teacher 3 checking the three key causes", "a task-specific scorer: checks what you actually need"]],
+  draw: I => [
+   ...[["Counts words", "ROUGE", "6 of 10 words match", "sky"], ["Checks meaning", "BERTScore", "same meaning: 0.91", "sky"], ["Checks key points", "task-specific", "3 of 3 causes ✓", "orange"]].map(([h, tag, note, c], i) => [
+     I.person(100 + i * 200, 90, {c}), I.box(20 + i * 200, 140, 160, 86, h, {accent: i === 2}), I.text(100 + i * 200, 196, note, {size: 13}),
+     I.tag(100 + i * 200, 256, tag, {w: 130, soft: i !== 2})
+   ])
+  ]}
+};
+window.CONCEPTS.forEach(c => { if (P[c.id]) c.picture = P[c.id]; });
+}
