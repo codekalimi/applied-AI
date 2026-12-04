@@ -19,6 +19,9 @@ const save = gi => { const g = GROUPS[gi]; const ids = C.filter(c => c._g === gi
 const para = p => p.startsWith("> ") ? `<blockquote>${md(p.slice(2))}</blockquote>` : `<p>${md(p)}</p>`;
 const list = (a, cls = "plain") => `<ul class="${cls}">${a.map(x => `<li>${md(x)}</li>`).join("")}</ul>`;
 
+/* analogy picture: needs shared/illustrations.js (window.ILL) loaded before this file */
+const pic = c => (c.picture && window.ILL) ? `<figure class="pic" style="margin:12px 0 0">${window.ILL.svg(c.picture.draw(window.ILL), c.picture.alt)}<p class="swipe">↔ Swipe to see the whole picture</p></figure>${c.picture.key ? `<dl class="pickey">${c.picture.key.map(([a, b]) => `<dt>${md(a)}</dt><dd>${md(b)}</dd>`).join("")}</dl>` : ""}` : "";
+const cardPic = c => (c.picture && window.ILL) ? `<div class="cardpic">${window.ILL.svg(c.picture.draw(window.ILL), c.picture.alt)}</div>` : "";
 const concept = c => {
   const cmp = c.why && c.why.compare ? `<div style="overflow-x:auto"><table class="cmp"><thead><tr>${c.why.compare.head.map(h => `<th>${md(h)}</th>`).join("")}</tr></thead><tbody>${c.why.compare.rows.map(r => `<tr>${r.map((x, j) => `<td data-l="${esc(c.why.compare.head[j] || "")}">${md(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : "";
   return `<article class="concept" id="${c.id}" data-g="${c._g}" data-search="${esc((c.name + " " + (c.full || "") + " " + c.lead + " " + c.hook + " " + GROUPS[c._g].title).toLowerCase())}">
@@ -26,7 +29,7 @@ const concept = c => {
    <label class="done"><input type="checkbox" data-id="${c.id}" ${done.has(c.id) ? "checked" : ""}> I can explain this</label></div>
   <p class="lead">${md(c.lead)}</p>
   ${(c.plain || []).map(para).join("")}
-  <div class="sec analogy"><h3>${c.analogy.emoji || "💡"} Everyday analogy: ${md(c.analogy.title)}</h3>${c.analogy.paras.map(para).join("")}${c.analogy.punch ? `<p class="punch">${md(c.analogy.punch)}</p>` : ""}</div>
+  <div class="sec analogy"><h3>${c.analogy.emoji || "💡"} Everyday analogy: ${md(c.analogy.title)}</h3>${c.analogy.paras.map(para).join("")}${c.analogy.punch ? `<p class="punch">${md(c.analogy.punch)}</p>` : ""}${pic(c)}</div>
   <div class="sec full-only"><h3>🎯 Why this helps</h3>${(c.why.paras || []).map(para).join("")}${cmp}${c.why.bullets ? list(c.why.bullets) : ""}</div>
   <div class="sec full-only"><h3>🛠️ How it works, step by step</h3><ol class="steps">${c.steps.map(s => `<li>${md(s)}</li>`).join("")}</ol>${c.stepsNote ? `<p class="small muted" style="margin-top:8px">${md(c.stepsNote)}</p>` : ""}</div>
   <div class="sec full-only"><h3>🌍 Real-world use cases</h3><div class="uses">${c.uses.map((u, k) => `<div class="use"><h4>${k + 1}. ${md(u.t)}</h4><dl>${u.rows.map(([a, b]) => `<dt>${md(a)}</dt><dd>${md(b)}</dd>`).join("")}</dl>${u.note ? `<p class="note">${md(u.note)}</p>` : ""}</div>`).join("")}</div>${c.pattern ? `<p class="pattern">${md(c.pattern)}</p>` : ""}${c.tools ? `<p class="tools-note">${md(c.tools)}</p>` : ""}</div>
@@ -66,7 +69,7 @@ document.body.innerHTML = `
   ${GROUPS.map((g, gi) => groupHead(g, gi) + C.filter(c => c._g === gi).map(concept).join("")).join("")}
   <section class="deck" id="deck" aria-label="Flashcards">
    <h2 style="font-size:26px">Flashcards: say it out loud</h2>
-   <p class="muted" style="margin:6px 0 12px">See the concept name, explain it in your own words, then reveal the memory hook and the one-liner.${COURSE ? " The deck follows the search and lesson filter." : ""}</p>
+   <p class="muted" style="margin:6px 0 12px">See the picture or the concept name, explain it in your own words, then reveal the answer, memory hook and one-liner.${COURSE ? " The deck follows the search and lesson filter." : ""}</p>
    <div class="card"><div class="q" id="fq"></div><div class="a" id="fa" hidden></div></div>
    <div class="row"><button id="fshow">Reveal</button><button class="ghost" id="fnext">Next card</button><button class="ghost" id="fshuf">Shuffle</button><span class="small muted" id="fn"></span></div>
   </section>
@@ -105,8 +108,10 @@ let deck = [], fi = 0;
 const renderCard = () => {
   if (!deck.length) { $("#fq").textContent = "No concepts match the current filter."; $("#fa").hidden = true; $("#fn").textContent = ""; return; }
   const c = deck[fi], g = GROUPS[c._g];
-  $("#fq").innerHTML = `${c.emoji || ""} ${md(c.name)}${COURSE ? `<span class="small muted" style="display:block;font:14px Inter,sans-serif;margin-top:6px">${esc(L.unit)} ${esc(g.num)} · ${esc(g.title)}</span>` : ""}`;
-  $("#fa").innerHTML = `<p style="margin:0 0 8px"><b>🧠 ${md(c.hook)}</b></p><p class="muted" style="margin:0">"${md(c.oneliner)}"</p>`;
+  const where = COURSE ? `<span class="small muted" style="display:block;font:14px Inter,sans-serif;margin-top:6px">${esc(L.unit)} ${esc(g.num)} · ${esc(g.title)}</span>` : "";
+  /* with a picture: show the picture and ask for the concept; without: show the name */
+  $("#fq").innerHTML = c.picture && window.ILL ? `${cardPic(c)}<span style="display:block;margin-top:8px">Which concept does this picture explain?</span>${where}` : `${c.emoji || ""} ${md(c.name)}${where}`;
+  $("#fa").innerHTML = `${c.picture && window.ILL ? `<p style="margin:0 0 8px;font:600 20px Outfit,Inter,sans-serif">${c.emoji || ""} ${md(c.name)}</p>` : ""}<p style="margin:0 0 8px"><b>🧠 ${md(c.hook)}</b></p><p class="muted" style="margin:0">"${md(c.oneliner)}"</p>`;
   $("#fa").hidden = true; $("#fshow").textContent = "Reveal"; $("#fn").textContent = `Card ${fi + 1} of ${deck.length}`;
 };
 const resetDeck = () => { deck = visible(); fi = 0; renderCard(); };

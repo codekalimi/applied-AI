@@ -184,3 +184,113 @@ window.CONCEPTS = [
  hook: "Like the chaiwala: \"ek chai\" or \"one tea\", same order, so pour from the pot that's already boiling."
 }
 ];
+
+/* Analogy pictures (drawn with shared/illustrations.js). Kept in this file so the course-level page gets them too. */
+{
+const P = {
+ "tool-calling": {
+  alt: "A customer orders from a menu, a waiter carries the order to the kitchen, the kitchen cooks, and the dish comes back to the customer.",
+  key: [["Customer", "the LLM: only chooses and describes the order"], ["Menu", "the list of tools and descriptions sent with the prompt"], ["Order", "the tool call: tool name and arguments"], ["Waiter", "your code: validates and runs the call"], ["Kitchen", "the real API or database"], ["Dish", "the tool result sent back to the model"]],
+  draw: I => [
+   I.bubble(20, 28, 180, 52, ["One paneer tikka,", "less spicy"]),
+   I.person(80, 170, {c: "sky", label: "Customer"}), I.tag(80, 262, "LLM"),
+   I.box(128, 190, 70, 56, "Menu", {titleY: 18}), I.text(163, 228, ["tools +", "descriptions"], {size: 10.5, cls: "t soft", lh: 12}),
+   I.arrow(112, 158, 262, 158, {accent: true, label: "order (tool call)"}),
+   I.person(300, 170, {c: "orange", label: "Waiter"}), I.tag(300, 262, "your code"),
+   I.arrow(336, 158, 426, 158, {label: "runs it"}),
+   I.box(430, 92, 150, 150, "Kitchen"), I.person(505, 182, {c: "ink"}), I.tag(505, 262, "API / database", {w: 130}),
+   I.arrow(470, 88, 212, 58, {curve: [340, 8], dash: true, label: "dish = result", lx: 340, ly: 34})
+  ]},
+ "tool-descriptions": {
+  alt: "Left shelf: three jars all labelled masala, and the helper is confused. Right shelf: jars with clear labels, and the helper picks the right one.",
+  key: [["Jar", "a tool"], ["Label on the jar", "the tool's name, description and parameters, which is all the model reads"], ["Helper picking a jar", "the model choosing which tool to call"], ["Identical vague labels", "similar tools with unclear descriptions lead to wrong picks"]],
+  draw: I => [
+   I.box(20, 20, 270, 260, "Before: vague labels"),
+   I.jar(80, 150, "masala"), I.jar(155, 150, "masala"), I.jar(230, 150, "masala"),
+   I.text(155, 212, "Which one?", {size: 15, cls: "t soft"}), I.cross(155, 246),
+   I.box(310, 20, 270, 260, "After: clear labels", {accent: true}),
+   I.jar(370, 150, ["Chaat", "masala", "tangy"], {hl: true}), I.jar(445, 150, ["Garam", "masala", "curries"]), I.jar(520, 150, ["Haldi", "for colour"]),
+   I.tick(370, 196), I.tag(445, 246, "label = tool description", {w: 190})
+  ]},
+ "hybrid-search": {
+  alt: "Left: an announcement calls the friend's exact name. Right: someone scans the crowd for a tall man in a red jacket. Both lead to finding the friend.",
+  key: [["Announcing the exact name", "keyword search (BM25): perfect for exact words, codes and IDs"], ["Looking for the red jacket", "vector search: finds things by meaning or likeness"], ["Doing both, then meeting in the middle", "hybrid search: both result lists are merged (for example with RRF)"]],
+  draw: I => [
+   I.speaker(38, 78), I.bubble(84, 42, 196, 56, ["\"Rahul Sharma, please", "come to gate 3\""]),
+   I.tag(150, 138, "exact name = BM25", {w: 160}),
+   I.bubble(318, 22, 250, 44, "\"tall, red jacket, backpack\""),
+   I.person(390, 140, {c: "soft"}), I.person(450, 140, {c: "orange"}), I.person(510, 140, {c: "soft"}), I.lens(540, 100),
+   I.tag(450, 200, "looks like = vectors", {w: 160}),
+   I.arrow(150, 152, 262, 236, {accent: true}), I.arrow(450, 214, 340, 236, {accent: true}),
+   I.box(205, 238, 190, 48, null, {accent: true}), I.text(300, 262, "Found him = hybrid", {size: 16, weight: 600})
+  ]},
+ "rrf": {
+  alt: "Three commentators rank players differently. Points are given only by position. Player A, near the top of every list, wins over player D, who is first in only one list.",
+  key: [["Each commentator's list", "a ranked result list from one retriever (BM25, vectors or a query variant)"], ["Points by position only", "RRF: add 1/(k + rank) from every list; raw scores are ignored"], ["Trophy for A", "the document several lists agree on rises to the top"], ["D, first in only one list", "one retriever's favourite doesn't win on its own"]],
+  draw: I => [
+   ...[["Commentator 1", ["1. Player D", "2. Player A", "3. Player B"]], ["Commentator 2", ["1. Player A", "2. Player B", "3. Player C"]], ["Commentator 3", ["1. Player C", "2. Player A", "3. Player B"]]].map(([h, items], i) => [
+     I.box(20 + i * 135, 30, 120, 150, h, {size: 13}),
+     ...items.map((it, j) => I.text(36 + i * 135, 72 + j * 34, it, {size: 14, anchor: "start", weight: it.includes("Player A") ? 700 : null})),
+     I.arrow(80 + i * 135, 184, 470, 232, {accent: i === 1})
+   ]),
+   I.box(430, 30, 150, 160, "Points by place", {accent: true, size: 13}),
+   I.text(446, 72, "A  2nd+1st+2nd", {size: 13, anchor: "start", weight: 700}), I.text(446, 100, "B  3rd+2nd+3rd", {size: 13, anchor: "start"}), I.text(446, 128, "C  1st+3rd", {size: 13, anchor: "start"}), I.text(446, 156, "D  1st only", {size: 13, anchor: "start"}),
+   I.trophy(505, 255), I.tag(300, 262, "points = 1 / (k + rank)", {w: 190})
+  ]},
+ "metadata-filtering": {
+  alt: "A shopping filter panel with Women, Size M, Under 1,000 rupees and In stock ticked; a big grid of grey products shrinks to three matching items.",
+  key: [["Ticked filters", "metadata filters: tenant, user permissions, version, language, date"], ["Big grey grid", "every chunk in the index"], ["Three bright items", "the only chunks similarity search is allowed to return"], ["Browsing what's left", "the similarity search itself"]],
+  draw: I => [
+   I.box(20, 30, 190, 240, "Filters", {accent: true}),
+   ...["Women", "Size M", "Under ₹1,000", "In stock"].map((l, i) => [I.check(40, 80 + i * 40, true), I.text(68, 80 + i * 40, l, {size: 15, anchor: "start"})]),
+   I.tag(115, 248, "hard rules first", {w: 140}),
+   ...Array.from({length: 16}, (_, k) => `<rect x="${236 + (k % 4) * 38}" y="${52 + Math.floor(k / 4) * 46}" width="28" height="36" rx="5" class="box-d"/>`),
+   I.text(310, 252, "all products", {size: 13, cls: "t soft"}),
+   I.arrow(398, 150, 438, 150, {accent: true}),
+   ...[0, 1, 2].map(i => `<rect x="${448 + i * 46}" y="128" width="36" height="46" rx="6" class="box-o"/>`), I.tick(540, 120),
+   I.text(500, 200, "only matches", {size: 13, cls: "t soft"}), I.tag(500, 248, "then browse = similarity", {w: 176})
+  ]},
+ "reranker": {
+  alt: "A pile of 500 CVs is quickly screened by HR to a shortlist of 20; the hiring manager interviews each carefully and picks the top 3.",
+  key: [["Pile of 500 CVs", "every chunk that could match"], ["HR's quick screen", "fast first search (bi-encoder / hybrid): good recall, rough order"], ["Shortlist of 20", "the top-k candidates passed to the reranker"], ["Manager's interview", "the reranker (cross-encoder) reading question and chunk together"], ["Top 3", "the chunks finally sent to the LLM"]],
+  draw: I => [
+   I.text(300, 36, "Shortlist fast, then interview carefully", {size: 17, weight: 600}),
+   I.stack(26, 120, 5), I.text(62, 192, "500 CVs", {size: 14, weight: 600}),
+   I.arrow(96, 130, 148, 130),
+   I.person(180, 140, {c: "sky", label: "HR: quick scan"}), I.tag(180, 240, "fast search", {w: 110}),
+   I.arrow(208, 130, 256, 130, {label: "20"}),
+   I.stack(264, 120, 3), I.text(290, 192, "shortlist", {size: 14, weight: 600}),
+   I.arrow(322, 130, 380, 130),
+   I.person(412, 140, {c: "orange", label: "Manager: interviews"}), I.tag(412, 240, "reranker", {w: 100}),
+   I.arrow(442, 130, 488, 130, {accent: true}),
+   I.doc(496, 106, {hl: true}), I.doc(530, 106, {hl: true}), I.doc(562, 106, {hl: true}),
+   I.text(546, 180, ["Top 3", "→ LLM"], {size: 14, weight: 600})
+  ]},
+ "hyde": {
+  alt: "Someone types 'something light for dinner' on a phone. The app first imagines soup, idli and khichdi, then finds dishes like those on real menus.",
+  key: [["Typing 'something light for dinner'", "the user's short, casual question"], ["The imagined list", "the LLM's fake (hypothetical) answer, which gets embedded instead of the question"], ["Highlighted dishes on the menu", "real documents found by searching with the guess; the guess is then thrown away"]],
+  draw: I => [
+   I.box(18, 96, 116, 92, "Search", {size: 12.5, titleY: 16}), I.text(76, 146, ["\"something", "light for", "dinner\""], {size: 13.5, lh: 16}),
+   I.arrow(136, 120, 150, 100), I.text(98, 76, "1. guess first", {size: 13, cls: "t soft"}),
+   I.cloud(250, 82, 210, 78, ["Imagined answer:", "soup · idli · khichdi"]),
+   I.tag(250, 178, "guess = hypothetical answer", {w: 210}),
+   I.arrow(358, 92, 396, 112, {accent: true}),
+   I.text(250, 214, "2. search menus with the guess", {size: 13, cls: "t soft"}),
+   I.box(400, 26, 180, 250, "Menu"),
+   ...[["Tomato Soup", true], ["Butter Chicken", false], ["Idli Sambar", true], ["Chole Bhature", false], ["Khichdi", true]].map(([d, hl], i) => [hl ? `<rect x="414" y="${58 + i * 40}" width="152" height="30" rx="8" class="box-o"/>` : "", I.text(426, 73 + i * 40, d, {size: 14, anchor: "start", weight: hl ? 600 : null})]),
+   I.tag(250, 262, "real dishes = real documents", {w: 210, soft: true})
+  ]},
+ "semantic-caching": {
+  alt: "Three customers ask for tea in different words and are all served from the pot already boiling; a fourth customer asks for coffee, which has to be made fresh.",
+  key: [["Different words for the same order", "different phrasings of the same question"], ["Pot already boiling", "the semantic cache: saved answers matched by meaning (embeddings)"], ["Pouring instantly", "cache hit: similarity above the threshold, no LLM call"], ["'One coffee'", "different meaning: cache miss, so call the LLM and save the new answer"]],
+  draw: I => [
+   ...[["Ek chai dena", 62], ["One tea please", 142], ["Bhaiya, chai", 222]].map(([t, y]) => [I.person(36, y + 10, {c: "sky"}), I.bubble(66, y - 24, 132, 40, t), I.arrow(204, y - 4, 262, 140 + (y - 142) / 4, {accent: true})]),
+   I.pot(304, 168), I.text(304, 202, "already boiling", {size: 13, cls: "t soft"}), I.tag(304, 232, "cache = saved answers", {w: 170}),
+   I.arrow(350, 140, 440, 108), I.text(380, 100, "same meaning", {size: 13, cls: "t soft"}),
+   I.cup(466, 104), I.cup(500, 104), I.cup(534, 104), I.tick(572, 96),
+   I.text(512, 140, "served in a second", {size: 13, cls: "t soft"}),
+   I.box(404, 176, 176, 92, null, {dim: true}), I.text(492, 198, "\"One coffee\"", {size: 15, weight: 600}), I.text(492, 230, ["different order:", "make fresh = call LLM"], {size: 12.5, cls: "t soft", lh: 15})
+  ]}
+};
+window.CONCEPTS.forEach(c => { if (P[c.id]) c.picture = P[c.id]; });
+}

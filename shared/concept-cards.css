@@ -110,3 +110,37 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--soft);fo
 .chipgroup{margin:10px 0 2px;font:600 12.5px Inter,sans-serif;color:var(--soft);text-transform:uppercase;letter-spacing:.05em}
 @media(max-width:900px){.chipgroup{width:100%}}
 select.search{appearance:auto}
+/* analogy pictures (shared/illustrations.js) */
+.pic{margin:12px 0 4px}
+.ill{width:100%;height:auto;display:block;border-radius:14px}
+.ill .bg{fill:light-dark(#ffffff,#0f1e33)}
+.ill .t{fill:var(--ink);font-family:Inter,system-ui,sans-serif}
+.ill .t.soft{fill:var(--soft)}
+.ill .t.on-o{fill:#ffffff}
+.ill .f-sky{fill:#4fb3e8}.ill .f-orange{fill:#ff7a1a}.ill .f-ink{fill:var(--ink)}.ill .f-soft{fill:var(--soft)}.ill .f-panel{fill:var(--panel2)}
+.ill .f-good{fill:#1f9d55}.ill .f-bad{fill:#d9534f}
+.ill .box{fill:var(--panel);stroke:var(--line);stroke-width:2}
+.ill .box-o{fill:var(--cream);stroke:#ff7a1a;stroke-width:2.5}
+.ill .box-d{fill:var(--panel2);stroke:var(--line);stroke-width:1.5;opacity:.6}
+.ill .bub{fill:var(--panel2);stroke:var(--line);stroke-width:1.5}
+.ill .bub-o{fill:var(--cream);stroke:#ff7a1a;stroke-width:2}
+.ill .tag{fill:#ff7a1a}.ill .tag-s{fill:var(--panel2);stroke:var(--line)}
+.ill .ar{stroke:var(--ink);stroke-width:2.2;fill:none}.ill .ar-o{stroke:#ff7a1a;stroke-width:2.6;fill:none}
+.ill .ahd{fill:var(--ink)}.ill .aho{fill:#ff7a1a}
+.ill .dash{stroke-dasharray:6 5}
+.ill .thick{stroke:var(--ink);stroke-width:4;stroke-linecap:round;fill:none}
+.ill .thin{stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
+.ill .nofill{fill:none}
+.ill .steam{stroke:var(--soft);stroke-width:2.5;fill:none;stroke-linecap:round;opacity:.8}
+.ill .ln{stroke:var(--soft);stroke-width:2}
+.ill .tickmark{stroke:#fff;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ill .lensc{fill:none;stroke:var(--ink);stroke-width:4}
+.pickey{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:4px 12px;margin:10px 0 0;font-size:15px;align-items:baseline}
+@media(max-width:600px){.pickey{grid-template-columns:minmax(0,1fr);gap:0}.pickey dd{margin:0 0 8px}}
+.pickey dt{font-weight:600}
+.pickey dt::after{content:" →";color:var(--orangeink)}
+.pickey dd{margin:0}
+.card .cardpic{max-width:420px}
+/* phones: keep picture text readable; swipe sideways to see the whole scene */
+.pic .swipe{display:none;font-size:13px;color:var(--soft);margin:4px 0 0}
+@media(max-width:600px){.pic{overflow-x:auto;-webkit-overflow-scrolling:touch}.pic .ill{min-width:540px}.pic .swipe{display:block}}
