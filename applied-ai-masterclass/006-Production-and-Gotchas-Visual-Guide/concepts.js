@@ -133,3 +133,91 @@ window.CONCEPTS = [
  hook: "Dosa at the counter, thali served item by item, a token number, or wedding catering."
 }
 ];
+
+/* Analogy pictures (drawn with shared/illustrations.js). */
+{
+const P = {
+ "graceful-degradation": {
+  alt: "During a power cut the inverter keeps the fans and lights running while the AC and geyser wait, so the house keeps working in a reduced mode.",
+  key: [["Main power supply", "your primary LLM provider"], ["Power cut", "an outage, rate limit or slow responses"], ["Inverter keeping fans and lights on", "fallbacks: a smaller model, cached or rule-based answers, a human handoff"], ["AC and geyser waiting", "non-essential or complex features paused or queued"]],
+  draw: I => [
+   I.box(18, 30, 150, 90, "Main power"), I.cross(93, 92), I.text(93, 140, "power cut = outage", {size: 13, cls: "t soft"}),
+   I.box(18, 170, 150, 90, "Inverter", {accent: true}), I.text(93, 228, "kicks in", {size: 13}),
+   I.arrow(172, 214, 226, 180, {accent: true}),
+   I.box(230, 30, 352, 240, "House keeps working"),
+   ...[["Fans", 1], ["Lights", 1], ["AC", 0], ["Geyser", 0]].map(([n, on], i) => [I.text(260, 80 + i * 44, n, {size: 15, anchor: "start", weight: 600}), on ? I.tick(350, 80 + i * 44) : I.text(350, 80 + i * 44, "waits", {size: 13, cls: "t soft"})]),
+   I.tag(480, 100, "essentials = fallbacks", {w: 170}), I.tag(480, 190, "extras = queued", {w: 140, soft: true})
+  ]},
+ "prompt-caching": {
+  alt: "A dhaba cooks one big pot of base gravy in the morning; each order only adds its final ingredient, so plates are ready fast.",
+  key: [["Morning pot of base gravy", "the cached prompt prefix: system prompt, tool schemas, long documents"], ["Paneer, chicken or dal added per order", "the variable part: the user's message, placed last"], ["Plates ready fast", "cheaper and faster calls; the answer is still freshly generated"], ["Changing the base recipe", "any change to the prefix breaks the cache"]],
+  draw: I => [
+   I.pot(120, 170), I.text(120, 206, "base gravy, made once", {size: 13, cls: "t soft"}), I.tag(120, 244, "cached prefix", {w: 120}),
+   ...[["+ paneer", 70], ["+ chicken", 150], ["+ dal", 230]].map(([t, y]) => [I.arrow(176, 150, 296, y, {accent: true}), I.box(300, y - 26, 130, 52, null), I.text(365, y, t, {size: 15, weight: 600})]),
+   I.text(500, 120, ["each order adds", "only its own part"], {size: 13, cls: "t soft"}),
+   I.tag(500, 170, "your message", {w: 120, soft: true}),
+   I.text(300, 284, "Stable stuff first, changing stuff last", {size: 14, weight: 600})
+  ]},
+ "otel-tracing": {
+  alt: "A courier tracking page shows each hop of a parcel: picked up, Delhi hub, Mumbai hub where it was stuck for two days, out for delivery.",
+  key: [["Whole parcel journey", "a trace: one user request"], ["Each hop", "a span: one LLM call, tool call or retrieval"], ["Stuck at Mumbai hub for 2 days", "the slow or failing step, easy to spot"], ["Same tracking format for every courier", "OpenTelemetry: vendor-neutral, works with any tracing backend"]],
+  draw: I => [
+   `<path d="M60 150 H540" class="thick"/>`,
+   ...[["Picked up", "user question", 60], ["Delhi hub", "retrieval", 220], ["Mumbai hub", "LLM call", 380], ["Delivered", "answer", 540]].map(([h, sub, x], i) => [
+     `<circle cx="${x}" cy="150" r="12" class="${i === 2 ? "f-orange" : "f-sky"}"/>`,
+     I.text(x, 108, h, {size: 14, weight: 600}), I.text(x, 186, sub, {size: 13, cls: "t soft"})
+   ]),
+   I.box(300, 206, 160, 56, null, {accent: true}), I.text(380, 226, "stuck 2 days", {size: 14, weight: 600}), I.text(380, 248, "= the slow span", {size: 12.5, cls: "t soft"}),
+   I.tag(160, 40, "whole journey = trace", {w: 170}), I.tag(420, 40, "each hop = span", {w: 140})
+  ]},
+ "cost-attribution": {
+  alt: "A shared flat's single electricity bill of 6,000 rupees causes arguments; separate meters per room show that one room's AC runs all night.",
+  key: [["One shared bill", "a single LLM invoice with no detail"], ["A meter per room", "tags on every call: user or tenant, feature, step"], ["Room 3's AC all night", "the expensive feature or runaway loop you can now see"], ["Fair split and caps", "budgets, alerts and pricing per feature or customer"]],
+  draw: I => [
+   I.box(18, 60, 170, 150, "One bill"), I.text(103, 130, "₹6,000", {size: 26, weight: 700}), I.text(103, 168, "whose is it?", {size: 13, cls: "t soft"}),
+   I.arrow(192, 136, 236, 136, {accent: true}), I.text(214, 112, "meter it", {size: 13, cls: "t soft"}),
+   ...[["Room 1", 0.18, "₹900"], ["Room 2", 0.22, "₹1,100"], ["Room 3 (AC all night)", 0.62, "₹3,700"], ["Kitchen", 0.06, "₹300"]].map(([n, pct, v], i) => [
+     I.text(250, 60 + i * 46, n, {size: 13.5, anchor: "start", weight: i === 2 ? 700 : null}),
+     `<rect x="250" y="${70 + i * 46}" width="250" height="12" rx="6" class="f-panel"/><rect x="250" y="${70 + i * 46}" width="${250 * pct}" height="12" rx="6" class="${i === 2 ? "f-orange" : "f-sky"}"/>`,
+     I.text(540, 76 + i * 46, v, {size: 13.5})
+   ]),
+   I.tag(375, 262, "tag every call: user, feature, step", {w: 260})
+  ]},
+ "workflow-engine": {
+  alt: "You give your assistant one sentence; they turn it into a checklist and tick items off; when the email server is down they retry only the email step instead of redoing everything.",
+  key: [["One sentence from you", "a plain-English automation request"], ["Assistant's checklist", "the request compiled into ordered, tool-backed steps"], ["Ticks on the list", "per-step checkpoints saved in a table"], ["Retrying only the email", "resume from the failed step; side effects stay idempotent"]],
+  draw: I => [
+   I.person(54, 150, {c: "sky", label: "You"}), I.bubble(14, 30, 200, 60, ["\"Every Monday, email", "me last week's sales\""], {size: 13}),
+   I.arrow(96, 150, 196, 150, {accent: true}),
+   I.person(240, 160, {c: "orange", label: "Assistant"}),
+   I.box(320, 24, 262, 252, "Checklist", {accent: true}),
+   ...[["Export sales", "done"], ["Group by region", "done"], ["Write summary", "done"], ["Send email", "retry"]].map(([t, st], i) => [I.check(340, 74 + i * 46, st === "done"), I.text(368, 74 + i * 46, t, {size: 14.5, anchor: "start"}), st === "retry" ? I.text(530, 74 + i * 46, "↻ retry", {size: 13, weight: 600}) : ""]),
+   I.text(451, 256, "server down? redo only this step", {size: 12.5, cls: "t soft"})
+  ]},
+ "gotchas": {
+  alt: "After a signal failure every driver honks and pushes forward at once, making the jam worse; with a traffic cop letting lanes go in turns, it clears.",
+  key: [["Everyone honking and pushing at once", "a retry storm: all clients retrying together during an outage"], ["Traffic cop letting lanes go in turns", "exponential backoff with jitter, retry budgets, circuit breakers"], ["Signal failure", "the provider outage or slowdown that started it"]],
+  draw: I => [
+   I.box(18, 24, 270, 252, "Without a plan"),
+   ...[0, 1, 2].map(r => [0, 1, 2, 3].map(c => `<rect x="${40 + c * 58}" y="${70 + r * 46}" width="44" height="28" rx="6" class="f-sky"/>`)).flat(),
+   I.text(153, 228, "all retry at once", {size: 14, weight: 600}), I.text(153, 252, "→ jam gets worse", {size: 13, cls: "t soft"}),
+   I.box(312, 24, 270, 252, "With backoff + jitter", {accent: true}),
+   ...[0, 1, 2].map(r => `<rect x="${330 + r * 56}" y="${70 + r * 46}" width="44" height="28" rx="6" class="f-sky"/>`),
+   I.person(540, 96, {c: "orange"}), I.text(540, 146, "traffic cop", {size: 13, cls: "t soft"}),
+   I.text(447, 228, "wait 1s, 2s, 4s + random", {size: 14, weight: 600}), I.text(447, 252, "→ clears quickly", {size: 13, cls: "t soft"})
+  ]},
+ "sync-async-batch": {
+  alt: "Four ways a restaurant serves food: a dosa counter where you wait, a thali served item by item, a token number for later, and wedding catering cooked in bulk.",
+  key: [["Dosa counter, you wait", "sync: a quick blocking reply"], ["Thali served item by item", "streaming: words appear as they're generated"], ["Token number, called later", "async job: runs in the background, notifies when done"], ["Wedding catering", "batch API: large, non-urgent, often cheaper"]],
+  draw: I => [
+   ...[["Dosa counter", "you wait", "sync"], ["Thali, item by item", "start eating now", "streaming"], ["Token number", "called when ready", "async job"], ["Wedding catering", "bulk, tomorrow", "batch"]].map(([h, sub, tag], i) => [
+     I.box(18 + i * 144, 40, 132, 150, null, {accent: i === 1}),
+     I.text(84 + i * 144, 74, h, {size: 13.5, weight: 600}), I.text(84 + i * 144, 104, sub, {size: 12.5, cls: "t soft"}),
+     i === 0 ? I.cup(84, 152) : i === 1 ? [I.cup(196, 152), I.cup(228, 152), I.cup(260, 152)].join("") : i === 2 ? I.text(372, 152, "#42", {size: 26, weight: 700}) : I.stack(486, 166, 4, {w: 40, h: 30}),
+     I.tag(84 + i * 144, 230, tag, {w: 110})
+   ]),
+   I.text(300, 276, "Pick by how long the person is willing to wait", {size: 14, weight: 600})
+  ]}
+};
+window.CONCEPTS.forEach(c => { if (P[c.id]) c.picture = P[c.id]; });
+}
