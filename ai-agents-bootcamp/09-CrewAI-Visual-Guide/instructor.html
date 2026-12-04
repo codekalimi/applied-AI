@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reliable Crews: Contracts, Checks and Model Routing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* VOICE a teacher's notebook: direct, first person, one idea at a time
+   IDEA make the outreach crew reliable rung by rung: contracts, real checks, humans, evals, routing
+   PICTURE the stack of practices added rung by rung, plus a model-routing cost calculator
+   COLOUR same sky / ink / orange system as the rest of the course
+   TYPE Outfit 600 + Inter
+   LAYOUT ladder rail left + growing stack right on laptop; stacked on phone */
+.ctx{display:grid;gap:8px}
+.ctxrow{display:grid;grid-template-columns:9em minmax(0,1fr) 7em;gap:10px;align-items:center;font-size:14px}
+.ctxrow .t{height:22px;background:var(--panel);border-radius:5px;overflow:hidden}
+.ctxrow .t i{display:block;height:100%;background:var(--sky);transition:width .4s}
+.ctxrow .t i.o{background:var(--orange)}
+.ctxrow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:600px){.ctxrow{grid-template-columns:6.5em minmax(0,1fr) 6.5em}}
+.kv dd,.complaint{overflow-wrap:anywhere}
+.ladder{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,3vw,32px);background:var(--bg);color:var(--ink);border-radius:16px;padding:clamp(14px,2.4vw,26px)}
+.rungs{display:grid;gap:6px;align-content:start}
+.rung{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:8px;align-items:center;text-align:left;background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-height:48px;font:600 15px Inter,sans-serif;cursor:pointer}
+.rung .lv{font:600 14px Outfit,Inter,sans-serif;color:var(--soft)}
+.rung.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.rung.on .lv{color:var(--orangeink)}
+.rung.done{border-color:var(--sky)}
+.pipe{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.chip{border:1.5px dashed var(--line);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--soft);transition:all .35s}
+.chip.act{border-style:solid;border-color:var(--sky);color:var(--ink);background:light-dark(#e6f4fc,#0f2c44)}
+.chip.new{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f);color:var(--ink);font-weight:600}
+.complaint{font:600 clamp(20px,2.4vw,26px)/1.25 Outfit,Inter,sans-serif;margin:0 0 12px}
+.complaint::before{content:"\201C";color:var(--orange)}
+.complaint::after{content:"\201D";color:var(--orange)}
+.kv{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 14px;font-size:15px}
+.kv dt{font-weight:600;color:var(--soft)}
+.kv dd{margin:0}
+.meter{height:10px;background:var(--panel);border-radius:99px;overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--orange);border-radius:99px;transition:width .5s}
+@media(max-width:860px){.ladder{grid-template-columns:minmax(0,1fr)}.rungs{grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr))}}
+.rolecard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.rolecard{grid-template-columns:minmax(0,1fr)}}
+.week{border-left:4px solid var(--sky);padding:4px 0 4px 16px;margin-bottom:16px}
+.week h4{margin-bottom:4px}
+.big2{font:600 clamp(26px,3.2vw,36px)/1.1 Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timeline{display:grid;gap:8px}
+.tl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:8px}
+.tl b{font:600 18px Outfit,Inter,sans-serif;color:var(--orangeink);white-space:nowrap}
+.q5{display:grid;gap:4px}
+.rec{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.rec span{border:1.5px solid var(--orange);border-radius:99px;padding:6px 12px;font-weight:600;font-size:14px;background:light-dark(#fff4ec,#2a1a0f)}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">How I'd teach it</span>
+  <nav class="nav" id="nav">
+    <a href="../index.html">Bootcamp</a><a href="index.html">Lesson notes</a><a href="#ladder">The ladder</a><a href="#principles">First principles</a><a href="#levels">Level by level</a><a href="#chooser">Which tool?</a><a href="#calc">Model routing</a><a href="#debug">Pitfalls</a><a href="#roles">By role</a><a href="#beyond">Beyond the lecture</a><a href="#script">Interview script</a><a href="#plan">Homework</a><a href="#drill">Drills</a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="ladder">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>Every CrewAI abstraction is a prompt in disguise. Learn what it writes for you, then make it reliable.</h1>
+    <p class="lead" style="margin-top:14px">The lecture shows how quickly you can stand up a crew. I'd teach the next part: <b>output contracts</b> instead of vague expected outputs, <b>real</b> tools and checks instead of stubs, a <b>human</b> before anything is sent, the <b>right-sized model</b> for each agent, and knowing when a prototype should <b>graduate</b> to Flows or LangGraph.</p>
+   </div>
+   <div class="box">
+    <h4>The habit to memorize</h4>
+    <p style="font-size:18px">For every task, write <b>expected_output as a contract</b>: exact format, count, length, required fields. Then <b>check</b> it in code.</p>
+    <p class="small muted">"A series of drafts" gave students 1 to 3 emails. A contract gives you exactly what downstream code expects.</p>
+   </div>
+  </div>
+  <div class="ladder">
+   <div class="rungs" id="rungs" role="tablist" aria-label="Levels"></div>
+   <div>
+    <div class="small muted" id="lvTitle"></div>
+    <p class="complaint" id="lvComplaint"></p>
+    <div class="pipe" id="pipe"></div>
+    <dl class="kv" id="lvKv"></dl>
+    <div class="grid2" style="margin-top:14px">
+     <div><span class="small muted">Reliability</span><div class="meter"><i id="mQ"></i></div></div>
+     <div><span class="small muted">Engineering effort</span><div class="meter"><i id="mC" style="background:var(--sky)"></i></div></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button id="lvPrev" class="ghost">Previous rung</button><button id="lvNext">Make it reliable →</button></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band" id="principles">
+ <div class="wrap">
+  <p class="part">Lesson zero · First principles</p>
+  <h2>Four ideas behind every role-based multi-agent framework</h2>
+  <div class="grid2" style="margin-top:16px">
+   <div class="card"><h4>1. Role, goal and backstory are prompt engineering</h4><p>They shape the system prompt. A clear role and goal help; a long, flowery backstory mostly adds tokens. Write them like a crisp job brief.</p></div>
+   <div class="card"><h4>2. Hand-offs are text</h4><p>The writer sees the planner's output as text in its prompt. If that text is messy or missing a field, everything downstream degrades. Structured outputs (Pydantic) make hand-offs reliable.</p></div>
+   <div class="card"><h4>3. Each agent is a separate cost centre</h4><p>Every agent runs its own ReAct loop with its own LLM calls. Three agents ≈ three times the calls of one prompt. Choose models per agent: small for narrow work, large where reasoning matters.</p></div>
+   <div class="card"><h4>4. Easy to start ≠ easy to control</h4><p>High-level frameworks hide the loop, the retry policy and the prompt templates. That's perfect for demos; for production you need visibility (traces), contracts and sometimes a lower-level framework.</p></div>
+  </div>
+  <div class="two even" style="margin-top:16px">
+   <div class="analogy"><h4>My analogy: freelancers and a project brief</h4><p>Hiring three freelancers with lovely bios (backstories) doesn't guarantee good work. What works is a <b>brief with acceptance criteria</b>: "deliver exactly 3 email drafts, under 150 words, each with a subject line and one fact about the client, sourced". You <b>check the deliverable</b> before paying, and a manager signs off before anything goes to a client.</p></div>
+   <div class="say"><h4>What I'd make you do</h4><p>Turn on verbose output and copy the <b>full prompt</b> one agent receives. Count how much of it is your text and how much is CrewAI's template. Then cut your backstory in half and compare results. Most students find no quality loss, and fewer tokens.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="levels">
+ <div class="wrap">
+  <p class="part">Level by level</p>
+  <h2>Each rung: the problem, the fix, and what it costs</h2>
+  <div id="levelCards" style="margin-top:18px"></div>
+ </div>
+</section>
+
+<section class="band" id="chooser">
+ <div class="wrap">
+  <p class="part">Decision tool</p>
+  <h2>CrewAI, LangGraph, n8n, or just one good prompt?</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="demo"><div class="q5" id="q5"></div></div>
+   <div>
+    <h3 style="margin-top:0">Recommended</h3>
+    <div class="rec" id="recChips"></div>
+    <div class="answer" id="recWhy"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="calc">
+ <div class="wrap">
+  <p class="part">The model-routing calculator</p>
+  <h2>The SLM paper in numbers: which agents really need a large model?</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="demo">
+    <label class="field"><span>Agents in the crew: <b id="aV">3</b></span><input type="range" id="a" min="1" max="10" value="3"></label>
+    <label class="field"><span>LLM calls per agent per run: <b id="cV">4</b></span><input type="range" id="c" min="1" max="20" value="4"></label>
+    <label class="field"><span>Tokens per call (in + out): <b id="tV">3000</b></span><input type="range" id="t" min="500" max="20000" step="500" value="3000"></label>
+    <label class="field"><span>Agents moved to a small model: <b id="sV">2</b></span><input type="range" id="s" min="0" max="3" value="2"></label>
+    <label class="field"><span>Runs per day: <b id="rV">500</b></span><input type="range" id="r" min="10" max="20000" step="10" value="500"></label>
+   </div>
+   <div>
+    <div class="ctx" id="calcOut"></div>
+    <div class="answer" id="calcMsg"></div>
+    <p class="note">Illustrative blended prices: large model $5 per million tokens, small model $0.30 per million. Real prices vary widely; plug in your own. Quality must be checked per agent before switching.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="debug">
+ <div class="wrap">
+  <p class="part">CrewAI pitfalls</p>
+  <h2>What goes wrong in crews, and how to fix it</h2>
+  <div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead><tbody id="dbgRows"></tbody></table></div>
+ </div>
+</section>
+
+<section class="band alt" id="roles">
+ <div class="wrap">
+  <p class="part">Which job are you aiming for?</p>
+  <h2>Same lecture, three different jobs</h2>
+  <div class="seg" id="roleSeg" role="group" aria-label="Role" style="margin:14px 0 16px"><button data-r="0" class="on">Applied AI Engineer</button><button data-r="1">AI Architect</button><button data-r="2">AI Infrastructure Engineer</button></div>
+  <div class="rolecard" id="roleBody"></div>
+ </div>
+</section>
+
+<section class="band" id="beyond">
+ <div class="wrap">
+  <p class="part">What I'd add to the lecture</p>
+  <h2>Ten things to know before putting a crew in front of customers</h2>
+  <div class="grid2" id="beyondCards" style="margin-top:16px"></div>
+ </div>
+</section>
+
+<section class="band alt" id="script">
+ <div class="wrap">
+  <p class="part">Interview script</p>
+  <h2>45 minutes: "Design an AI outbound-sales system that researches 1,000 leads a week and drafts personalised emails."</h2>
+  <p class="lead">The lecture's outreach crew at scale. Strong answers cover accuracy about real people and companies, consent and compliance, and humans in the loop.</p>
+  <div class="two" style="margin-top:16px">
+   <div class="timeline" id="tl"></div>
+   <div>
+    <div class="card good" style="margin-bottom:14px"><h4>Phrases that signal seniority</h4><ul class="clean">
+     <li>"Every personal claim in an email must cite a source URL; a checker rejects unsupported claims."</li>
+     <li>"Nothing is sent without human approval in v1; we measure edit rate before automating more."</li>
+     <li>"Consent, opt-out and email-law compliance are built into the pipeline, not left to the prompt."</li>
+     <li>"Research agent on a small model, writer on a larger one: cost per lead is a tracked metric."</li>
+     <li>"Prototype in CrewAI, move to Flows/LangGraph once the steps are stable."</li>
+    </ul></div>
+    <div class="card bad"><h4>Traps candidates fall into</h4><ul class="clean">
+     <li>Auto-sending AI emails at scale.</li>
+     <li>Trusting scraped "facts" about a person without verification.</li>
+     <li>A sentiment "check" that always returns positive.</li>
+     <li>Ignoring unsubscribe and data-protection rules.</li>
+     <li>No metric for whether emails actually work (replies, meetings).</li>
+    </ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="plan">
+ <div class="wrap">
+  <p class="part">Your homework, as I'd assign it</p>
+  <h2>This week: from "it ran" to "it's reliable"</h2>
+  <div class="two even" style="margin-top:16px">
+   <div id="weeks"></div>
+   <div>
+    <div class="card" style="margin-bottom:14px"><h4>What to show at the end</h4><ul class="clean">
+     <li>A Pydantic output model for each task and a validator that rejects bad outputs.</li>
+     <li>A real sentiment/tone check (LLM or classifier) replacing the stub.</li>
+     <li>A comparison: all-large vs mixed small/large models: quality and cost on 10 runs.</li>
+     <li>The same pipeline sketched in LangGraph: state, nodes, edges.</li>
+    </ul></div>
+    <div class="say"><h4>Why it matters</h4><p>"I built a crew" is common. "I made a crew's outputs contract-checked and cut its cost 60% with model routing without losing quality" is an engineering story.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="drill">
+ <div class="wrap">
+  <p class="part">Drills</p>
+  <h2>Scenario questions: crew design under real constraints</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="flash">
+    <div class="fc"><div class="q" id="dQ"></div><div class="a" id="dA" hidden></div></div>
+    <div class="row"><button id="dShow">Reveal my answer</button><button id="dNext" class="ghost">Next scenario</button><span class="small muted" id="dN"></span></div>
+   </div>
+   <div class="card"><h4>How to practise</h4><ol class="steps"><li>Name the agents and tasks in one breath.</li><li>State the <b>output contract</b> of the risky task.</li><li>Say where a human or a check sits.</li></ol></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><p><b>Companion page.</b> The <a href="index.html">lesson notes</a> follow Lecture 09 of the Vizuara AI Agents bootcamp closely; this page is my own teaching take for Applied AI, Architect and Infrastructure interviews. Prices and APIs are illustrative. Back to <a href="../index.html">the bootcamp index</a>.</p></div>
+</footer>
+<script src="instructor.js"></script>
+</body>
+</html>

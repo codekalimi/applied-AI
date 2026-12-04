@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CrewAI: Agents, Tasks and Crews</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Bootcamp lecture 09 additions */
+.st4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:860px){.st4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.term{font:13.5px/1.6 ui-monospace,Menlo,monospace;background:var(--code);color:var(--codeink);border-radius:10px;padding:12px 14px;min-height:60px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:400px;overflow:auto}
+.term .o{color:#8fd0f5}.term .t{color:#ffb070}.term .a{color:#9be3b0}.term .e{color:#ff8f8f}.term .d{color:#8a9bb0}.term .y{color:#ffe08a}
+.fin{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font:15px Inter,sans-serif;background:var(--bg);color:var(--ink)}
+textarea.fin{min-height:70px;resize:vertical}
+.lanes{display:grid;gap:6px}
+.lane{display:grid;grid-template-columns:8em minmax(0,1fr);gap:8px;align-items:center;font-size:13.5px}
+.lane .tr{position:relative;height:26px;background:var(--panel);border-radius:6px}
+.lane .tr i{position:absolute;top:3px;height:20px;border-radius:5px;background:var(--sky);font:600 11.5px Inter,sans-serif;color:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
+.lane .tr i.m{background:var(--orange)}
+.crewrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:700px){.crewrow{grid-template-columns:minmax(0,1fr)}}
+.ag{border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--panel2);font-size:14px;transition:all .3s}
+.ag.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.ag.done{border-color:var(--green)}
+.ag h4{margin:0 0 4px}
+.fill b{background:light-dark(#fff4ec,#2a1a0f);border-radius:4px;padding:0 3px}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">CrewAI</span>
+  <nav class="nav" id="nav">
+    <a href="../index.html">Bootcamp</a><a href="#map">Map</a><a href="#why">Why CrewAI</a><a href="#cat">Agent · Task · Crew</a><a href="#rgb">Role · Goal · Backstory</a><a href="#process">Workflows</a><a href="#blog">Blog crew</a><a href="#outreach">Outreach crew</a><a href="#tools">Tools</a><a href="#slm">Small models</a><a href="#interview">Interview</a><a href="instructor.html"><b>How I'd teach it →</b></a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="map">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>CrewAI lets you describe a team in near-English: who's on it, what each does, and in what order.</h1>
+    <p class="lead" style="margin-top:14px">Lecture 09 of the Vizuara AI Agents bootcamp, explained simply. A "low-code" multi-agent framework: define <b>Agents</b> (role, goal, backstory), <b>Tasks</b> (description, expected output, agent, tools) and a <b>Crew</b> (agents + tasks + process), then <code>kickoff()</code>. Two projects: a <b>planner → writer → editor</b> blog crew, and a <b>sales outreach</b> crew that researches a lead with web search and drafts personalised emails, plus a custom tool, and a paper arguing that <b>small language models</b> are the future of agents.</p>
+   </div>
+   <div class="box">
+    <h4>The whole lecture in three sentences</h4>
+    <p>Remember <b>CAT</b> (Crew, Agent, Task) and <b>RGB</b> (Role, Goal, Backstory): that's all the structure CrewAI asks for. Under the hood every agent still runs the Thought → Action → Observation loop with tools; CrewAI just writes those prompts for you and passes each task's output to the next. Great for fast prototypes and demos; LangGraph when you need fine control in production.</p>
+   </div>
+  </div>
+  <div class="map">
+   <div class="maptitle"><h3 style="margin:0">The path through the lecture</h3><span class="small muted">Click any box to jump to it</span></div>
+   <div class="stations st4">
+    <a class="st" href="#cat"><i></i><b>CAT</b><span>Crew · Agent · Task</span></a>
+    <a class="st" href="#rgb"><i></i><b>RGB</b><span>Role · Goal · Backstory</span></a>
+    <a class="st" href="#process"><i></i><b>Workflows</b><span>Sequential, hierarchical…</span></a>
+    <a class="st" href="#slm"><i></i><b>Small models</b><span>NVIDIA's argument</span></a>
+    <a class="st tool" href="#blog"><i></i><b>Blog crew</b><span>Plan → write → edit</span></a>
+    <a class="st tool" href="#outreach"><i></i><b>Outreach crew</b><span>Research → emails</span></a>
+    <a class="st tool" href="#tools"><i></i><b>Tools</b><span>Serper, files, custom</span></a>
+    <a class="st tool" href="#outreach"><i></i><b>Kickoff inputs</b><span>{lead_name} templates</span></a>
+   </div>
+  </div>
+ </div>
+</header>
+
+<!-- WHY -->
+<section class="band" id="why">
+ <div class="wrap two even">
+  <div>
+   <p class="part">Part 1 · Why CrewAI</p>
+   <h2>We already built multi-agent systems in smolagents. Why another framework?</h2>
+   <p>In lecture 6, the manager + web agent took a page of code: models, tools, managed_agents, imports, checks. CrewAI's promise: the same idea, written the way you'd <b>explain it to a person</b>. "It doesn't even feel like code." That's why the instructor calls it <b>low-code</b> (it's still Python, in Colab), and why it became very popular for chaining agents.</p>
+   <ul class="clean">
+    <li>Install: <code>pip install crewai</code> (Python ≥ 3.10), plus <code>crewai[tools]</code> for built-in tools.</li>
+    <li>Only an OpenAI key for project 1; OpenAI + Serper for project 2.</li>
+    <li>The class ran it in Colab for teaching; "people normally run these in a terminal / VS Code".</li>
+   </ul>
+  </div>
+  <div class="analogy">
+   <h4>Analogy: hiring a small agency team</h4>
+   <ul class="clean">
+    <li><b>Agent</b> = a job description: title (role), what success looks like (goal), and experience (backstory).</li>
+    <li><b>Task</b> = a work order: what to do, what to hand in, who does it, which tools they may use.</li>
+    <li><b>Crew</b> = the team plus how work flows: one after another, or a manager handing things out.</li>
+    <li><b>kickoff(inputs)</b> = "Here's this week's brief: topic = AI." The same team works on any brief.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- CAT -->
+<section class="band alt" id="cat">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 2 · The building blocks: CAT</p>
+   <h2>Agent → Task → Crew → kickoff</h2>
+  </div>
+  <div class="grid3">
+   <div class="card"><h4>Agent</h4><p><code>role</code>, <code>goal</code>, <code>backstory</code>; optional <code>llm</code> (per-agent model; default from your environment), <code>tools</code>, <code>allow_delegation</code>, <code>verbose</code>.</p></div>
+   <div class="card"><h4>Task</h4><p><code>description</code>, <code>expected_output</code>, <code>agent</code>, optional <code>tools</code> and <code>context</code> (other tasks whose output it should see). "Write the to-do list here, not in the agent."</p></div>
+   <div class="card"><h4>Crew</h4><p><code>agents</code>, <code>tasks</code> (their order matters in a sequential crew), <code>process</code> (default sequential), optional <code>memory=True</code>. Run with <code>crew.kickoff(inputs={...})</code>.</p></div>
+  </div>
+  <p class="note">Placeholders like <code>{topic}</code> or <code>{lead_name}</code> inside roles, goals and task descriptions are filled from <code>kickoff(inputs=…)</code>. That's how one crew serves many briefs.</p>
+ </div>
+</section>
+
+<!-- RGB -->
+<section class="band" id="rgb">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 3 · Defining an agent: RGB</p>
+   <h2>Role, Goal, Backstory: three fields that become the agent's system prompt</h2>
+   <p class="lead">Edit the fields and see the code, plus <b>roughly what the LLM receives</b>. This is the part CrewAI hides: your three sentences are assembled into a prompt, with tool instructions and the ReAct format added.</p>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <label class="field"><span>Role</span><input class="fin" id="fRole" value="Content Planner"></label>
+    <label class="field"><span>Goal</span><input class="fin" id="fGoal" value="Plan engaging and factually accurate content on {topic}"></label>
+    <label class="field"><span>Backstory</span><textarea class="fin" id="fBack">You're working on planning a blog article about the topic: {topic}. You collect information that helps the audience learn something and make informed decisions. Your work is the basis for the Content Writer to write an article on this topic.</textarea></label>
+    <label class="field"><span>kickoff input: topic</span><input class="fin" id="fTopic" value="Artificial Intelligence"></label>
+   </div>
+   <div>
+    <div class="term" id="rgbCode"></div>
+    <div class="term" id="rgbPrompt" style="margin-top:10px"></div>
+    <p class="small muted">Prompt shape is simplified for teaching; CrewAI's exact template varies by version.</p>
+   </div>
+  </div>
+  <div class="say" style="margin-top:14px"><h4>On writing these prompts</h4><p>"Prompts are probably the most important thing, and not many people spend time on them." Use AI to draft them, but not blindly: "if you care about writing the piece nicely, it will come through in your prompt." And <b>longer is not better</b>: a bloated prompt leaves the LLM unsure what to pay attention to. Be concise but not lazy.</p></div>
+ </div>
+</section>
+
+<!-- PROCESS -->
+<section class="band alt" id="process">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 4 · Orchestration: how the agents work together</p>
+   <h2>Like an orchestra: who plays when, and who waits for whom</h2>
+  </div>
+  <div class="demo">
+   <h4><span>Try it: pick a workflow</span><span class="small muted">illustrative timings</span></h4>
+   <div class="seg" id="prSeg" role="group" aria-label="Process" style="margin-bottom:10px"><button data-p="0" class="on">Sequential</button><button data-p="1">Hierarchical</button><button data-p="2">Parallel</button><button data-p="3">Hybrid</button><button data-p="4">Async</button></div>
+   <div class="lanes" id="lanes"></div>
+   <div class="answer" id="prOut"></div>
+  </div>
+  <div class="card bad" style="margin-top:14px"><h4>A correction worth knowing</h4><p>The lecture said you "just mention" any of five workflows when defining the crew. In CrewAI the built-in <code>Process</code> options are <b>sequential</b> (default) and <b>hierarchical</b> (a manager LLM or manager agent delegates). Parallel and asynchronous work come from <code>async_execution=True</code> on tasks; hybrid pipelines are usually built with <b>CrewAI Flows</b> (several crews and steps in code). Also, <code>allow_delegation=False</code> stops an agent from handing work to coworkers; it isn't what makes the crew sequential.</p></div>
+ </div>
+</section>
+
+<!-- BLOG -->
+<section class="band" id="blog">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 5 · Project 1: research and write an article</p>
+   <h2>Planner → Writer → Editor, sequential, topic = "Artificial Intelligence"</h2>
+  </div>
+  <div class="demo">
+   <h4><span>Try it: kick off the crew</span><span class="small muted">illustrative outputs</span></h4>
+   <div class="crewrow" id="blogAgents"></div>
+   <div class="row" style="margin-top:10px"><button id="blogRun">Run next task</button><button id="blogReset" class="ghost">Reset</button></div>
+   <div class="term" id="blogOut" style="margin-top:10px"></div>
+  </div>
+  <div class="two" style="margin-top:16px">
+   <div class="term" id="blogCode"></div>
+   <div>
+    <ul class="clean">
+     <li><b>Where's the order defined?</b> In <code>tasks=[plan, write, edit]</code> with the default sequential process. Each task's output is passed as context to the next (the writer "bases writing on the planner's work").</li>
+     <li><b>Length control</b> lives in <code>expected_output</code>: "each section should have 2 or 3 paragraphs."</li>
+     <li><b>Reuse</b>: change <code>topic</code> and rerun: a first draft for a blog, LinkedIn or Substack post "which you then edit, not publish blindly".</li>
+     <li><b>Is there a TAO loop?</b> Yes, inside each agent, hidden by the abstraction. "One disadvantage of CrewAI: everything looks so simple that people ask where the agent is."</li>
+    </ul>
+    <div class="card"><h4>"How would this look in LangGraph?"</h4><p>State = the article so far; nodes = plan, write, edit; three direct edges. A prototype in CrewAI tells you <b>how many agents, in what order, with what prompts</b>; then you rewrite in LangGraph for production control.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- OUTREACH -->
+<section class="band alt" id="outreach">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 6 · Project 2: a customer outreach campaign</p>
+   <h2>A sales rep agent profiles the lead; a lead sales rep agent drafts personalised emails</h2>
+   <p class="lead">Outbound sales: find out about a company that showed interest, then write to its decision-maker. Inputs come from a spreadsheet of leads in real life; here: DeepLearning.AI, CEO Andrew Ng, a product launch.</p>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4><span>Try it: change the kickoff inputs</span><span class="small muted">templates fill live</span></h4>
+    <div class="grid2">
+     <label class="field"><span>lead_name</span><input class="fin" id="iLead" value="DeepLearningAI"></label>
+     <label class="field"><span>industry</span><input class="fin" id="iInd" value="Online Learning Platform"></label>
+     <label class="field"><span>key_decision_maker</span><input class="fin" id="iKdm" value="Andrew Ng"></label>
+     <label class="field"><span>position</span><input class="fin" id="iPos" value="CEO"></label>
+    </div>
+    <label class="field"><span>milestone</span><input class="fin" id="iMil" value="product launch"></label>
+    <div class="card fill" id="taskFill" style="margin-top:10px"></div>
+   </div>
+   <div>
+    <h4 style="margin:0 0 6px">What happened when it ran</h4>
+    <div class="term" id="outTrace"></div>
+   </div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+   <div class="card"><h4>The result</h4><p>Three different drafts to Andrew Ng: one on "new dimensions in AI learning", one on collaborative tools, one pitching analytics. Students got 1 to 3 drafts each, because the expected output said "a <b>series</b> of personalised email drafts". Vague output specs mean variable results; say "exactly 3 drafts, under 150 words each" if you want consistency.</p></div>
+   <div class="card"><h4>Why companies pay for this</h4><p>"Companies value two things: what increases revenue and what cuts cost." Loop it over 500 leads, collect drafts into a report, and a human picks what to send. Could it use your own documents? Yes: add a query engine tool (agentic RAG), "though LlamaIndex is better suited for that".</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- TOOLS -->
+<section class="band" id="tools">
+ <div class="wrap two">
+  <div>
+   <p class="part">Part 7 · Tools, built-in and custom</p>
+   <h2>Agents → tools → tasks: tools are attached where the work is described</h2>
+   <ul class="clean">
+    <li><b>SerperDevTool</b>: Google search via serper.dev ("search the internet with Serper").</li>
+    <li><b>DirectoryReadTool</b> / <b>FileReadTool</b>: read the <code>./instructions</code> folder of markdown guides on how to approach companies of different sizes.</li>
+    <li><b>Custom tool</b>: subclass <code>BaseTool</code> with a name, description and <code>_run</code>.</li>
+    <li>Lead profiling gets Serper + directory + file tools; outreach gets Serper + sentiment.</li>
+   </ul>
+   <div class="card bad"><h4>Look closely at the custom tool</h4><p>The notebook's <code>SentimentAnalysisTool</code> always returns <code>"positive"</code>: it's a placeholder showing the <i>shape</i> of a custom tool, not a real check. To make it real, call a classifier or an LLM inside <code>_run</code>. A stub that always passes gives false confidence.</p></div>
+   <p class="note">The lecture said tools go only on tasks, not agents. In CrewAI you can set <code>tools</code> on either; task-level tools apply to that task.</p>
+  </div>
+  <div class="term" id="toolCode"></div>
+ </div>
+</section>
+
+<!-- SLM -->
+<section class="band alt" id="slm">
+ <div class="wrap two even">
+  <div>
+   <p class="part">Part 8 · Beyond the code</p>
+   <h2>"Small Language Models are the Future of Agentic AI" (NVIDIA, 2025)</h2>
+   <p>The planner, writer and editor each do one narrow job. "Why equip each with a giant model that knows everything in the world? It's overkill." The paper argues that most agent calls are <b>small, repetitive, specialised tasks</b>, so SLMs are "sufficiently powerful, more suitable and necessarily more economical", and that systems should mix: small models by default, large models only where needed.</p>
+   <p class="note">The lecture described SLMs as having "10–15 million parameters". The paper's working definition is models small enough to run on consumer devices, roughly <b>under 10 billion parameters</b>. Many million-parameter models exist, but agent-capable SLMs are typically 1–10 B.</p>
+  </div>
+  <div>
+   <div class="card"><h4>Also mentioned</h4><ul class="clean">
+    <li><b>Deploying agents</b>: Python frameworks deploy like any ML app (repo, CI/CD, monitoring); n8n can be self-hosted or cloud (next lecture).</li>
+    <li><b>Terminal coding agents</b> (Gemini CLI, Claude Code, and the earlier Cursor/Copilot): "like a junior developer in your terminal"; they're agents too, reading files and running tools.</li>
+    <li><b>Pro projects</b>: financial analysis, job-application booster, and evaluating CrewAI agents with <b>Portkey</b> (an LLM gateway with observability).</li>
+   </ul></div>
+   <div class="class"><h4>Next: the final lecture</h4><p><b>n8n and MCP</b> with a guest instructor (a Vizuara co-founder), automation projects and deployment, plus a wrap-up of the whole bootcamp.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- INTERVIEW -->
+<section class="band" id="interview">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Interview prep</p>
+   <h2>Questions you should be able to answer after this lecture</h2>
+  </div>
+  <div class="two">
+   <div>
+    <div class="flash">
+     <div class="fc"><div class="q" id="fcQ"></div><div class="a" id="fcA" hidden></div></div>
+     <div class="row"><button id="fcShow">Show answer</button><button id="fcNext" class="ghost">Next card</button><span class="small muted" id="fcN"></span></div>
+    </div>
+    <div class="card"><h4>One-line summary</h4><p>Agent(role, goal, backstory) + Task(description, expected_output, agent, tools) + Crew(agents, tasks, process) → kickoff(inputs). Each agent runs a ReAct loop; outputs flow as context.</p></div>
+   </div>
+   <div id="qaList"></div>
+  </div>
+  <h3>Glossary</h3>
+  <div class="scroll"><table class="stack" id="gloss"><thead><tr><th>Term</th><th>Plain meaning</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><p><b>Study notes.</b> A visual explanation of Lecture 09 of the Vizuara AI Agents 10-Day Bootcamp, written from the lecture recording and the course's public notebooks. Outputs are illustrative; CrewAI changes quickly, so check current docs. Continue with <a href="instructor.html">how I'd teach it</a>, or go back to <a href="../index.html">the bootcamp index</a>.</p></div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

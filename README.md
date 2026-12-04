@@ -29,6 +29,7 @@ Course index: [ai-agents-bootcamp/index.html](ai-agents-bootcamp/index.html)
 | 06 Multi-Agent Systems and Browser Agents | [Lesson notes](ai-agents-bootcamp/06-Multi-Agent-and-Browser-Agents-Visual-Guide/index.html) · [How I'd teach it](ai-agents-bootcamp/06-Multi-Agent-and-Browser-Agents-Visual-Guide/instructor.html) |
 | 07 RAG and Agentic RAG with LlamaIndex | [Lesson notes](ai-agents-bootcamp/07-Agentic-RAG-LlamaIndex-Visual-Guide/index.html) · [How I'd teach it](ai-agents-bootcamp/07-Agentic-RAG-LlamaIndex-Visual-Guide/instructor.html) |
 | 08 LangGraph: Nodes, Edges and State | [Lesson notes](ai-agents-bootcamp/08-LangGraph-Visual-Guide/index.html) · [How I'd teach it](ai-agents-bootcamp/08-LangGraph-Visual-Guide/instructor.html) |
+| 09 CrewAI: Agents, Tasks and Crews | [Lesson notes](ai-agents-bootcamp/09-CrewAI-Visual-Guide/index.html) · [How I'd teach it](ai-agents-bootcamp/09-CrewAI-Visual-Guide/instructor.html) |
 
 ## After the courses
 
