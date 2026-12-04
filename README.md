@@ -2,8 +2,15 @@
 
 Visual, interactive study guides for Arpit Bhayani's Applied AI Masterclass, written in simple English with analogies, working demos and interview answers.
 
-| Lesson | Guide |
-|---|---|
-| 002 Tool Use and RAG in Production | [Lesson notes](002-Tool-Use-and-RAG-Visual-Guide/index.html) · [How I'd teach it](002-Tool-Use-and-RAG-Visual-Guide/instructor.html) |
+Start at [index.html](index.html), the home page listing every lesson.
 
-Open any `index.html` in a browser. No build step needed.
+| Lesson | Pages |
+|---|---|
+| 001 Prompt LLMs Reliably | coming soon |
+| 002 Tool Use and RAG in Production | [Lesson notes](002-Tool-Use-and-RAG-Visual-Guide/index.html) · [How I'd teach it](002-Tool-Use-and-RAG-Visual-Guide/instructor.html) |
+| 003 Building Agents That Work | coming soon |
+| 004 Multi-Agent Systems and Memory | coming soon |
+| 005 Evaluation, Safety, and Agentic Systems | coming soon |
+| 006 Productionization and Gotchas | coming soon |
+
+Each lesson lives in its own folder. Open any `index.html` in a browser; no build step needed.
