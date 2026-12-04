@@ -92,3 +92,71 @@ window.CONCEPTS = [
  hook: "The hospital reception desk: sends each question to the right department."
 }
 ];
+
+/* Analogy pictures (drawn with shared/illustrations.js). */
+{
+const pin = (x, y, on) => `<circle cx="${x}" cy="${y}" r="8" class="${on ? "f-orange" : "f-sky"}"/>`;
+const pizza = (x, y) => `<circle cx="${x}" cy="${y}" r="62" class="f-orange"/><circle cx="${x}" cy="${y}" r="52" class="box-o"/>`;
+const P = {
+ "embeddings": {
+  alt: "A map of meanings where every sentence is a pin: 'Refund my money' and 'I want my cash back' sit close together; 'cricket score' is far away.",
+  key: [["Each pin", "an embedding: a list of numbers for one piece of text"], ["Pins close together", "similar meaning, even with different words"], ["Finding nearby pins", "similarity search (cosine similarity) in a vector database"]],
+  draw: I => [
+   I.box(18, 18, 564, 236, "Map of meanings"),
+   `<ellipse cx="180" cy="140" rx="140" ry="70" class="box-o dash"/>`,
+   pin(110, 120, true), I.text(124, 124, "\"Refund my money\"", {size: 13.5, anchor: "start"}),
+   pin(120, 172, true), I.text(134, 176, "\"I want my cash back\"", {size: 13.5, anchor: "start"}),
+   pin(470, 90), I.text(470, 70, "\"cricket score\"", {size: 13.5}),
+   pin(460, 200), I.text(460, 228, "\"biryani recipe\"", {size: 13.5}),
+   I.tag(180, 278, "close pins = similar meaning", {w: 220}), I.tag(450, 278, "far pins = unrelated", {w: 160, soft: true})
+  ]},
+ "rag": {
+  alt: "Three ways to take an exam: closed-book (you make things up), bringing the whole library (can't find the page), or a librarian who hands you the two or three most relevant pages.",
+  key: [["Closed-book exam", "the LLM answering from memory: can hallucinate"], ["Whole library in the exam hall", "stuffing every document into the prompt"], ["Librarian handing 2–3 pages", "retrieval: only the most relevant chunks go into the prompt"], ["Answering with those pages open", "generation grounded in sources"]],
+  draw: I => [
+   ...[["Closed book", "makes things up", false], ["Whole library", "can't find the page", false], ["Librarian", "hands 2–3 pages", true]].map(([h, sub, ok], i) => [
+     I.box(18 + i * 196, 30, 172, 190, h, {accent: ok}), I.text(104 + i * 196, 200, sub, {size: 13}),
+     ok ? I.tick(104 + i * 196, 240) : I.cross(104 + i * 196, 240)
+   ]),
+   I.person(104, 130, {c: "sky"}),
+   I.stack(266, 88, 8, {w: 60, h: 62, dim: true}),
+   I.person(470, 130, {c: "orange"}), I.doc(512, 90, {w: 40, h: 54, hl: true}),
+   I.tag(496, 280, "RAG = retrieve, then answer", {w: 210})
+  ]},
+ "chunking": {
+  alt: "Three pizzas: cut into two huge pieces (too big), into crumbs (too small), and into sensible slices (just right).",
+  key: [["Two huge pieces", "chunks too big: retrieval pulls in lots of irrelevant text"], ["Crumbs", "chunks too small: each piece lacks context"], ["Sensible slices", "right-sized chunks (often a few hundred tokens) with a little overlap"]],
+  draw: I => [
+   pizza(100, 120), `<path d="M100 58 V182" class="thick"/>`,
+   pizza(300, 120), ...Array.from({length: 24}, (_, k) => `<circle cx="${262 + (k % 6) * 15}" cy="${92 + Math.floor(k / 6) * 18}" r="4" class="f-orange"/>`),
+   pizza(500, 120), ...[0, 45, 90, 135].map(a => `<path d="M${500 - 62 * Math.cos(a * Math.PI / 180)} ${120 - 62 * Math.sin(a * Math.PI / 180)} L${500 + 62 * Math.cos(a * Math.PI / 180)} ${120 + 62 * Math.sin(a * Math.PI / 180)}" class="thick"/>`),
+   I.text(100, 210, "2 huge pieces", {size: 14, weight: 600}), I.cross(100, 240),
+   I.text(300, 210, "crumbs", {size: 14, weight: 600}), I.cross(300, 240),
+   I.text(500, 210, "sensible slices", {size: 14, weight: 600}), I.tick(500, 240),
+   I.tag(300, 280, "chunk size decides what retrieval can find", {w: 300})
+  ]},
+ "agentic-rag": {
+  alt: "Left: a vending machine, one question in and one answer out, even if it's wrong. Right: a researcher checks the library, goes online if needed, double-checks, and returns when satisfied.",
+  key: [["Vending machine", "plain RAG: one retrieval, one answer"], ["Wrong snack, tough luck", "no way to recover from bad retrieval"], ["Researcher", "agentic RAG: an agent decides when and where to search"], ["Double-checks before returning", "rewrites the query, retries and checks the answer"]],
+  draw: I => [
+   I.box(18, 24, 220, 220, "Vending machine"), `<rect x="48" y="64" width="160" height="100" rx="8" class="f-panel"/>`, I.text(128, 114, "question → answer", {size: 13}),
+   I.text(128, 196, "wrong? tough luck", {size: 13, cls: "t soft"}), I.cross(128, 226),
+   I.box(262, 24, 320, 220, "Researcher", {accent: true}),
+   I.person(320, 150, {c: "orange"}),
+   ...["check library", "go online if needed", "double-check", "answer when sure"].map((t, i) => I.text(372, 74 + i * 38, (i + 1) + ". " + t, {size: 14, anchor: "start", weight: i === 3 ? 700 : null})),
+   I.tick(540, 188),
+   I.tag(128, 276, "plain RAG", {w: 100, soft: true}), I.tag(422, 276, "agentic RAG", {w: 110})
+  ]},
+ "router": {
+  alt: "A hospital reception asks what's wrong and sends each patient to the right department: general check-up, orthopaedics or emergency.",
+  key: [["Receptionist", "the router: an LLM that classifies the question"], ["Departments", "different query engines or tools: summary, vector search, SQL"], ["Asking what's wrong first", "reading the question before choosing where to send it"]],
+  draw: I => [
+   I.person(90, 150, {c: "orange", label: "Reception = router"}), I.bubble(20, 30, 160, 50, "\"What's wrong?\"", {accent: true}),
+   ...[["General check-up", "summary tool", 40], ["Orthopaedics", "vector search", 130], ["Emergency", "SQL / live data", 220]].map(([h, sub, y]) => [
+     I.arrow(130, 150, 336, y + 22, {accent: true}),
+     I.box(340, y, 242, 52, null), I.text(461, y + 18, h, {size: 14, weight: 600}), I.text(461, y + 38, sub, {size: 12.5, cls: "t soft"})
+   ])
+  ]}
+};
+window.CONCEPTS.forEach(c => { if (P[c.id]) c.picture = P[c.id]; });
+}
