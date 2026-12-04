@@ -29,10 +29,9 @@ header p{max-width:62ch;font-size:18px;margin:14px 0 0}
 .course .n{font:600 15px Outfit,Inter,sans-serif;color:var(--soft)}
 .course h2{font-size:26px}
 .course p{margin:0;color:var(--soft);font-size:15px}
-.course .open{display:inline-block;margin-top:6px;font-weight:600;color:var(--ink);font-size:17px}
-.course .open:focus-visible,.links a:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
-.links{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14.5px}
-.links a{color:var(--ink)}
+.course .opens{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.course .open{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--ink);font-size:17px}
+.course .open:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .tag{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:99px;background:light-dark(#e8eef4,#1a2c44);color:var(--soft);margin-right:6px}
 .add{border:1.5px dashed var(--line);border-radius:16px;padding:20px 22px;background:var(--panel);color:var(--soft);font-size:15px}
 .add h3{font-size:20px;color:var(--ink);margin-bottom:6px}
@@ -56,18 +55,16 @@ footer{color:var(--soft);font-size:14px}
 {
 /* To add a course: create a folder with its own index.html, then add one entry here. */
 const COURSES = [
- {folder: "applied-ai-masterclass", n: "Course 1", title: "Applied AI Masterclass", by: "Arpit Bhayani", count: "6 lessons + what to do next",
+ {folder: "applied-ai-masterclass", n: "Course 1", title: "Applied AI Masterclass", by: "Arpit Bhayani", count: "6 lessons",
   d: "Production AI systems: prompting LLMs reliably, tool use and RAG, building agents, multi-agent systems and memory, evaluation and safety, and productionization.",
-  tags: ["Prompting", "RAG", "Agents", "Evals", "Production"],
-  links: [["Lesson 001", "001-Prompt-LLMs-Reliably-Visual-Guide/index.html"], ["Lesson 006", "006-Production-and-Gotchas-Visual-Guide/index.html"], ["What to do next", "next-steps/index.html"]]},
+  tags: ["Prompting", "RAG", "Agents", "Evals", "Production"]},
  {folder: "ai-agents-bootcamp", n: "Course 2", title: "AI Agents 10-Day Bootcamp", by: "Vizuara AI Labs", count: "10 lectures",
   d: "Agents from first principles: LLMs, tools and ReAct, the framework landscape, smolagents, multi-agent and browser agents, agentic RAG with LlamaIndex, LangGraph, CrewAI, and n8n automation, with Langfuse and Arize tracing throughout.",
-  tags: ["ReAct", "LangGraph", "LlamaIndex", "CrewAI", "n8n"],
-  links: [["Lecture 01", "01-What-Are-AI-Agents-Visual-Guide/index.html"], ["Lecture 08 · LangGraph", "08-LangGraph-Visual-Guide/index.html"], ["Lecture 10 · recap", "10-n8n-Workflow-Automation-Visual-Guide/index.html#recap"]]}
+  tags: ["ReAct", "LangGraph", "LlamaIndex", "CrewAI", "n8n"]}
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById("courses").innerHTML = COURSES.map(c => `<div class="course"><span class="n">${esc(c.n)} · ${esc(c.by)} · ${esc(c.count)}</span><h2>${esc(c.title)}</h2><p>${esc(c.d)}</p><div>${c.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div><a class="open" href="${c.folder}/index.html">Open the course →</a><div class="links">${c.links.map(([t, h]) => `<a href="${c.folder}/${h}">${esc(t)}</a>`).join("")}</div></div>`).join("")
- + `<div class="add"><h3>Next course goes here</h3><p style="margin:0">Each course is a folder at the top of the repo (for example <code>${esc("new-course-name/")}</code>) with its own <code>index.html</code> and one sub-folder per lesson. Add the folder, then one entry in this page's course list.</p></div>`;
+document.getElementById("courses").innerHTML = COURSES.map(c => `<div class="course"><span class="n">${esc(c.n)} · ${esc(c.by)} · ${esc(c.count)}</span><h2>${esc(c.title)}</h2><p>${esc(c.d)}</p><div>${c.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div><div class="opens"><a class="open" href="${c.folder}/index.html">Open the course →</a><a class="open" href="${c.folder}/concepts.html">Concepts in plain English →</a></div></div>`).join("")
+ + `<div class="add"><h3>Next course goes here</h3><p style="margin:0">Each course is a folder at the top of the repo (for example <code>${esc("new-course-name/")}</code>) with its own <code>index.html</code> and one sub-folder per lesson. Add the folder, then one entry in this page's course list. For the concepts link, the course folder also gets a concepts.html that gathers every lesson's concepts.</p></div>`;
 }
 </script>
 </body>

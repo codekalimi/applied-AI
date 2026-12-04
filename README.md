@@ -17,7 +17,7 @@ To add a course: create a new top-level folder with its own `index.html` and one
 
 ## Course 1 · Applied AI Masterclass (Arpit Bhayani)
 
-Course index: [applied-ai-masterclass/index.html](applied-ai-masterclass/index.html)
+Course index: [applied-ai-masterclass/index.html](applied-ai-masterclass/index.html) · All concepts in one page: [applied-ai-masterclass/concepts.html](applied-ai-masterclass/concepts.html)
 
 | Lesson | Pages |
 |---|---|
@@ -30,7 +30,7 @@ Course index: [applied-ai-masterclass/index.html](applied-ai-masterclass/index.h
 
 ## Course 2 · AI Agents 10-Day Bootcamp (Vizuara)
 
-Course index: [ai-agents-bootcamp/index.html](ai-agents-bootcamp/index.html)
+Course index: [ai-agents-bootcamp/index.html](ai-agents-bootcamp/index.html) · All concepts in one page: [ai-agents-bootcamp/concepts.html](ai-agents-bootcamp/concepts.html)
 
 | Lecture | Pages |
 |---|---|
