@@ -89,3 +89,65 @@ window.CONCEPTS = [
  hook: "Hand the friend back from the Himalayas today's newspaper."
 }
 ];
+
+/* Analogy pictures (drawn with shared/illustrations.js). */
+{
+const P = {
+ "tools-prompt": {
+  alt: "A hotel guest reads the room-service menu card, dials 9 and says the item name; the kitchen does the work and sends it up.",
+  key: [["Menu card in the room", "tool descriptions placed in the prompt"], ["\"Dial 9 and say the item\"", "the format the model must use to call a tool"], ["Kitchen", "your code, which actually runs the tool"], ["Food sent up", "the tool result returned to the model"]],
+  draw: I => [
+   I.person(60, 160, {c: "sky", label: "Guest = LLM"}),
+   I.box(120, 30, 190, 190, "Menu card", {accent: true}),
+   ...["Masala tea", "Sandwich", "Laundry"].map((t, i) => I.text(140, 78 + i * 32, "• " + t, {size: 14, anchor: "start"})),
+   I.text(215, 196, "\"dial 9 + item name\"", {size: 12.5, weight: 600}),
+   I.arrow(314, 100, 400, 100, {accent: true, label: "call", lx: 357, ly: 86}),
+   I.box(404, 30, 178, 176, "Kitchen = your code"), I.pot(493, 166),
+   I.arrow(400, 150, 314, 190, {dash: true, label: "food sent up", lx: 362, ly: 218}),
+   I.tag(215, 262, "menu = tool descriptions", {w: 190}), I.tag(493, 262, "kitchen runs the tool", {w: 160})
+  ]},
+ "cot": {
+  alt: "Two exam papers: one with only the final answer, which is wrong; one with rough work in the margin, which is right.",
+  key: [["Answer written directly", "the model answering with no reasoning"], ["Rough work in the margin", "chain-of-thought: reasoning steps first"], ["Fewer silly mistakes", "better accuracy on multi-step problems"]],
+  draw: I => [
+   I.box(18, 24, 270, 200, "Answer only"), I.text(153, 90, "48 × 25 = ?", {size: 16}), I.text(153, 140, "Answer: 1,000", {size: 16, weight: 700}), I.cross(153, 186),
+   I.box(312, 24, 270, 200, "With rough work", {accent: true}), I.text(330, 76, "48 × 25 = ?", {size: 15, anchor: "start"}),
+   `<path d="M470 54 V214" class="ln dash"/>`, I.text(526, 76, "rough:", {size: 12, cls: "t soft"}), I.text(526, 102, "48 × 100", {size: 12.5}), I.text(526, 124, "= 4,800", {size: 12.5}), I.text(526, 146, "÷ 4", {size: 12.5}),
+   I.text(330, 150, "Answer: 1,200", {size: 15, anchor: "start", weight: 700}), I.tick(390, 186),
+   I.tag(300, 262, "rough work = chain-of-thought", {w: 230})
+  ]},
+ "react": {
+  alt: "A detective's chain: a thought about a Pune receipt, the action of calling the restaurant, the observation that he was there at 8 pm, and the conclusion that he couldn't be in Mumbai at 9.",
+  key: [["Thought", "the model reasons about what to do"], ["Action", "a tool call: calling the restaurant"], ["Observation", "the real result, added to the context"], ["Next thought", "reasoning that now uses real evidence"]],
+  draw: I => [
+   ...[["Thought", ["Receipt is from", "a Pune restaurant"]], ["Action", ["Call the", "restaurant"]], ["Observation", ["\"He was here", "at 8 pm\""]], ["Thought", ["Couldn't be in", "Mumbai at 9"]]].map(([h, body], i) => [
+     I.box(14 + i * 148, 60, 128, 120, h, {accent: i === 1 || i === 2}), I.text(78 + i * 148, 130, body, {size: 12.5}),
+     i < 3 ? I.arrow(144 + i * 148, 120, 160 + i * 148, 120) : ""
+   ]),
+   I.arrow(500, 186, 90, 186, {dash: true, curve: [300, 250]}), I.text(300, 238, "repeat until solved", {size: 13, cls: "t soft"}),
+   I.tag(300, 30, "think → act → observe → think", {w: 240})
+  ]},
+ "react-template": {
+  alt: "A scientist's lab notebook: instructions on the first page, then every experiment written below; before each new experiment the scientist rereads the whole notebook.",
+  key: [["First page instructions", "the system prompt: rules and tool list"], ["Each experiment written below", "the scratchpad: every Thought, Action and Observation so far"], ["Rereading before the next experiment", "the whole prompt is sent to the model again every step"], ["Notebook getting thicker", "context and cost grow every step"]],
+  draw: I => [
+   I.box(18, 18, 330, 264, "Lab notebook", {accent: true}),
+   `<rect x="36" y="54" width="294" height="54" rx="6" class="box-d"/>`, I.text(183, 74, "Page 1: instructions", {size: 14, weight: 600}), I.text(183, 96, "+ list of tools", {size: 12.5, cls: "t soft"}),
+   ...["Exp 1: thought, action, result", "Exp 2: thought, action, result", "Exp 3: ___ (next)"].map((t, i) => I.text(40, 140 + i * 40, t, {size: 14, anchor: "start", weight: i === 2 ? 700 : null})),
+   I.person(470, 160, {c: "sky", label: "Scientist = LLM"}),
+   I.arrow(440, 130, 352, 90, {accent: true, curve: [400, 80]}), I.text(470, 64, "rereads it all", {size: 13, weight: 600}), I.text(470, 86, "every step", {size: 13, cls: "t soft"}),
+   I.tag(470, 262, "scratchpad grows each step", {w: 200})
+  ]},
+ "search-tool": {
+  alt: "A well-read friend back from a year of trekking without internet guesses this week's news, until you hand them today's newspaper.",
+  key: [["Well-read friend", "the LLM: lots of knowledge, up to its training cutoff"], ["A year offline", "the knowledge cutoff"], ["Guessing the news", "hallucinating about recent events"], ["Today's newspaper", "a search tool returning fresh results"]],
+  draw: I => [
+   I.person(120, 170, {c: "sky", label: "Friend (offline 1 year)"}), I.bubble(40, 30, 200, 56, ["\"This week's news?", "Umm… I'll guess\""], {size: 13.5}),
+   I.person(480, 170, {c: "orange", label: "You"}),
+   I.doc(296, 110, {w: 60, h: 76, hl: true}), I.text(326, 206, "today's paper", {size: 13, weight: 600}),
+   I.arrow(450, 150, 364, 150, {accent: true}), I.arrow(290, 150, 160, 150, {accent: true}),
+   I.tag(130, 268, "knowledge cutoff", {w: 140, soft: true}), I.tag(420, 268, "search = today's newspaper", {w: 210})
+  ]}
+};
+window.CONCEPTS.forEach(c => { if (P[c.id]) c.picture = P[c.id]; });
+}
