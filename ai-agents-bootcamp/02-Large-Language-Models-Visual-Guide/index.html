@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Large Language Models, From First Principles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Bootcamp lecture 02 additions */
+.term{font:13.5px/1.55 ui-monospace,Menlo,monospace;background:var(--code);color:var(--codeink);border-radius:10px;padding:12px 14px;min-height:60px;white-space:pre-wrap;overflow-wrap:anywhere}
+.term .o{color:#8fd0f5}.term .t{color:#ffb070}.term .a{color:#9be3b0}.term .e{color:#ff8f8f}.term .d{color:#8a9bb0}
+.ctx{display:grid;gap:5px}
+.ctxrow{display:grid;grid-template-columns:8em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
+.ctxrow .t{height:18px;background:var(--panel);border-radius:5px;overflow:hidden}
+.ctxrow .t i{display:block;height:100%;background:var(--sky);transition:width .4s}
+.ctxrow .t i.o{background:var(--orange)}
+.ctxrow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nest{border:2px solid var(--line);border-radius:14px;padding:10px 12px 12px;cursor:pointer;background:var(--bg);text-align:left;width:100%;color:var(--ink);font:15px Inter,sans-serif;display:block}
+.nest>span{font:600 15px Outfit,Inter,sans-serif;display:block;margin-bottom:8px}
+.nest.on{border-color:var(--orange)}
+.nest .nest{margin-top:2px}
+.sent{display:grid;gap:6px}
+.sent .row2{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;font-size:15px}
+.sent select{border:1.5px solid var(--line);border-radius:8px;padding:4px 6px;font:14px Inter,sans-serif;background:var(--bg);color:var(--ink)}
+.stepper{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.stepper span{border:1.5px solid var(--line);border-radius:99px;padding:5px 11px;font-size:13.5px;background:var(--panel2)}
+.stepper span.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f);font-weight:600}
+.stepper span.done{border-color:var(--sky)}
+.toks{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.toks span{border:1.5px solid var(--line);border-radius:6px;padding:2px 7px;font:13.5px ui-monospace,Menlo,monospace;background:var(--panel2)}
+.toks span.next{border-color:var(--orange);border-style:dashed}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">Large Language Models</span>
+  <nav class="nav" id="nav">
+    <a href="../index.html">Bootcamp</a><a href="#map">Map</a><a href="#alien">The smart alien</a><a href="#model">Why a model</a><a href="#prob">Probabilities</a><a href="#scale">Scale</a><a href="#why">Why so big</a><a href="#tax">AI family tree</a><a href="#build">How it's built</a><a href="#qa">Q&amp;A</a><a href="#interview">Interview</a><a href="instructor.html"><b>How I'd teach it →</b></a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="map">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>An LLM is a next-token prediction engine that learned language as a side effect.</h1>
+    <p class="lead" style="margin-top:14px">Lecture 02 of the Vizuara AI Agents bootcamp, explained simply. Last lecture called the LLM the <b>brain</b> of an agent; this one opens the skull. Starting from a thought experiment (a smart alien predicting the next word), it builds up what a language model is, why it's "large", why size unlocks new abilities, and how one is built: data, pre-training, fine-tuning.</p>
+   </div>
+   <div class="box">
+    <h4>The whole lecture in three sentences</h4>
+    <p>A language model takes a sequence of words and outputs <b>probabilities for the next token</b>; generating text is doing that over and over. It's "large" because it has <b>billions of parameters</b>, and at scale, new abilities <b>emerge</b>, since the easiest way to predict the next word well is to <b>learn the language itself</b> (its form and meaning). It's built by <b>pre-training</b> on trillions of words of raw text, then <b>fine-tuning</b> on labelled examples, and that model becomes the agent's brain.</p>
+   </div>
+  </div>
+  <div class="map">
+   <div class="maptitle"><h3 style="margin:0">The path through the lecture</h3><span class="small muted">Click any box to jump to it</span></div>
+   <div class="stations" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <a class="st" href="#alien"><i></i><b>Count the next word</b><span>…and hit an explosion</span></a>
+    <a class="st" href="#model"><i></i><b>Build a model</b><span>Like physics from data</span></a>
+    <a class="st" href="#prob"><i></i><b>Probabilities</b><span>"to" at 80%</span></a>
+    <a class="st" href="#scale"><i></i><b>Scale</b><span>1.5B → 175B → ~1T</span></a>
+    <a class="st tool" href="#why"><i></i><b>Emergence</b><span>Abilities appear at size</span></a>
+    <a class="st tool" href="#why"><i></i><b>Learns language</b><span>Form + meaning</span></a>
+    <a class="st tool" href="#build"><i></i><b>Pre-train</b><span>Raw text, next token</span></a>
+    <a class="st tool" href="#build"><i></i><b>Fine-tune</b><span>Labelled examples</span></a>
+   </div>
+  </div>
+ </div>
+</header>
+
+<!-- ALIEN -->
+<section class="band" id="alien">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 1 · The smart alien</p>
+   <h2>You know maths and have read every book, but no language. Predict the next word.</h2>
+   <p class="lead">The sentence: <b>"After years of hard work, your effort will take you ___"</b>. The class's instinct was right: find every place this phrase appears in your library, count what came next, and pick the most frequent word.</p>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4><span>Try it: predict by counting</span><span class="small muted">a toy library of 500 occurrences</span></h4>
+    <div class="ctx" id="cntBars"></div>
+    <p class="small" style="margin:10px 0 4px">Now predict <b>several words ahead</b> by counting every possible continuation:</p>
+    <label class="field"><span>Vocabulary size = <b id="vV">40,000</b> words</span><input type="range" id="vocab" min="1000" max="100000" step="1000" value="40000"></label>
+    <label class="field"><span>Words to predict ahead = <b id="nV">3</b></span><input type="range" id="ahead" min="1" max="20" step="1" value="3"></label>
+    <div class="stats"><div class="stat"><div class="l">Possible continuations</div><div class="big" id="combos" style="color:var(--orange)">–</div></div></div>
+    <div class="answer" id="cntOut"></div>
+   </div>
+   <div>
+    <h3 style="margin-top:0">Two walls you hit</h3>
+    <div class="card bad" style="margin-bottom:10px"><h4>1. Combinatorial explosion</h4><p>With a 40,000-word vocabulary there are 40,000 options for the next word, 40,000² for the next two, 40,000³ for three. By 20 words it's more combinations than there are particles in the observable universe. You can't count your way to a sentence.</p><p class="note" style="margin:6px 0 0"><b>Correction:</b> the lecture said 40,000³ ≈ 1.6 trillion. That's 40,000² (1.6 billion); 40,000³ is about <b>64 trillion</b>. The point is unchanged.</p></div>
+    <div class="card bad"><h4>2. Sentences you've never seen</h4><p>If the phrase never appears in your library, counting gives you nothing at all. And most sentences people write are new.</p></div>
+    <div class="say" style="margin-top:10px"><h4>So what do humans do?</h4><p>The same thing physicists do with experiments: <b>build a model</b> from the data.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- MODEL -->
+<section class="band alt" id="model">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 2 · From data to a model</p>
+   <h2>Drop a ball from the Leaning Tower of Pisa, record the times, find the pattern</h2>
+   <p class="lead">After many drops you don't keep a giant table: you find a <b>model</b>, like t = √(2h / g). A model takes an <b>input</b> and gives an <b>output</b>, and it works even for heights you never measured. Do the same for language: <b>input = a sequence of words → model → output = the next token</b>. That's a language model.</p>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4><span>Try it: a model generalizes</span><span class="small muted">physics, not language, on purpose</span></h4>
+    <div class="scroll"><table><thead><tr><th>Measured drop height</th><th class="n">Measured time</th></tr></thead><tbody id="pisaT"></tbody></table></div>
+    <label class="field" style="margin-top:10px"><span>A height you never measured: <b id="hV">40</b> m</span><input type="range" id="hgt" min="5" max="120" step="1" value="40"></label>
+    <div class="answer" id="pisaOut"></div>
+   </div>
+   <div>
+    <h3 style="margin-top:0">Why "large"? Count the parameters</h3>
+    <p>A straight line y = ax + b has <b>2 parameters</b>. A quadratic has 3. Language models have <b>billions</b>, each a number tuned during training so the model predicts the next token well.</p>
+    <div class="ctx" id="paramBars"></div>
+    <p class="small muted">Log scale: each bar step is roughly ×10. The instructor's picture: make every person in India (over a billion people) a parameter; you'd still need about 100 such countries for one large model.</p>
+    <div class="class"><h4>From the Q&amp;A: what are these parameters?</h4><p>Mostly <b>weights and biases</b> of the network's layers, including the attention matrices (queries, keys, values). Think y = ax + b: the input text is x, the next token is y, and all the a's and b's in between (175 billion of them in GPT-3) are learned.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- PROBABILITIES -->
+<section class="band" id="prob">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 3 · It predicts probabilities, not certainties</p>
+   <h2>Behind ChatGPT's confident text is a probability for every possible next token</h2>
+   <p class="lead">The class Colab asked OpenAI's API for the <b>log-probabilities</b> of the next token after "After years of hard work, your effort will take you". The top choice, "to", came out at about <b>80%</b>. Other tokens had smaller chances and could have been chosen. "LLMs are next-token prediction engines", and probabilistic ones.</p>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4><span>Try it: generate one token at a time</span><span class="small muted">illustrative probabilities</span></h4>
+    <div class="toks" id="genToks"></div>
+    <div class="ctx" id="genBars"></div>
+    <div class="row" style="margin-top:10px"><button id="genPick">Pick the most likely</button><button id="genSample" class="ghost">Sample by probability</button><button id="genReset" class="ghost">Reset</button></div>
+    <div class="answer" id="genOut"></div>
+   </div>
+   <div>
+    <h3 style="margin-top:0">What to remember</h3>
+    <ul class="clean">
+     <li>Generation is a loop: predict a distribution → choose a token → append it → predict again.</li>
+     <li>The lecture says the model picks the highest-probability token. That's <b>greedy decoding</b>. Chat products usually <b>sample</b> (controlled by temperature), which is why you get different answers to the same question.</li>
+     <li>Probabilities are why an agent's behaviour varies between runs, which is why evaluation matters (a theme the bootcamp returns to).</li>
+    </ul>
+    <div class="card"><h4>Setting up for the coding lectures</h4><ul class="clean"><li><b>OpenAI API key</b>: platform.openai.com → Settings → API keys → Create new secret key. Needs some account balance. <b>Never share it</b>; the instructor deleted his after the demo.</li><li><b>Students</b>: use Gemini models with free API keys instead.</li><li>Also needed soon: a <b>Hugging Face</b> account, Google <b>Colab</b>, and free keys for agent-monitoring platforms. Join coding lectures from a laptop, not a phone.</li></ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- SCALE -->
+<section class="band alt" id="scale">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 4 · A short history of getting bigger</p>
+   <h2>From the transformer in 2017 to ChatGPT in 2022: the field kept making models larger, and they kept getting better</h2>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4>Parameter count by model (log scale)</h4>
+    <div class="ctx" id="histBars"></div>
+    <div class="answer" id="histOut">Click a row in the timeline to read about it.</div>
+   </div>
+   <div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody id="histT"></tbody></table></div>
+    <p class="note"><b>Correction:</b> the lecture called GPT-2 the first GPT paper (released 2018). The first was <b>GPT-1</b>, "Improving Language Understanding by Generative Pre-Training" (June 2018, 117M parameters). <b>GPT-2</b>, "Language Models are Unsupervised Multitask Learners", came in <b>February 2019</b> in four sizes from 117M to 1.5B (the 117M size matches GPT-1's).</p>
+    <div class="say"><h4>The GPT-3 figure that changed minds</h4><p>In the GPT-3 paper, accuracy on language tasks climbed steadily from the 1.3B to the 13B to the 175B model. People concluded: keep scaling. On a log axis, parameter counts look like a straight line over the decade, which means <b>exponential</b> growth (about 1M parameters around 2000 to roughly a trillion now).</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- WHY SO BIG -->
+<section class="band" id="why">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 5 · Why do LLMs need so many parameters?</p>
+   <h2>Two explanations: one technical (emergent abilities), one intuitive (it has to learn a whole language)</h2>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4><span>Technical: emergent abilities</span><span class="small muted">illustrative curves</span></h4>
+    <div class="seg" id="emSeg" role="group" aria-label="Task" style="margin-bottom:8px"><button data-t="0" class="on">Arithmetic</button><button data-t="1">Word unscramble</button><button data-t="2">Translation</button><button data-t="3">Question answering</button></div>
+    <div class="ctx" id="emBars"></div>
+    <div class="answer" id="emOut"></div>
+    <p class="note">"An ability is emergent if it's not present in smaller models but is present in larger models." Small models do no better than random; past a <b>tipping point</b> in size, accuracy jumps. Nobody fully knows why, which is one reason labs kept scaling ("what unlocks at 10 trillion?"). Researchers still debate how sudden these jumps really are: some argue they look sharp partly because of how they're measured.</p>
+   </div>
+   <div>
+    <h3 style="margin-top:0">Intuitive: to predict the next word, learn the language</h3>
+    <p>We only train it to predict the next token. But the model discovers that <b>the simplest way to predict the next token well is to learn the language itself</b>. We never teach it grammar or meaning; it picks both up.</p>
+    <div class="grid2">
+     <div class="card"><h4>Form (grammar)</h4><p>"Mary kicked the ball": subject, verb, object. Nobody teaches the model this order (it differs by language), yet it never produces "ball the kicked Mary".</p></div>
+     <div class="card"><h4>Meaning (the world)</h4><p>"Blue electrons eat fish" is grammatical but meaningless, and models won't write it unprompted. Whether they truly have a "world view" is debated.</p></div>
+    </div>
+    <div class="demo" style="margin-top:12px">
+     <h4>Try it: form vs meaning</h4>
+     <div class="sent" id="fmList"></div>
+     <div class="answer" id="fmOut">Judge each sentence, then check.</div>
+     <div class="row" style="margin-top:8px"><button id="fmCheck">Check my answers</button></div>
+    </div>
+    <div class="class"><h4>Why this beat old-school NLP</h4><p>Before transformers, each task needed its own model: one for translation, one for summarization, one for grammar checking. One LLM trained only to predict the next token is good at all of them (and fine-tuning makes it better still). The secret sauce is the transformer's <b>attention</b>: each word looks at the other words to understand context. The bootcamp doesn't go deeper into transformers; "Build LLMs from scratch" does.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAXONOMY -->
+<section class="band alt" id="tax">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 6 · Clearing up the terms</p>
+   <h2>LLMs ⊂ generative AI ⊂ deep learning ⊂ machine learning ⊂ AI</h2>
+  </div>
+  <div class="two">
+   <div class="demo" id="taxBox"></div>
+   <div><div class="card" id="taxCard"></div>
+   <div class="class" style="margin-top:12px"><h4>From the Q&amp;A: why are agents built on LLMs, not just "ML"?</h4><p>Deep learning includes plenty that has nothing to do with language. Agents need to <b>read</b> web pages and booking sites, <b>understand</b> human feedback (spoken or typed), and <b>plan</b>, and all of that runs through language. So the brain has to be a language model, specifically one that's <b>pre-trained and fine-tuned</b> ("don't just think of ChatGPT").</p></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- BUILD -->
+<section class="band" id="build">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 7 · How an LLM is built</p>
+   <h2>Gather data → pre-train a foundation model → fine-tune it on labelled examples</h2>
+  </div>
+  <div class="grid3">
+   <div class="card"><h4>1. Data</h4><p>Huge amounts of raw, <b>unlabelled</b> text: Common Crawl (an open archive of web pages), WebText / OpenWebText, entire books, Wikipedia, research articles. Trillions of words. (GPT-2's training set is shown in class.)</p></div>
+   <div class="card"><h4>2. Pre-training → foundation model</h4><p>Train a transformer to predict the next token over all that text. The result is a <b>foundation (base) model</b>: it knows language but isn't yet good at following instructions. Very expensive (an often-cited estimate for GPT-3 is about <b>$4.6M</b> of compute), so only well-funded labs do it.</p></div>
+   <div class="card"><h4>3. Fine-tuning</h4><p>Train further on <b>labelled</b> input→output pairs (translations, summaries, instructions and answers) so it follows instructions. ChatGPT (GPT-3.5) was pre-trained <i>and</i> fine-tuned before release. "Pre-training" is named that because fine-tuning comes after.</p></div>
+  </div>
+  <div class="two" style="margin-top:18px">
+   <div class="demo">
+    <h4><span>Try it: one training step on a Harry Potter LLM</span><span class="small muted">the lecture's example, illustrative numbers</span></h4>
+    <div class="stepper" id="trSteps"></div>
+    <div class="term" id="trView"></div>
+    <div class="row" style="margin-top:8px"><button id="trPrev" class="ghost">Back</button><button id="trNext">Next stage →</button></div>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: base model vs fine-tuned model</span><span class="small muted">illustrative</span></h4>
+    <div class="seg" id="bfSeg" role="group" aria-label="Model" style="margin-bottom:8px"><button data-m="base" class="on">Pre-trained (base) only</button><button data-m="ft">Pre-trained + fine-tuned</button></div>
+    <div class="term" id="bfView"></div>
+    <div class="answer" id="bfOut"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- Q&A -->
+<section class="band alt" id="qa">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">From the class Q&amp;A</p>
+   <h2>Good questions students asked</h2>
+  </div>
+  <div class="grid2">
+   <div class="card"><h4>"Everyone uses ChatGPT now. Does that change the training data?"</h4><p>Yes: people's interactions with LLMs can themselves become data for further training.</p></div>
+   <div class="card"><h4>"How can DeepSeek match much larger GPT models?"</h4><p>Architectural innovations: <b>multi-head latent attention</b>, <b>KV-cache</b> optimizations, rotary positional encodings integrated with latent attention, and more. <span class="muted">(Note: the question assumed a 13B DeepSeek. DeepSeek-V3 is a 671B-parameter mixture-of-experts model that activates only ~37B parameters per token, another big reason it's efficient.)</span></p></div>
+   <div class="card"><h4>"What about small language models?"</h4><p>Scaling started to plateau, and businesses realized a narrow use case doesn't need all the world's data. A much smaller model trained on focused data can do very well, and enterprises want their own "corporate brain", so the instructor sees <b>SLMs</b> as the future there. He mentioned models of tens of millions of parameters for narrow tasks; in industry, "small" usually means roughly 1–8 billion.</p></div>
+   <div class="card"><h4>"Is the scaling law like Moore's law?"</h4><p>Somewhat: both are empirical trends. Moore's law is about chips getting more powerful; scaling laws are about models getting better as they get bigger (and are trained on more data and compute).</p></div>
+   <div class="card"><h4>"How much maths do I need for this bootcamp?"</h4><p>Not much: everything is taught from first principles. The deep maths (backpropagation, attention) lives in the "Build LLMs from scratch" playlist (43 videos) for those who want it.</p></div>
+   <div class="card good"><h4>Recommended reading</h4><p>Stephen Wolfram's <b>"What Is ChatGPT Doing … and Why Does It Work?"</b> (short, free online, about a two-hour read). The "more combinations than particles in the universe" idea came from there. <span class="muted">(The lecture called it "How ChatGPT Works".)</span></p></div>
+  </div>
+  <div class="say" style="margin-top:16px"><h4>The instructor's study advice: learn by teaching</h4><p>Take notes as you learn. Then try to explain language models to someone with no background, like a 10-year-old, without difficult words. "If you can't teach it, you haven't understood it." That's why he explains through physics: relate new ideas to what comes naturally to you.</p></div>
+  <div class="class"><h4>Next lecture</h4><p>How an agent actually works: the <b>ReAct</b> framework (reasoning + acting), which connects the LLM brain to tools, and the first agent written in code (Colab).</p></div>
+ </div>
+</section>
+
+<!-- INTERVIEW -->
+<section class="band" id="interview">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Interview prep</p>
+   <h2>Questions you should be able to answer after this lecture</h2>
+  </div>
+  <div class="two">
+   <div>
+    <div class="flash">
+     <div class="fc"><div class="q" id="fcQ"></div><div class="a" id="fcA" hidden></div></div>
+     <div class="row"><button id="fcShow">Show answer</button><button id="fcNext" class="ghost">Next card</button><span class="small muted" id="fcN"></span></div>
+    </div>
+    <div class="card"><h4>Mental model for LLM questions</h4><p><b>Function:</b> tokens in → probability distribution over the next token out; generate by repeating. <b>Size:</b> billions of learned parameters; abilities emerge with scale. <b>Why it works:</b> predicting text well requires learning form and meaning. <b>Lifecycle:</b> data → pre-training (base model) → fine-tuning (follows instructions) → the agent's brain.</p></div>
+   </div>
+   <div id="qaList"></div>
+  </div>
+  <h3>Glossary</h3>
+  <div class="scroll"><table class="stack" id="gloss"><thead><tr><th>Term</th><th>Plain meaning</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><p><b>Study notes.</b> A visual explanation of Lecture 02 of the Vizuara AI Agents 10-Day Bootcamp, written from the lecture recording. Demo numbers are illustrative unless marked as from class. Continue with <a href="instructor.html">how I'd teach it</a>, or go back to <a href="../index.html">the bootcamp index</a>.</p></div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

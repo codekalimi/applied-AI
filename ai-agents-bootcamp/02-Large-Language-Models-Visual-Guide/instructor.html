@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLMs, From Counting to an Agent's Brain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* VOICE a teacher's notebook: direct, first person, one idea at a time
+   IDEA the history of language models as a ladder: each idea fixed what the last couldn't do
+   PICTURE the capability stack growing from counting to an agent's brain
+   COLOUR same sky / ink / orange system as the rest of the course
+   TYPE Outfit 600 + Inter
+   LAYOUT ladder rail left + growing stack right on laptop; stacked on phone */
+.ladder{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,3vw,32px);background:var(--bg);color:var(--ink);border-radius:16px;padding:clamp(14px,2.4vw,26px)}
+.rungs{display:grid;gap:6px;align-content:start}
+.rung{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:8px;align-items:center;text-align:left;background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-height:48px;font:600 15px Inter,sans-serif;cursor:pointer}
+.rung .lv{font:600 14px Outfit,Inter,sans-serif;color:var(--soft)}
+.rung.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.rung.on .lv{color:var(--orangeink)}
+.rung.done{border-color:var(--sky)}
+.pipe{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.chip{border:1.5px dashed var(--line);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--soft);transition:all .35s}
+.chip.act{border-style:solid;border-color:var(--sky);color:var(--ink);background:light-dark(#e6f4fc,#0f2c44)}
+.chip.new{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f);color:var(--ink);font-weight:600}
+.complaint{font:600 clamp(20px,2.4vw,26px)/1.25 Outfit,Inter,sans-serif;margin:0 0 12px}
+.complaint::before{content:"\201C";color:var(--orange)}
+.complaint::after{content:"\201D";color:var(--orange)}
+.kv{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 14px;font-size:15px}
+.kv dt{font-weight:600;color:var(--soft)}
+.kv dd{margin:0}
+.meter{height:10px;background:var(--panel);border-radius:99px;overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--orange);border-radius:99px;transition:width .5s}
+@media(max-width:860px){.ladder{grid-template-columns:minmax(0,1fr)}.rungs{grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr))}}
+.rolecard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.rolecard{grid-template-columns:minmax(0,1fr)}}
+.week{border-left:4px solid var(--sky);padding:4px 0 4px 16px;margin-bottom:16px}
+.week h4{margin-bottom:4px}
+.big2{font:600 clamp(26px,3.2vw,36px)/1.1 Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timeline{display:grid;gap:8px}
+.tl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:8px}
+.tl b{font:600 18px Outfit,Inter,sans-serif;color:var(--orangeink);white-space:nowrap}
+.q5{display:grid;gap:4px}
+.rec{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.rec span{border:1.5px solid var(--orange);border-radius:99px;padding:6px 12px;font-weight:600;font-size:14px;background:light-dark(#fff4ec,#2a1a0f)}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">How I'd teach it</span>
+  <nav class="nav" id="nav">
+    <a href="../index.html">Bootcamp</a><a href="index.html">Lesson notes</a><a href="#ladder">The ladder</a><a href="#principles">First principles</a><a href="#levels">Level by level</a><a href="#chooser">Pick a model</a><a href="#calc">Size it</a><a href="#debug">Misconceptions</a><a href="#roles">By role</a><a href="#beyond">Beyond the lecture</a><a href="#script">Interview script</a><a href="#plan">Homework</a><a href="#drill">Drills</a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="ladder">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>From counting words to an agent's brain: each step fixed what the last one couldn't do</h1>
+    <p class="lead" style="margin-top:14px">The lecture gives you the intuition: next-token prediction, scale, emergence. I'd add the <b>engineering view</b> you need to use LLMs inside agents: what one call actually costs, what the model can and can't know, and how to choose a model. Walk the ladder of ideas that got us to ChatGPT; each rung exists because the one below failed.</p>
+   </div>
+   <div class="box">
+    <h4>The two questions to memorize</h4>
+    <p style="font-size:18px"><b>What it is:</b> a function from tokens to a probability distribution over the next token, called in a loop.<br><b>What that implies:</b> it only knows its training data and your prompt, it varies run to run, and every token costs time and money.</p>
+    <p class="small muted">Almost every agent bug you'll meet later (hallucination, inconsistency, cost blow-ups) traces back to one of these facts.</p>
+   </div>
+  </div>
+  <div class="ladder">
+   <div class="rungs" id="rungs" role="tablist" aria-label="Levels"></div>
+   <div>
+    <div class="small muted" id="lvTitle"></div>
+    <p class="complaint" id="lvComplaint"></p>
+    <div class="pipe" id="pipe"></div>
+    <dl class="kv" id="lvKv"></dl>
+    <div class="grid2" style="margin-top:14px">
+     <div><span class="small muted">Language ability (rough feel)</span><div class="meter"><i id="mQ"></i></div></div>
+     <div><span class="small muted">Compute and cost</span><div class="meter"><i id="mC" style="background:var(--sky)"></i></div></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button id="lvPrev" class="ghost">Previous level</button><button id="lvNext">Fix the next problem →</button></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band" id="principles">
+ <div class="wrap">
+  <p class="part">Lesson zero · First principles</p>
+  <h2>Five lines of code explain generation, and three consequences follow from them</h2>
+  <div class="two even" style="margin-top:16px">
+   <div>
+<pre><code>tokens = tokenize(prompt)                 # text → numbers
+while not finished(tokens):
+    probs = model(tokens)                 # ONE forward pass over the whole context
+    next_token = choose(probs, temperature)   # greedy or sampled
+    tokens.append(next_token)             # feed it back in
+return detokenize(tokens)</code></pre>
+    <h3>Three consequences every agent builder must know</h3>
+    <ol class="steps">
+     <li><b>It only knows two things</b>: what it learned in training (frozen at a cutoff date) and what's in the prompt (the <b>context window</b>). Anything else it says is a guess, so agents give it tools and retrieval.</li>
+     <li><b>It's a sample, not a fact.</b> The same prompt can give different outputs, and a fluent wrong answer is just a high-probability sequence. Agents need checks and evals.</li>
+     <li><b>Every token costs.</b> Each new token is a forward pass through billions of parameters (~2 × parameters FLOPs). Long prompts and long outputs cost time and money; that's why model size matters in production.</li>
+    </ol>
+   </div>
+   <div>
+    <div class="analogy">
+     <h4>My analogy: the world's most-read autocomplete</h4>
+     <ul class="clean">
+      <li>Your phone's keyboard suggests the next word from a small model of how <i>you</i> type.</li>
+      <li>An LLM is that idea, trained on a large part of the written internet and books, with billions of adjustable "knobs" (parameters).</li>
+      <li>To autocomplete well across everything humans write (recipes, code, legal text, jokes), it has to absorb grammar, facts and reasoning patterns. That's the lecture's "it learns the language as a side effect".</li>
+      <li><b>Pre-training</b> = reading the library. <b>Fine-tuning</b> = an apprenticeship in answering questions politely and helpfully.</li>
+      <li><b>An agent</b> = giving that well-read autocomplete a phone, a browser and a to-do list (next lecture).</li>
+     </ul>
+    </div>
+    <div class="say" style="margin-top:14px"><h4>What "understanding" means here</h4><p>Don't get stuck debating whether LLMs truly understand. For engineering, use a functional definition: it reliably produces outputs <i>as if</i> it understood, within the patterns of its training data, and it fails in predictable ways outside them. Your job is to keep it inside those patterns (good prompts, context, tools) and to catch the failures.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="levels">
+ <div class="wrap">
+  <p class="part">Level by level</p>
+  <h2>Each idea: what it fixed, what it cost, and what still failed</h2>
+  <div id="levelCards" style="margin-top:18px"></div>
+ </div>
+</section>
+
+<section class="band" id="chooser">
+ <div class="wrap">
+  <p class="part">Decision tool</p>
+  <h2>Which kind of LLM should power your agent?</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="demo"><div class="q5" id="q5"></div></div>
+   <div>
+    <h3 style="margin-top:0">Recommended</h3>
+    <div class="rec" id="recChips"></div>
+    <div class="answer" id="recWhy"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="calc">
+ <div class="wrap">
+  <p class="part">The numbers behind "large"</p>
+  <h2>Size it: memory to run a model, and compute to train it</h2>
+  <p class="lead">Two back-of-envelope formulas worth memorizing for Architect and Infrastructure interviews. They turn "billions of parameters" into GPUs and dollars.</p>
+  <div class="two" style="margin-top:16px">
+   <div class="demo">
+    <h4>Try it: from parameters to hardware</h4>
+    <div class="grid3">
+     <label class="field"><b>Parameters (billions)</b><input type="number" id="sN" value="175" min="0.01" step="1"></label>
+     <label class="field"><b>Training tokens (billions)</b><input type="number" id="sD" value="300" min="1" step="10"></label>
+     <label class="field"><b>Bytes per parameter</b><select id="sB"><option value="4">4 · FP32</option><option value="2" selected>2 · FP16 / BF16</option><option value="1">1 · INT8</option><option value="0.5">0.5 · INT4</option></select></label>
+     <label class="field"><b>Effective TFLOP/s per GPU</b><input type="number" id="sT" value="300" min="1" step="10"></label>
+     <label class="field"><b>GPU memory (GB)</b><input type="number" id="sG" value="80" min="8" step="8"></label>
+     <label class="field"><b>Output tokens per answer</b><input type="number" id="sO" value="500" min="1" step="50"></label>
+    </div>
+    <div class="stats">
+     <div class="stat"><div class="l">Weights in memory</div><div class="big2" id="oM" style="color:var(--orange)">–</div></div>
+     <div class="stat"><div class="l">Training compute (FLOPs)</div><div class="big2" id="oF">–</div></div>
+     <div class="stat"><div class="l">GPU-days to train</div><div class="big2" id="oD">–</div></div>
+    </div>
+    <div class="answer" id="sOut"></div>
+   </div>
+   <div>
+    <div class="card" style="margin-bottom:14px"><h4>The formulas (approximations)</h4><ul class="clean">
+     <li><b>Memory for weights</b> = parameters × bytes per parameter. 175B at FP16 = 350 GB, so it needs several 80 GB GPUs just to load. Real serving needs extra room for activations and the KV cache.</li>
+     <li><b>Training compute</b> ≈ 6 × parameters × training tokens (FLOPs). GPT-3: 6 × 175B × 300B ≈ 3.15 × 10<sup>23</sup> FLOPs, which matches the published figure.</li>
+     <li><b>Compute-optimal data</b> ≈ 20 tokens per parameter (the "Chinchilla" finding): many earlier models were too big for their data.</li>
+     <li><b>Generating one token</b> ≈ 2 × parameters FLOPs. That's why output length drives latency and cost.</li>
+    </ul></div>
+    <div class="say"><h4>The sentence to say in an interview</h4><p>"A 70B model at FP16 is 140 GB of weights: two 80 GB GPUs before the KV cache. At INT4 it's 35 GB, so one GPU. For an agent that makes ten calls per task, I'd check whether a smaller or quantized model holds quality, because each call's cost scales with parameters × tokens."</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="debug">
+ <div class="wrap">
+  <p class="part">The misconception cheat sheet</p>
+  <h2>Things people believe about LLMs, and what's actually true</h2>
+  <div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>They say</th><th>What's actually true</th><th>Why it matters for agents</th></tr></thead><tbody id="dbgRows"></tbody></table></div>
+ </div>
+</section>
+
+<section class="band alt" id="roles">
+ <div class="wrap">
+  <p class="part">Which job are you aiming for?</p>
+  <h2>Same lecture, three different jobs</h2>
+  <div class="seg" id="roleSeg" role="group" aria-label="Role" style="margin:14px 0 16px"><button data-r="0" class="on">Applied AI Engineer</button><button data-r="1">AI Architect</button><button data-r="2">AI Infrastructure Engineer</button></div>
+  <div class="rolecard" id="roleBody"></div>
+ </div>
+</section>
+
+<section class="band" id="beyond">
+ <div class="wrap">
+  <p class="part">What I'd add to the lecture</p>
+  <h2>Ten LLM fundamentals interviewers ask that the lecture skips or only mentions</h2>
+  <div class="grid2" id="beyondCards" style="margin-top:16px"></div>
+ </div>
+</section>
+
+<section class="band alt" id="script">
+ <div class="wrap">
+  <p class="part">Interview script</p>
+  <h2>45 minutes: "Choose and justify the LLM for a company's internal support agent"</h2>
+  <p class="lead">A very common architect/applied question: no single right answer, but a clear method using everything in this lecture.</p>
+  <div class="two" style="margin-top:16px">
+   <div class="timeline" id="tl"></div>
+   <div>
+    <div class="card good" style="margin-bottom:14px"><h4>Phrases that signal seniority</h4><ul class="clean">
+     <li>"Knowledge goes in through retrieval, not fine-tuning; fine-tuning is for behaviour and format."</li>
+     <li>"I'd shortlist three models and run our own 100-question eval, not trust public leaderboards."</li>
+     <li>"The router uses a small model; only hard cases go to the large one."</li>
+     <li>"70B at INT4 fits on one 80 GB GPU; here's the cost per 1,000 tickets either way."</li>
+     <li>"We pin the model version and re-run evals before upgrading."</li>
+    </ul></div>
+    <div class="card bad"><h4>Traps candidates fall into</h4><ul class="clean">
+     <li>"Use the biggest model" with no cost or latency numbers.</li>
+     <li>"Fine-tune it on our documents so it knows them."</li>
+     <li>Ignoring data residency and privacy.</li>
+     <li>Choosing from a leaderboard without testing on their own tasks.</li>
+     <li>No plan for when the model is wrong.</li>
+    </ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="plan">
+ <div class="wrap">
+  <p class="part">Your homework, as I'd assign it</p>
+  <h2>This week: see tokens and probabilities with your own eyes</h2>
+  <div class="two even" style="margin-top:16px">
+   <div id="weeks"></div>
+   <div>
+    <div class="card" style="margin-bottom:14px"><h4>What to keep in your notes</h4><ul class="clean">
+     <li>A screenshot of top-5 next-token probabilities for three prompts.</li>
+     <li>Token counts for an English paragraph, Hindi text and Python code (notice the differences).</li>
+     <li>A temperature table: same prompt at 0, 0.7 and 1.2, five runs each.</li>
+     <li>Your 10-year-old explanation of an LLM, in under 100 words.</li>
+    </ul></div>
+    <div class="say"><h4>Why this matters before the agent lectures</h4><p>Once you've seen probabilities and token counts directly, ReAct and tool calling (next lecture) stop being magic: they're just more tokens in the prompt, and more next-token predictions.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="drill">
+ <div class="wrap">
+  <p class="part">Drills</p>
+  <h2>Scenario questions: which property of LLMs explains this?</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="flash">
+    <div class="fc"><div class="q" id="dQ"></div><div class="a" id="dA" hidden></div></div>
+    <div class="row"><button id="dShow">Reveal my answer</button><button id="dNext" class="ghost">Next scenario</button><span class="small muted" id="dN"></span></div>
+   </div>
+   <div class="card"><h4>How to practise</h4><ol class="steps"><li>Answer out loud in under 60 seconds.</li><li>Name the property: <b>probabilistic</b>, <b>frozen knowledge</b>, <b>context window</b>, <b>token cost</b>, or <b>base vs fine-tuned</b>.</li><li>Say the fix an agent builder would apply.</li></ol></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><p><b>Companion page.</b> The <a href="index.html">lesson notes</a> follow Lecture 02 of the Vizuara AI Agents bootcamp closely; this page is my own teaching take for Applied AI, Architect and Infrastructure interviews. Formulas are standard approximations. Back to <a href="../index.html">the bootcamp index</a>.</p></div>
+</footer>
+<script src="instructor.js"></script>
+</body>
+</html>
