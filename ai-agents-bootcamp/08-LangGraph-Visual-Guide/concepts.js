@@ -89,3 +89,68 @@ window.CONCEPTS = [
  hook: "Video-game save points plus a pause button for the boss fight."
 }
 ];
+
+/* Analogy pictures (drawn with shared/illustrations.js). */
+{
+const dot = (x, y, on) => `<circle cx="${x}" cy="${y}" r="10" class="${on ? "f-orange" : "f-sky"}"/>`;
+const P = {
+ "graph-vs-chain": {
+  alt: "Left: a bus follows a fixed route, stop after stop. Right: driving yourself, you turn at junctions, take detours, and circle back if you missed a turn.",
+  key: [["Bus route, stop after stop", "a chain: fixed steps in a fixed order"], ["Turning at junctions", "conditional edges: the next step depends on the state"], ["Circling back", "loops: retry or repeat a step"], ["City driving", "a graph (LangGraph)"]],
+  draw: I => [
+   I.box(18, 24, 250, 210, "Bus route = chain"),
+   `<path d="M50 130 H236" class="thick"/>`, ...[50, 112, 174, 236].map((x, i) => [dot(x, 130), I.text(x, 160, "Stop " + (i + 1), {size: 12, cls: "t soft"})]),
+   I.box(292, 24, 290, 210, "City driving = graph", {accent: true}),
+   `<path d="M320 180 H420 M420 180 L480 100 M420 180 L540 180 M480 100 L540 180" class="thick"/>`,
+   dot(320, 180), dot(420, 180, true), dot(480, 100), dot(540, 180),
+   I.arrow(540, 168, 432, 168, {accent: true, dash: true, curve: [486, 130]}),
+   I.text(420, 210, "junction", {size: 12, cls: "t soft"}), I.text(520, 74, "detour", {size: 12, cls: "t soft"}), I.text(540, 210, "goal", {size: 12, cls: "t soft"}),
+   I.tag(143, 270, "fixed order", {w: 110, soft: true}), I.tag(437, 270, "branches + loops", {w: 140})
+  ]},
+ "state": {
+  alt: "A file is passed from desk to desk; each clerk reads it, adds a stamp or a page, and passes it on; at the end the file has everything that happened.",
+  key: [["The file", "the state: a shared dictionary (TypedDict) passed between nodes"], ["Each clerk adds a stamp", "each node returns updates to the state"], ["File at the end", "the full record: messages, results, decisions"]],
+  draw: I => [
+   ...["Desk 1", "Desk 2", "Desk 3"].map((d, i) => [
+     I.person(90 + i * 190, 80, {c: "sky", label: d}),
+     I.doc(70 + i * 190, 150, {w: 44 + i * 6, h: 58}),
+     ...Array.from({length: i + 1}, (_, k) => `<circle cx="${100 + i * 190 + k * 12}" cy="${196}" r="6" class="f-orange"/>`),
+     i < 2 ? I.arrow(140 + i * 190, 180, 252 + i * 190, 180, {accent: true}) : ""
+   ]),
+   I.text(300, 240, "each desk adds a stamp, the file keeps everything", {size: 14, weight: 600}),
+   I.tag(300, 276, "file = state", {w: 110})
+  ]},
+ "nodes-edges": {
+  alt: "Railway stations connected by tracks; at a junction a signal decides which track the train takes.",
+  key: [["Stations", "nodes: Python functions that do work"], ["Tracks", "edges: fixed connections between nodes"], ["Junction signal", "a conditional edge: a function that picks the next node"]],
+  draw: I => [
+   `<path d="M70 150 H270 M270 150 L430 70 M270 150 L430 230" class="thick"/>`,
+   ...[["Start", 70, 150], ["Classify", 270, 150], ["Answer", 430, 70], ["Ask human", 430, 230]].map(([t, x, y], i) => [`<circle cx="${x}" cy="${y}" r="16" class="${i === 1 ? "f-orange" : "f-sky"}"/>`, I.text(x + (i > 1 ? 28 : 0), y + (i > 1 ? 0 : 36), t, {size: 14, weight: 600, anchor: i > 1 ? "start" : "middle"})]),
+   `<rect x="256" y="84" width="18" height="36" rx="4" class="f-ink"/><circle cx="265" cy="94" r="5" class="f-good"/><circle cx="265" cy="110" r="5" class="f-bad"/>`, I.text(248, 106, "signal", {size: 12.5, cls: "t soft", anchor: "end"}),
+   I.tag(130, 40, "station = node", {w: 130}), I.tag(170, 230, "track = edge", {w: 110}), I.tag(470, 276, "signal = conditional edge", {w: 190})
+  ]},
+ "tool-loop": {
+  alt: "A chef asks a helper for onions, the helper fetches them, the chef asks for tomatoes, and so on; when the chef needs nothing more, the dish is served.",
+  key: [["Chef", "the assistant node: the LLM decides what it needs"], ["Helper fetching onions", "the tools node runs the requested tool"], ["Back and forth", "the loop: assistant → tools → assistant"], ["Needs nothing more → serve", "tools_condition routes to END"]],
+  draw: I => [
+   I.person(120, 140, {c: "orange", label: "Chef = assistant"}),
+   I.person(400, 140, {c: "sky", label: "Helper = tools"}),
+   I.arrow(160, 110, 360, 110, {curve: [260, 60], accent: true}), I.text(260, 64, "\"get onions\"", {size: 13.5, weight: 600}),
+   I.arrow(370, 150, 162, 150, {curve: [266, 220]}), I.text(266, 210, "onions", {size: 13.5}),
+   I.arrow(120, 204, 120, 240, {dash: true}), I.box(40, 244, 160, 42, null, {accent: true}), I.text(120, 265, "nothing more → serve", {size: 13, weight: 600}),
+   I.tag(256, 265, "→ END", {w: 80})
+  ]},
+ "checkpointing": {
+  alt: "A video game with save points along the way and a pause button at the boss fight, where you ask a friend before continuing.",
+  key: [["Save points", "a checkpointer saving state after every step (per thread_id)"], ["Crash doesn't restart the game", "resume from the last saved step"], ["Pause at the boss fight", "interrupt before a risky node"], ["Asking a friend", "human approval, then resume"]],
+  draw: I => [
+   `<path d="M30 160 H570" class="thick"/>`,
+   ...[100, 220, 340].map((x, i) => [`<rect x="${x - 14}" y="142" width="28" height="36" rx="4" class="f-sky"/>`, I.text(x, 196, "save " + (i + 1), {size: 12.5, cls: "t soft"})]),
+   `<rect x="452" y="134" width="44" height="52" rx="8" class="f-orange"/><rect x="465" y="146" width="6" height="28" class="f-panel"/><rect x="477" y="146" width="6" height="28" class="f-panel"/>`, I.text(474, 206, "pause", {size: 13, weight: 600}),
+   I.text(540, 196, "boss", {size: 13, cls: "t soft"}),
+   I.person(474, 52, {c: "sky"}), I.text(410, 46, "friend: \"go ahead\"", {size: 13, anchor: "end", weight: 600}),
+   I.tag(220, 250, "save points = checkpointer", {w: 210}), I.tag(474, 250, "pause = interrupt", {w: 140})
+  ]}
+};
+window.CONCEPTS.forEach(c => { if (P[c.id]) c.picture = P[c.id]; });
+}
