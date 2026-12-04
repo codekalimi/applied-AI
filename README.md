@@ -9,7 +9,7 @@ Start at [index.html](index.html), the home page listing every lesson.
 | 001 Prompt LLMs Reliably | coming soon |
 | 002 Tool Use and RAG in Production | [Lesson notes](002-Tool-Use-and-RAG-Visual-Guide/index.html) · [How I'd teach it](002-Tool-Use-and-RAG-Visual-Guide/instructor.html) |
 | 003 Building Agents That Work | [Lesson notes](003-Building-Agents-Visual-Guide/index.html) · [How I'd teach it](003-Building-Agents-Visual-Guide/instructor.html) |
-| 004 Multi-Agent Systems and Memory | coming soon |
+| 004 Multi-Agent Systems and Memory | [Lesson notes](004-Multi-Agent-and-Memory-Visual-Guide/index.html) · [How I'd teach it](004-Multi-Agent-and-Memory-Visual-Guide/instructor.html) |
 | 005 Evaluation, Safety, and Agentic Systems | coming soon |
 | 006 Productionization and Gotchas | coming soon |
 

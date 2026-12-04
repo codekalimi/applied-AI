@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-Agent Systems and Memory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Lesson 004 additions */
+.halves{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.halves h4{margin-bottom:10px}
+.halves .stations{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:860px){.halves{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.halves .stations{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.term{font:13.5px/1.55 ui-monospace,Menlo,monospace;background:var(--code);color:var(--codeink);border-radius:10px;padding:12px 14px;min-height:90px;max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.term .o{color:#8fd0f5}.term .t{color:#ffb070}.term .a{color:#9be3b0}.term .e{color:#ff8f8f}.term .d{color:#8a9bb0}
+.ctx{display:grid;gap:5px}
+.ctxrow{display:grid;grid-template-columns:4.5em minmax(0,1fr) 5em;gap:10px;align-items:center;font-size:14px}
+.ctxrow .t{height:18px;background:var(--panel);border-radius:5px;overflow:hidden;position:relative}
+.ctxrow .t i{display:block;height:100%;background:var(--sky);transition:width .4s}
+.ctxrow .t i.o{background:var(--orange)}
+.ctxrow .t b{position:absolute;top:0;bottom:0;width:2px;background:var(--red)}
+.ctxrow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lanes{display:grid;gap:8px}
+.lane{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.lane .t{height:24px;background:var(--panel);border-radius:6px;position:relative;overflow:hidden}
+.lane .t i{position:absolute;top:0;bottom:0;background:var(--sky);border-radius:6px}
+.lane .t i.o{background:var(--orange)}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">Multi-Agent &amp; Memory</span>
+  <nav class="nav" id="nav">
+    <a href="../index.html">All lessons</a><a href="#map">Map</a><a href="#working">Working memory</a><a href="#arch">Memory types</a><a href="#compress">Compression</a><a href="#write">Write strategy</a><a href="#why">Why multi-agent</a><a href="#orch">Orchestrator</a><a href="#critic">Critic-Refiner</a><a href="#moa">Mixture</a><a href="#deadlock">Deadlock</a><a href="#system">Incident system</a><a href="#appendix">Appendix</a><a href="#interview">Interview</a><a href="instructor.html"><b>How I'd teach it →</b></a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="map">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>Memory decides what an agent knows. A team decides who does what.</h1>
+    <p class="lead" style="margin-top:14px">Lesson 004 of Arpit Bhayani's Applied AI Masterclass, explained simply: how to manage the context window, the four kinds of agent memory, when and how to write memories, and the multi-agent patterns (orchestrator, critic, mixture, deadlock), ending with a real incident auto-remediation system.</p>
+   </div>
+   <div class="box">
+    <h4>The whole lesson in three sentences</h4>
+    <p>The context window is the agent's <b>working memory</b>: small, costly, and weakest in the middle, so you <b>evict, summarize or move things out</b> to external memory. Long-term memory is a database the LLM writes to and reads from, and the hard part is deciding <b>what is worth remembering, when, and how to find it again</b>. Multiple agents help only when work splits cleanly; their real value is <b>reliability and isolation, not speed</b>, and they bring distributed-systems problems like deadlock.</p>
+   </div>
+  </div>
+  <div class="map">
+   <div class="maptitle"><h3 style="margin:0">Two halves of the lesson</h3><span class="small muted">Click any box to jump to its lesson</span></div>
+   <div class="halves">
+    <div><h4>Memory: what the agent knows</h4><div class="stations st-a">
+     <a class="st" href="#working"><i></i><b>Working memory</b><span>The context window and its budget</span></a>
+     <a class="st" href="#working"><i></i><b>Evict / summarize / offload</b><span>Three ways to keep it small</span></a>
+     <a class="st" href="#arch"><i></i><b>4 memory types</b><span>In-context, key-value, vector, episodic</span></a>
+     <a class="st" href="#compress"><i></i><b>Compression</b><span>Rolling, hierarchical, importance-weighted</span></a>
+     <a class="st" href="#write"><i></i><b>Write strategy</b><span>What, when and how to persist</span></a>
+     <a class="st" href="#write"><i></i><b>Evolving memory</b><span>ADD vs UPSERT, live demo</span></a>
+    </div></div>
+    <div><h4>Multi-agent: who does what</h4><div class="stations st-b">
+     <a class="st tool" href="#why"><i></i><b>Why bother?</b><span>Determinism and isolation, not speed</span></a>
+     <a class="st tool" href="#orch"><i></i><b>Orchestrator + specialists</b><span>Split, dispatch, assemble</span></a>
+     <a class="st tool" href="#critic"><i></i><b>Critic-Refiner</b><span>A second agent checks the first</span></a>
+     <a class="st tool" href="#moa"><i></i><b>Mixture of agents</b><span>Same task, many proposers</span></a>
+     <a class="st tool" href="#deadlock"><i></i><b>Deadlock</b><span>A → B → A forever</span></a>
+     <a class="st tool" href="#system"><i></i><b>Incident system</b><span>Everything together, under a 90 s SLA</span></a>
+    </div></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap two even">
+  <div>
+   <p class="part">Start here</p>
+   <h2>Why these two topics belong together</h2>
+   <p>The notes put it in one line: <b>orchestration without memory doesn't work</b>. A multi-agent system without memory is <b>stateless</b>: every run starts from scratch, and each specialist re-derives context the orchestrator already had.</p>
+   <p>Arpit also noted that memory is the "hottest" topic and, in a way, the easiest to start on, because it looks like the CRUD and database work engineers already do. That's why so many "memory layer" startups exist. The hard parts are the decisions: <b>what to keep, what to drop, what to trust when you read it back.</b></p>
+  </div>
+  <div class="analogy">
+   <h4>Analogy: a hospital</h4>
+   <ul class="clean">
+    <li><b>Working memory</b> = what the doctor holds in their head during one consultation. Limited, and the middle of a long story gets fuzzy.</li>
+    <li><b>The patient's chart</b> = long-term memory. Written deliberately, looked up when needed.</li>
+    <li><b>Specialists</b> (cardiology, radiology) = specialist agents, each with its own equipment (tool isolation).</li>
+    <li><b>The attending physician</b> = the orchestrator: sends work out and synthesizes the results.</li>
+    <li><b>A second opinion</b> = critic-refiner. <b>A tumour board</b> = mixture of agents.</li>
+    <li><b>"See the specialist first." "No, get GP clearance first."</b> = deadlock.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- WORKING MEMORY -->
+<section class="band alt" id="working">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Memory 1 · Working memory management and budgeting</p>
+   <h2>The context window is the agent's working memory: limited, expensive, and weakest in the middle</h2>
+   <p class="lead">Windows used to be thousands of tokens; now they're 1M or 2M. But <b>a big window doesn't mean every token gets equal attention</b> (lost in the middle). Arpit mentioned a paper finding that simply <b>repeating the prompt twice</b> gives better results. And everything fills it: the system prompt, tool definitions, user prompts, even the model's own responses, file contents and intermediate observations.</p>
+  </div>
+  <div class="two">
+   <div>
+    <div class="say"><h4>Always set budgets</h4><p><b>max_steps, max tool calls, max budget</b> (tokens and $). Every call re-sends the whole context, so tokens are money. Another hidden tension: changing earlier context breaks <b>prompt caching</b>, which makes each call more expensive again.</p></div>
+    <h3>Three ways to keep working memory small</h3>
+    <div class="card" style="margin-bottom:10px"><h4>1. Eviction: remove what's no longer needed</h4><p>A sliding window (drop the oldest) or smarter rules: drop finished subtask results, reasoning traces once a decision is made, verbose tool outputs. <b>Challenge:</b> at step 8 you can't know whether step 15 will need step 3's output. Use cases: a long refactor (drop files already done), a trading agent (drop stale signals so it never acts on them). Arpit's team had a 15-step agent where only step 5's output mattered after step 5, so they dropped steps 1–5 and saved money. Tip: <b>keep the system prompt outside the message list</b> so naive eviction can't delete it.</p></div>
+    <div class="card" style="margin-bottom:10px"><h4>2. Summarization: compress older messages</h4><p>Lossy, and slow because it's an extra LLM call, but <b>general-purpose and safer</b>. That's why frontier labs default to it ("compaction"). Use it where a bit of loss is fine and a summary captures the details: support chatbots, legal discovery, research assistants. <b>Be prescriptive</b>: tell the summarizer exactly what must survive (commands, numbers, names). Claude Code lets you run <code>/compact</code> with your own instruction, like "always preserve X".</p></div>
+    <div class="card"><h4>3. Move to external storage, fetch on demand</h4><p>Disk or a database, retrieved with semantic search when needed. <b>Coding agents do this</b> (those temporary files they create). Use cases: CRM with multi-session consistency, coding-agent preferences, user preferences across sessions.</p></div>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: the class's 10-step DB-migration experiment</span><span class="small muted">artificial 2,000-token budget</span></h4>
+    <div class="seg" id="wmSeg" role="group" aria-label="Strategy" style="margin-bottom:10px">
+     <button data-m="none" class="on">Do nothing</button><button data-m="evict">Eviction</button><button data-m="sum">Summarize every 5</button><button data-m="ext">External store</button>
+    </div>
+    <label class="field"><span>Context budget = <b id="wmBudV">2000</b> tokens</span><input type="range" id="wmBud" min="1000" max="3000" step="100" value="2000"></label>
+    <label class="chk" id="wmPrescWrap"><input type="checkbox" id="wmPresc"> Summary prompt is prescriptive ("keep exact commands, numbers, table names"), not "ultra-dense, 100 words"</label>
+    <div class="ctx" id="wmBars" style="margin-top:8px"></div>
+    <div class="answer" id="wmOut"></div>
+    <p class="note">The recall test from class: at the end, ask for "the exact rollback command and time window documented in the initial schema analysis" (step 1). Token sizes are illustrative. In Arpit's run, summarization lost the command, external storage (ChromaDB) recalled it, and eviction never actually triggered. Token counting can be approximate (e.g. word count); it doesn't need a network call.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ARCH -->
+<section class="band" id="arch">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Memory 2 · Memory architectures</p>
+   <h2>Four kinds of memory, each answering a different kind of question</h2>
+  </div>
+  <div class="two">
+   <div>
+    <div class="scroll"><table class="stack">
+     <thead><tr><th>Type</th><th>What it is</th><th>Retrieval</th><th>Watch out</th></tr></thead>
+     <tbody>
+      <tr><td data-l="Type"><b>In-context</b></td><td data-l="What">The current context window</td><td data-l="Retrieval">None needed; it's what the model attends to</td><td data-l="Watch">Ephemeral and bounded. Compress it: extract decisions and relevant facts, discard the transcript</td></tr>
+      <tr><td data-l="Type"><b>External key-value</b></td><td data-l="What">Redis or DynamoDB holding <i>named</i> facts and decisions</td><td data-l="Retrieval">Exact match: "what was the rate limit of this customer?"</td><td data-l="Watch"><b>You must know the key you're asking for.</b> The agent decides what's worth persisting. Elasticsearch-style keyword lookup also fits here</td></tr>
+      <tr><td data-l="Type"><b>Vector</b></td><td data-l="What">Pinecone, Weaviate, pgvector: embeddings</td><td data-l="Retrieval">Semantic similarity</td><td data-l="Watch">Embedding quality = retrieval quality. Top-k has false positives, so <b>don't treat it as ground truth</b>: let the agent pick the relevant ones</td></tr>
+      <tr><td data-l="Type"><b>Episodic</b></td><td data-l="What">Sequences of events, prior runs, extracted facts</td><td data-l="Retrieval">Usually structured queries (by time, entity)</td><td data-l="Watch">Squashing episodes into embeddings <b>loses the order and cause-and-effect</b> needed for complex reasoning</td></tr>
+     </tbody>
+    </table></div>
+    <div class="class"><h4>From the class (Pratik): the names cognitive science uses</h4><ul class="clean">
+     <li><b>Episodic</b>: tied to when it happened ("in last Tuesday's chat, they asked for…").</li>
+     <li><b>Semantic</b>: patterns across many episodes. Five hotel bookings that all asked for a pool become the preference "likes pools". A stronger signal than one episode.</li>
+     <li><b>Procedural</b>: what actions the agent took and what worked, reinforcing good behaviour (e.g. the incident agent remembering past remediation steps).</li>
+     <li><b>Facts vs preferences</b>: "the capital of India is New Delhi" never decays; preferences do.</li>
+    </ul></div>
+   </div>
+   <div class="demo">
+    <h4>Try it: which memory answers this question?</h4>
+    <div class="docs" id="memQs"></div>
+    <div class="answer" id="memAns">Click a question.</div>
+    <div class="analogy" style="margin-top:14px"><h4>Analogy</h4><p><b>In-context</b> = what you're thinking right now. <b>Key-value</b> = your phone's contacts: instant if you know the name. <b>Vector</b> = "I remember something like this…": fuzzy, sometimes wrong. <b>Episodic</b> = your diary: what happened, in order.</p></div>
+    <p class="note">Arpit's caution: don't assume every memory problem needs a vector database. Look at the question pattern first. Lines are blurring anyway: Postgres has pgvector, and Elasticsearch does vectors too.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- COMPRESS -->
+<section class="band alt" id="compress">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Memory 3 · Compression and summarization strategies</p>
+   <h2>Three ways to shrink memory without losing what matters</h2>
+  </div>
+  <div class="grid3">
+   <div class="card"><h4>1. Rolling summarization</h4><p>Every N turns, replace the actual messages with a summary. The simplest approach, and it works well for conversational continuity. But it's lossy, and factual details can vanish later, so <b>keep decisions in a separate log</b>. Pratik's note: it's natural for long-running or coding agents, but awkward for stateless chat APIs that handle one request at a time.</p></div>
+   <div class="card"><h4>2. Hierarchical memory consolidation</h4><p>Extract <b>episodes</b> and keep them updated as preferences change and relationships evolve, like a graph that keeps updating. It mimics the human brain. Example: meeting notes, where every 10 minutes of transcript you extract decisions, open items and owners, then merge them at the end (and open Jira tickets only after a human reviews).</p></div>
+   <div class="card"><h4>3. Importance-weighted retention</h4><p>Not all memories are worth keeping. Score each one: did it cause a state change? Was it explicitly flagged critical? Has it been accessed many times? Also consider recency, frequency, contradictions and explicit "important" tags. <b>Let memory decay over time</b> until it's forgotten, as with a personal assistant's food preferences. But "got married" never decays.</p></div>
+  </div>
+  <div class="two" style="margin-top:20px">
+   <div>
+    <h3 style="margin-top:0">The two prompts from the notes</h3>
+<pre><code>SUMMARIZE_PROMPT = """
+You are summarizing an agent conversation for memory compression.
+Preserve:
+- All decisions made and the reasoning behind them
+- Numerical values, names, and identifiers exactly
+- Open questions and unresolved issues
+- Any constraints or requirements stated explicitly
+Compress:
+- Exploratory reasoning that did not lead to a decision
+- Repeated restatements of the same point
+- Conversational filler
+Output format:
+DECISIONS: [bullet list]
+OPEN_ITEMS: [bullet list]
+KEY_FACTS: [bullet list]
+NARRATIVE: [1-2 paragraph prose summary]
+"""</code></pre>
+<pre style="margin-top:10px"><code>You are a memory extraction agent. Read a set of conversation turns and extract
+discrete episodic memories worth retaining for long-term agent memory.
+For each episode output JSON:
+{ "summary": "One sentence describing what happened or was decided",
+  "entities": ["key", "names", "identifiers", "concepts"],
+  "decisions": ["explicit decisions or conclusions"],
+  "open_items": ["unresolved questions or follow-ups"],
+  "importance": 0.0-1.0,
+  "tags": ["topical", "tags"],
+  "timestamp_hint": "approximate time reference if mentioned, else null" }
+Rules: only episodes with lasting relevance (skip small talk and dead-end reasoning).
+One episode per distinct event. Importance: 1.0 = critical decision or hard constraint;
+0.7 = useful preference or pattern; 0.4 = context that may matter later; below 0.3 = do not extract.
+Preserve names, numbers and identifiers exactly; do not paraphrase facts.</code></pre>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: memory decay</span><span class="small muted">a personal assistant's memories</span></h4>
+    <label class="field"><span>Days since the first memory = <b id="dcV">30</b></span><input type="range" id="dc" min="0" max="730" step="5" value="30"></label>
+    <div class="ctx" id="dcBars" style="margin-top:8px"></div>
+    <p class="note">Score = importance × e<sup>−age/half-life</sup> × (1 + 0.3·ln(1+accesses)). Below 0.05 the memory is forgotten. Facts and "never forget" events don't decay. Illustrative formula. Arpit's untested idea: a <b>PageRank-like</b> boost, where memories linked to often-referenced memories become more important.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- WRITE -->
+<section class="band" id="write">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Memory 4 · Memory write strategies</p>
+   <h2>The hard problem: what, when and how to persist, so it can be found reliably later</h2>
+  </div>
+  <div class="two">
+   <div>
+    <div class="card" style="margin-bottom:10px"><h4>What to persist</h4><p>Not every agent decision is worth storing. <b>The cost of noisy memory</b> is that retrieval returns irrelevant and contradictory items, and your signal-to-noise ratio drops. <b>Rule of thumb: persist decisions that would change the agent's future behaviour.</b> Persist policy decisions, user preferences, observed external state, approvals and rejections <b>with rationale</b>, and conflict resolutions.</p></div>
+    <div class="card" style="margin-bottom:10px"><h4>When to persist</h4><p><b>Only after the decision is confirmed.</b> Partial states are hard to clean up and cause corruption. Good moments: when a subtask finishes, after assembling results, after the critic signs off. How atomic it must be depends on the use case.</p></div>
+    <div class="card"><h4>Reliable retrieval</h4><ol class="steps" style="margin-top:6px"><li>Write <b>canonical keys</b>, deterministic and readable: <code>user_123_preference_food</code>, not <code>pref</code>.</li><li><b>Tag</b> every entry with task id, agent id and timestamp, so you can debug why something changed.</li><li>Support <b>range lookups</b> over past decisions and traces, so old decisions aren't retried.</li></ol></div>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: evolving user memory</span><span class="small muted">replay of the class demo</span></h4>
+    <div class="row" style="margin-bottom:10px"><button id="evNext">Next message</button><button id="evReset" class="ghost">Reset</button></div>
+    <div class="answer" id="evMsg" style="margin:0 0 10px"></div>
+    <div class="scroll"><table id="evTable"><thead><tr><th>Subject</th><th>Relation</th><th>Object</th></tr></thead><tbody></tbody></table></div>
+    <p class="note" id="evNote"></p>
+   </div>
+  </div>
+  <div class="class">
+   <h4>How this works in production (from the Q&amp;A)</h4>
+   <ul class="clean">
+    <li>The LLM outputs <b>operations</b> (ADD, UPSERT, DELETE) on <b>subject–relation–object triples</b>, the same shape a graph database uses. Fix the set of relation names with an <b>enum</b> (e.g. Pydantic), or you'll get <code>lives in</code>, <code>LIVES_IN</code> and <code>resides at</code> as three different relations.</li>
+    <li>Don't do it synchronously in the chat loop. Conversations already land in a database, so use <b>CDC → Kafka → a consumer</b> running a <b>cheaper model</b>, batching 5–10 messages. Calling an LLM on every message is what got some memory startups called out.</li>
+    <li>For clean, well-formed English (news articles), classic NLP such as <b>spaCy NER</b> may be enough. LLMs win on messy, multilingual chat. "Once token prices hit the floor, classic ML comes back."</li>
+    <li>Store the <b>source conversation id</b> with each triple for debugging, and use <b>evals</b>: the "also meeting Pratik" case shows how easily an LLM upserts when it should add.</li>
+    <li>Recall: give the LLM the graph schema (node types, id formats, allowed relations) and let it write a <b>Cypher</b> query, which LLMs are good at.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- WHY -->
+<section class="band alt" id="why">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Multi-agent 1 · Why multi-agent at all?</p>
+   <h2>One agent with a big context and tools is good enough for most use cases, and simpler</h2>
+   <p class="lead">Know when you really need more than one. The notes list five reasons, and the punchline: <b>the architectural value is not speed, but determinism and reliability.</b> A single agent has higher variance; a well-split team gives stronger consistency and predictability.</p>
+  </div>
+  <div class="two">
+   <div>
+    <ol class="steps">
+     <li>The <b>task can be split</b>.</li>
+     <li>Subtasks can run <b>in parallel without shared state</b>.</li>
+     <li>Each subtask benefits from a <b>different model</b> (plan with Opus, execute with Sonnet; a multilingual model for Hindi output).</li>
+     <li>The <b>token budget exceeds one context window</b>.</li>
+     <li><b>Scoping responsibility</b>, loosely like microservices: a Go-review agent and a Java-review agent for a mixed monorepo; refund and shipping agents.</li>
+    </ol>
+    <div class="say"><h4>Bonus reason: tool isolation (security)</h4><p>The metrics agent gets only metrics tools; the logs agent gets only log tools. In the Q&amp;A: use separate agents (rather than skills inside one agent) when you need this kind of <b>RBAC between tool sets</b>.</p></div>
+   </div>
+   <div class="analogy"><h4>Analogy: monolith vs microservices</h4><p>A single agent is a monolith: one loop, one context, every tool. Multi-agent is microservices: each agent has its own loop (its "architecture") and its own model (its "database"). Microservices aren't faster by default. You choose them for <b>isolation, ownership and reliability</b>, and you pay for coordination. Exactly the same trade here.</p>
+   <p><b>The hard truths from the Q&amp;A:</b></p>
+   <ul class="clean">
+    <li>"Use the LLM for <b>intelligence, not orchestration</b>." If you know the flow, write it as a deterministic workflow (Temporal, Airflow, DBOS, Agno) and call the LLM only where judgement is needed.</li>
+    <li>Pratik: an agent that can spawn 1 or 1,000 agents depending on the task can't have an SLO. Production flows should take <b>one of a few known paths</b>.</li>
+    <li>Razorpay's Agent Studio runs on skills today, to move fast while requirements change. At scale it'll be <b>converted into deterministic workflows</b> to control cost. "Start simple and evolve."</li>
+   </ul></div>
+  </div>
+ </div>
+</section>
+
+<!-- ORCH -->
+<section class="band" id="orch">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Multi-agent 2 · Orchestrator + specialists</p>
+   <h2>Receive, split, dispatch, assemble, where assembling means synthesis, not concatenation</h2>
+   <p class="lead">The pattern you'll most likely use. The orchestrator splits the task and hands each subtask to a <b>specialist agent</b> (cheaper or better at that thing). Each specialist runs <b>its own full agentic loop</b>, not a single tool call, and returns only its final result.</p>
+  </div>
+  <div class="two">
+   <div>
+    <h3 style="margin-top:0">Package each subtask so the specialist never has to ask</h3>
+    <ul class="clean">
+     <li>The <b>full context</b> it needs: no clarification should be required.</li>
+     <li>A clear <b>task and response format</b>.</li>
+     <li>A <b>per-task token budget</b>.</li>
+    </ul>
+    <h3>Two failure modes from the notes</h3>
+    <div class="grid2">
+     <div class="card bad"><h4>Context overflow while assembling</h4><p>Five long reports won't fit. Have each specialist return <b>key claims</b>, and assemble from those.</p></div>
+     <div class="card bad"><h4>Misclassification</h4><p>The wrong specialist is chosen. Add a <b>classification validation step</b>.</p></div>
+    </div>
+    <h3>Practical uses</h3>
+    <div class="grid2">
+     <div class="card"><h4>Customer ticket triage</h4><p>Orchestrator → payments / account / repairs specialists.</p></div>
+     <div class="card"><h4>Incident triage</h4><p>Orchestrator → metrics / logs / source-code specialists, each with only its own tools.</p></div>
+    </div>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: the class's deep research agent</span><span class="small muted">"Why was Pluto removed from the planets?"</span></h4>
+    <div class="row" style="margin-bottom:10px"><button id="drRun">Run research</button><label class="chk"><input type="checkbox" id="drPar" checked> Run specialists in parallel (asyncio.gather)</label></div>
+    <div class="lanes" id="drLanes"></div>
+    <div class="answer" id="drOut">The lead planner returns a Pydantic <code>ResearchPlan</code> with 2–3 non-overlapping subtasks, each tagged <code>web_search</code> or <code>self_knowledge</code>.</div>
+    <p class="note">Flow from class: <b>lead planner</b> → specialists in parallel → <b>research critic</b> (finds gaps and conflicts across reports) → <b>lead synthesizer</b> writes the final report. The orchestrator <b>doesn't peek</b> into a specialist's context; it waits for the output. Durations are illustrative.</p>
+   </div>
+  </div>
+  <div class="class">
+   <h4>From the class Q&amp;A: agents across machines, and the A2A protocol</h4>
+   <ul class="clean">
+    <li>On one machine: Python subprocesses, asyncio or goroutines, with a <code>gather</code> or <code>wg.Wait()</code> to collect results.</li>
+    <li>Across machines: Arpit found the Agent-to-Agent (A2A) protocol <b>still immature and buggy</b>. He uses <b>shared state</b> instead: write subtasks to a database, and workers poll it and pick up what they own (a classic distributed task scheduler). Temporal, Airflow and n8n are gaining traction for exactly this.</li>
+    <li>"If you know you must wait for all subtasks, don't make waiting a tool call the LLM decides on. Write the loop yourself." Save the tokens.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- CRITIC -->
+<section class="band alt" id="critic">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Multi-agent 3 · Critic-Refiner</p>
+   <h2>A second agent whose only job is to judge the first, with feedback specific enough to act on</h2>
+   <p class="lead">This is <b>causal, not parallel</b>: not all multi-agent execution is parallel. The critic evaluates the primary agent's output and gives feedback; the primary iterates and improves until a <b>quality threshold</b> or a <b>fixed number of iterations</b>. Use it where <b>correctness matters more than speed</b> and the output has evaluable structure (tests, quality bars, constraints).</p>
+  </div>
+  <div class="two">
+   <div>
+    <div class="grid2">
+     <div class="card bad"><h4>Useless feedback</h4><p>"This is wrong, please try again."</p></div>
+     <div class="card good"><h4>Actionable signal</h4><p>"The third function doesn't handle the empty-list edge case. Return [] before indexing."</p></div>
+    </div>
+    <p style="margin-top:12px">Good critique contains the <b>specific location of the error</b> and a <b>suggested direction to fix it</b>. The critic can run its own loop too, for example web searches to fact-check.</p>
+    <h3>Practical uses</h3>
+    <ul class="clean">
+     <li><b>Article moderation:</b> the critic critiques, the refiner edits until it meets standards.</li>
+     <li><b>SQL optimization:</b> the critic finds slow queries, the refiner optimizes them.</li>
+     <li><b>Legal contract drafting</b>, and <b>RAG answer quality</b>.</li>
+    </ul>
+    <div class="analogy"><h4>Analogy</h4><p>An editor and a writer. An editor who scribbles "bad" in the margin wastes a round. One who writes "para 3 contradicts the intro, cut the second claim" gets a better draft next time.</p></div>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: how feedback quality changes the loop</span><span class="small muted">illustrative</span></h4>
+    <div class="seg" id="crSeg" role="group" aria-label="Feedback" style="margin-bottom:10px"><button data-m="vague" class="on">Vague critic</button><button data-m="action">Actionable critic</button></div>
+    <label class="field"><span>Max iterations = <b id="crMaxV">4</b></span><input type="range" id="crMax" min="1" max="6" value="4"></label>
+    <div class="term" id="crTerm"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- MOA -->
+<section class="band" id="moa">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Multi-agent 4 · Mixture of Agents (MoA)</p>
+   <h2>Give the same task to several agents, then let an aggregator synthesize the best answer</h2>
+   <p class="lead">It exploits "collaborativeness" and usually <b>outperforms individual models</b>. Note: each proposer runs a <b>full agentic loop</b>, not one LLM call. For example, three deep-research agents on three different models, then a synthesizer, optionally followed by a critic-refiner.</p>
+  </div>
+  <div class="two">
+   <div>
+    <h3 style="margin-top:0">The costs</h3>
+    <ol class="steps"><li><b>Time to first token is high</b>: you wait for the slowest proposer.</li><li><b>Token cost scales linearly</b> with the number of proposers.</li><li><b>Proposer diversity matters</b>: three copies of the same model agree on the same mistakes.</li></ol>
+    <h3>Practical uses</h3>
+    <ul class="clean"><li><b>Medical diagnosis:</b> each agent checks a different domain (clinical, pathological…).</li><li><b>News fact-checking:</b> each agent checks against a different corpus.</li></ul>
+    <p class="muted">Arpit's caveat: "only done by people with a lot of money". If good enough is good enough, evals decide.</p>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: the price of more proposers</span><span class="small muted">illustrative</span></h4>
+    <label class="field"><span>Proposers = <b id="moaV">3</b></span><input type="range" id="moa" min="1" max="6" value="3"></label>
+    <label class="chk"><input type="checkbox" id="moaDiv" checked> Diverse models (different providers)</label>
+    <div class="stats"><div class="stat"><div class="l">Relative token cost</div><div class="big" id="moaCost">–</div></div><div class="stat"><div class="l">Time to answer</div><div class="big" id="moaTime">–</div></div><div class="stat"><div class="l">Quality (rough)</div><div class="big" id="moaQ">–</div></div></div>
+    <p class="note" id="moaNote"></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- DEADLOCK -->
+<section class="band alt" id="deadlock">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Multi-agent 5 · Deadlock in agent pipelines</p>
+   <h2>Agent A hands to B, B hands back to A, and a single misconfigured rule takes down the pipeline</h2>
+   <p class="lead">Different from a classic OS deadlock (no locks are held), but just as stuck. You need a <b>state machine and cycle detection</b>. It's especially likely when <b>agents are owned by different teams</b>, each writing a reasonable-sounding handoff rule.</p>
+  </div>
+  <div class="two">
+   <div>
+    <h3 style="margin-top:0">The example from the notes</h3>
+    <p>A customer asks for a refund on a damaged item.</p>
+    <div class="grid2">
+     <div class="card"><h4>Refund agent's prompt</h4><p>"If the item was damaged, <b>escalate to the shipping agent</b> for fault confirmation before processing."</p></div>
+     <div class="card"><h4>Shipping agent's prompt</h4><p>"If a refund is requested, <b>confirm with the refund agent</b> that the refund is approved before logging the shipping fault."</p></div>
+    </div>
+    <h3>Three fixes</h3>
+    <ol class="steps">
+     <li><b>A max iteration count on every loop</b> in the pipeline.</li>
+     <li><b>Explicit convergence criteria</b>. The most common cause is leaving things open-ended. ("If you still can't decide after 2 handoffs, approve the refund.")</li>
+     <li><b>A supervisor agent as the final authority</b> on the result, or a deterministic check: log every delegation to a table and detect cycles.</li>
+    </ol>
+   </div>
+   <div class="demo">
+    <h4><span>Try it: the refund ↔ shipping handoff</span></h4>
+    <div class="row" style="margin-bottom:6px">
+     <label class="chk"><input type="checkbox" id="dlCap"> Max 4 handoffs</label>
+     <label class="chk"><input type="checkbox" id="dlCyc"> Cycle detection on the delegation log</label>
+     <label class="chk"><input type="checkbox" id="dlSup"> Supervisor with a convergence rule</label>
+    </div>
+    <button id="dlRun">Run ticket #8812</button>
+    <div class="term" id="dlTerm" style="margin-top:10px"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- SYSTEM -->
+<section class="band" id="system">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">System design · Incident auto-remediation (like incident.io)</p>
+   <h2>Triage every alert within a strict time budget, help the on-call engineer, and never take irreversible actions blindly</h2>
+   <p class="lead">The system ingests alerts, triages them, attempts remediation, and <b>escalates to on-call</b> when confidence is low or triage fails. 5,000 alerts/day is steady state. Time to first action, p99: <b>P1 90 s, P2 5 min, P3 15 min</b>. Single region. The dominant pressures: <b>coordination-heavy + real-time guarantees + correctness</b>.</p>
+  </div>
+  <div class="two even">
+   <div>
+    <h3 style="margin-top:0">Requirements</h3>
+    <div class="grid2">
+     <div class="card"><h4>Functional</h4><ol class="clean" style="padding-left:18px"><li>Receive alerts from multiple sources (PagerDuty, Zenduty…)</li><li>Alerts carry a <b>priority</b></li><li>An incident lifecycle (state machine) that fits <i>your</i> org</li><li>Triage</li><li>Remediation action</li><li>Verification and escalation</li></ol></div>
+     <div class="card"><h4>Non-functional</h4><ul class="clean"><li>P1 p99 = 90 s, P2 = 5 min, P3 = 15 min</li><li>Availability 99%</li><li>A degradation policy when the LLM fails</li><li>Durability: no lost alerts</li><li>3–4 serial LLM calls within ~30 s</li></ul></div>
+    </div>
+    <div class="say"><h4>"Augment, not replace"</h4><p>Fit the team's existing incident workflow (Jira, Slack, PagerDuty). Don't force a new portal on an exhausted on-call engineer at 3 a.m. Forced adoption fails.</p></div>
+    <h3>Key highlights</h3>
+    <ol class="steps"><li><b>Remediation can be irreversible</b> (pod or VM restart, redeploy). Flag every tool as reversible or irreversible, and only allow agents the reversible ones.</li><li><b>Decision to action must be fast.</b></li><li><b>Conflicting actions</b>: two agents on two issues both decide to restart the same pod.</li></ol>
+   </div>
+   <div class="demo">
+    <h4><span>Capacity estimation: try your own numbers</span></h4>
+    <div class="grid3">
+     <label class="field"><b>Alerts / day</b><input type="number" id="icA" value="5000" min="100"></label>
+     <label class="field"><b>Burst multiplier</b><input type="number" id="icB" value="50" min="1"></label>
+     <label class="field"><b>Headroom</b><input type="number" id="icH" value="3" min="1" step="0.5"></label>
+     <label class="field"><b>LLM calls / triage</b><input type="number" id="icL" value="5" min="1"></label>
+     <label class="field"><b>Incidents per 4-core VM</b><input type="number" id="icV" value="4" min="1"></label>
+     <label class="field"><b>Dedupe removes (%)</b><input type="number" id="icD" value="55" min="0" max="95"></label>
+    </div>
+    <div class="stats">
+     <div class="stat"><div class="l">Average</div><div class="big" id="icAvg">–</div></div>
+     <div class="stat"><div class="l">Design peak</div><div class="big" id="icPeak">–</div></div>
+     <div class="stat"><div class="l">Servers at peak</div><div class="big" id="icSrv" style="color:var(--orange)">–</div></div>
+    </div>
+    <div class="answer" id="icOut"></div>
+    <p class="note">From the notes: 5,000/day ≈ 0.06/s; ×50 cascading burst = 3/s; ×3 headroom = 10/s. Persist and enqueue every alert for zero loss (about 30 reads/s and 10 writes/s). In a 90 s window, 10/s means 900 incidents. At 1 core per incident (I/O-bound) and 4 per VM that's 225 servers, and about 100 after dedupe. Storage: 100 KB × 5,000 = 500 MB/day ≈ 15 GB/month, hot for 30 days, then S3. (In class someone first said 0.006/s, but it's 0.06. Re-check your maths out loud.)</p>
+   </div>
+  </div>
+
+  <h3>The architecture (phase 1: triage, no actions)</h3>
+  <div class="flow"><span>PagerDuty / Zenduty webhook</span><b>→</b><span>Standardize alert</span><b>→</b><span>Redis dedupe (service + condition hash, TTL)</span><b>→</b><span>Kafka, split by priority</span><b>→</b><span>Executors (the agentic loop)</span><b>→</b><span>Post triage to Jira / Slack</span></div>
+  <div class="arch">
+   <div class="node k"><b>Executors</b><span>Orchestrator + specialists in parallel, each with <b>max steps</b> (about 5 sequential LLM calls) and a time budget. An orchestrator scales executors on queue length.</span></div>
+   <div class="node"><b>Tools</b><span><code>query_metrics</code>, <code>query_logs</code>, <code>query_deployment_history</code>, <code>query_runbook_index</code> (RAG over runbooks), <code>query_feature_flag</code> (a deploy from 2 weeks ago plus a flag flipped today!), similar past incidents.</span></div>
+   <div class="node s"><b>Postgres: memory + state</b><span>Incident state machine and correspondence ids (Jira, Slack, PagerDuty). Procedural memory: past incidents and what fixed them, used as a <b>guide, not a script</b>.</span></div>
+   <div class="node"><b>Triage output</b><span>Root cause, confidence, supporting evidence, runbook refs, <b>citations and links</b> (which also flag stale sources). <b>Crisp and short</b>, in the team's usual format. <b>No actions taken.</b></span></div>
+  </div>
+  <div class="two even">
+   <div>
+    <h3>Phase 2: keep helping after the first 90 seconds</h3>
+    <ul class="clean">
+     <li>A <b>critic loop in the background</b> keeps digging (adding <code>query_code</code> and downstream dependencies), critiques what humans post, and adds correspondence until "out of outage".</li>
+     <li>An <b>incident chat</b> on the same state and tools: a RAG app the on-call can ask follow-ups.</li>
+     <li>Stop when returns diminish: stuck in a loop, or beyond about 2× the SLA.</li>
+     <li><b>Postmortem generation</b> at the end (a student's idea): you already have the triage, correspondence, memory and command log.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>If you want AI to execute too</h3>
+    <ul class="clean">
+     <li>The on-call stays in charge. A <b>"Run" button</b> on a suggested command calls a separate <b>command executor</b> via MCP tools (<code>modify_infra</code>, <code>deploy_service</code>, <code>update_database</code>) with K8s, AWS and feature-flag access.</li>
+     <li><b>Human in the loop approves the arguments</b> ("25 → 26 instances") before running.</li>
+     <li>A <b>central command log</b> of everything run, for audit and the postmortem.</li>
+    </ul>
+   </div>
+  </div>
+  <div class="class">
+   <h4>Production details people skip (from the class)</h4>
+   <ul class="clean">
+    <li><b>The LLM is part of your uptime.</b> If the LLM provider is down during your outage, you're blind. Use <b>at least two providers</b> (or Bedrock or Azure for the same model), separate API keys, and rate-limit headroom for the peak (about 150 calls/s in the class estimate: 3 agents × 5 calls × 10 incidents). Keep a <b>prompt registry per model</b>, because prompts don't transfer cleanly between models.</li>
+    <li><b>Don't act on every alert.</b> Group cascades. Dedupe only <b>within a service</b>; cross-service guesses can suppress a real alert.</li>
+    <li>Split Kafka topics and executors <b>by priority</b>, and alert on your own queue depth.</li>
+    <li>Your agent is only as good as the information you give it, so make service metadata (feature flags, deploys, owners) <b>consumable</b>.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- APPENDIX -->
+<section class="band alt" id="appendix">
+ <div class="wrap">
+  <p class="part">Appendix · From the notes</p>
+  <h2>Dynamic agent spawning and the blackboard architecture</h2>
+  <div class="two even" style="margin-top:14px">
+   <div>
+    <h3 style="margin-top:0">Dynamic agent spawning</h3>
+    <p><b>Static topology</b> is entry-level: a fixed set of agents and handoff rules, a graph known at compile time, a predictable execution path.</p>
+    <p><b>Dynamic spawning</b> happens at runtime by observing complexity. The orchestrator detects that a subtask exceeds an agent's capabilities: a complexity cap, a request for a tool it doesn't have, or an explicit "I need help" signal. An AgentSpawn-style framework must decide <b>how much context to transfer</b> and define the new agent's <b>capabilities and completion criteria</b>.</p>
+    <div class="say"><h4>The advice</h4><p>Start static → observe degradation → <b>stick to static</b> → still degrading? → only then make it dynamic.</p></div>
+   </div>
+   <div>
+    <h3 style="margin-top:0">Blackboard architecture</h3>
+    <p>The <b>oldest coordination primitive</b>: a shared, globally accessible data structure that agents read from and write to, instead of exchanging messages while each keeps private state.</p>
+    <ul class="clean">
+     <li><b>Expensive</b>: every agent takes the entire blackboard as its prompt. Optimize by including only the relevant parts, but the blackboard mediates everything.</li>
+     <li><b>A single point of contention</b>: conflicting writes must be synchronized, or you define merge behaviour.</li>
+     <li>Decide the <b>message format</b>: free-flowing text or structured messages with a fixed schema.</li>
+    </ul>
+    <div class="analogy"><h4>Analogy</h4><p>A shared whiteboard in a war room: everyone sees everything (great for coordination), everyone fights for the marker (contention), and someone must decide when two people write conflicting numbers.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- INTERVIEW -->
+<section class="band" id="interview">
+ <div class="wrap">
+  <p class="part">Interview prep</p>
+  <h2>Questions you should be able to answer cold</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="flash">
+    <div class="fc"><div class="q" id="fcQ"></div><div class="a" id="fcA" hidden></div></div>
+    <div class="row"><button id="fcShow">Show answer</button><button id="fcNext" class="ghost">Next card</button><span class="small muted" id="fcN"></span></div>
+    <div class="card"><h4>Mental model for memory and multi-agent questions</h4><p><b>Memory:</b> What's in working memory, and how do I keep it small (evict / summarize / offload)? → What's worth writing, and when? → How is it keyed and retrieved (KV, vector, episodic)? → When is it forgotten? → How do I test that critical facts survive?<br><b>Multi-agent:</b> Do I even need it? → How is work split and packaged? → How are results assembled? → What stops loops and deadlocks? → What happens when one agent or one provider fails?</p></div>
+   </div>
+   <div id="qaList"></div>
+  </div>
+  <h3>Glossary</h3>
+  <div class="scroll"><table class="stack" id="gloss"><thead><tr><th>Term</th><th>Plain meaning</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><p><b>Source:</b> Arpit Bhayani, The Applied AI Masterclass, session 004 "Multi-Agent Systems and Memory" (handwritten notes plus a full transcript of the ~3h 50m recording). Demos are small recreations; illustrative values are marked. <a href="instructor.html">Next: how I'd teach this lesson →</a> · <a href="../index.html">All lessons</a></p></div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
