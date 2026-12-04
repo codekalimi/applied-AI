@@ -2,18 +2,30 @@
 
 Visual, interactive study guides for AI engineering courses, written in simple English with analogies, working demos and interview answers.
 
-Start at [index.html](index.html), the home page listing every course and lesson.
+Start at [index.html](index.html), the home page listing every course.
+
+## Repo layout
+
+```
+index.html                 home: one card per course
+applied-ai-masterclass/    Course 1 (index.html, 001…006, next-steps)
+ai-agents-bootcamp/        Course 2 (index.html, 01…10)
+```
+
+To add a course: create a new top-level folder with its own `index.html` and one sub-folder per lesson, then add one entry to the `COURSES` list in the home page.
 
 ## Course 1 · Applied AI Masterclass (Arpit Bhayani)
 
+Course index: [applied-ai-masterclass/index.html](applied-ai-masterclass/index.html)
+
 | Lesson | Pages |
 |---|---|
-| 001 Prompt LLMs Reliably | [Lesson notes](001-Prompt-LLMs-Reliably-Visual-Guide/index.html) · [How I'd teach it](001-Prompt-LLMs-Reliably-Visual-Guide/instructor.html) |
-| 002 Tool Use and RAG in Production | [Lesson notes](002-Tool-Use-and-RAG-Visual-Guide/index.html) · [How I'd teach it](002-Tool-Use-and-RAG-Visual-Guide/instructor.html) |
-| 003 Building Agents That Work | [Lesson notes](003-Building-Agents-Visual-Guide/index.html) · [How I'd teach it](003-Building-Agents-Visual-Guide/instructor.html) |
-| 004 Multi-Agent Systems and Memory | [Lesson notes](004-Multi-Agent-and-Memory-Visual-Guide/index.html) · [How I'd teach it](004-Multi-Agent-and-Memory-Visual-Guide/instructor.html) |
-| 005 Evaluation, Safety, and Agentic Systems | [Lesson notes](005-Evals-and-Safety-Visual-Guide/index.html) · [How I'd teach it](005-Evals-and-Safety-Visual-Guide/instructor.html) |
-| 006 Productionization and Gotchas | [Lesson notes](006-Production-and-Gotchas-Visual-Guide/index.html) · [How I'd teach it](006-Production-and-Gotchas-Visual-Guide/instructor.html) |
+| 001 Prompt LLMs Reliably | [Lesson notes](applied-ai-masterclass/001-Prompt-LLMs-Reliably-Visual-Guide/index.html) · [How I'd teach it](applied-ai-masterclass/001-Prompt-LLMs-Reliably-Visual-Guide/instructor.html) |
+| 002 Tool Use and RAG in Production | [Lesson notes](applied-ai-masterclass/002-Tool-Use-and-RAG-Visual-Guide/index.html) · [How I'd teach it](applied-ai-masterclass/002-Tool-Use-and-RAG-Visual-Guide/instructor.html) |
+| 003 Building Agents That Work | [Lesson notes](applied-ai-masterclass/003-Building-Agents-Visual-Guide/index.html) · [How I'd teach it](applied-ai-masterclass/003-Building-Agents-Visual-Guide/instructor.html) |
+| 004 Multi-Agent Systems and Memory | [Lesson notes](applied-ai-masterclass/004-Multi-Agent-and-Memory-Visual-Guide/index.html) · [How I'd teach it](applied-ai-masterclass/004-Multi-Agent-and-Memory-Visual-Guide/instructor.html) |
+| 005 Evaluation, Safety, and Agentic Systems | [Lesson notes](applied-ai-masterclass/005-Evals-and-Safety-Visual-Guide/index.html) · [How I'd teach it](applied-ai-masterclass/005-Evals-and-Safety-Visual-Guide/instructor.html) |
+| 006 Productionization and Gotchas | [Lesson notes](applied-ai-masterclass/006-Production-and-Gotchas-Visual-Guide/index.html) · [How I'd teach it](applied-ai-masterclass/006-Production-and-Gotchas-Visual-Guide/instructor.html) |
 
 ## Course 2 · AI Agents 10-Day Bootcamp (Vizuara)
 
@@ -34,6 +46,6 @@ Course index: [ai-agents-bootcamp/index.html](ai-agents-bootcamp/index.html)
 
 ## After the courses
 
-**After Course 1:** [What to do next](next-steps/index.html): a capstone project that uses all six lessons, a gap track for your target role, and daily interview practice with progress saved in your browser.
+**After Course 1:** [What to do next](applied-ai-masterclass/next-steps/index.html): a capstone project that uses all six lessons, a gap track for your target role, and daily interview practice with progress saved in your browser.
 
-Each lesson lives in its own folder. Open any `index.html` in a browser; no build step needed.
+Each course and each lesson lives in its own folder. Open any `index.html` in a browser; no build step needed.

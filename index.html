@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Applied AI Study Guides</title>
+<title>AI Engineering Study Guides</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday learning, a course shelf
-   IDEA a course syllabus card: six lessons in order, done ones clickable
-   PICTURE the lesson list itself, as numbered tiles
+   IDEA a bookshelf of courses: each course is one folder with its own index
+   PICTURE course cards with lesson counts and quick links
    COLOUR sky #4fb3e8 band, white, ink #10223a, orange #ff7a1a for "ready"; night #0b1726
    TYPE Outfit 600 + Inter
-   LAYOUT title band, then a grid of lesson tiles; one column on phones */
+   LAYOUT title band, then a grid of course cards; one column on phones */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef6);--soft:light-dark(#4a5b70,#a9b8c8);--line:light-dark(#cfe0ee,#24405f);--panel:light-dark(#f7fafc,#0f1e33);--sky:light-dark(#4fb3e8,#123a5c);--skyink:light-dark(#0a2238,#e9f5fd);--orange:#ff7a1a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -21,58 +21,53 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system
 .band{padding:clamp(32px,5vw,64px) max(5vw,16px)}
 .wrap{max-width:1100px;margin:0 auto}
 header{background:var(--sky);color:var(--skyink)}
-h1,h2{font-family:Outfit,Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
 h1{font-size:clamp(34px,5vw,52px);max-width:16ch}
 header p{max-width:62ch;font-size:18px;margin:14px 0 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
-.lesson{display:block;text-decoration:none;color:inherit;border:1.5px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--panel)}
-.lesson .n{font:600 15px Outfit,Inter,sans-serif;color:var(--soft)}
-.lesson h2{font-size:22px;margin:4px 0 8px}
-.lesson p{margin:0 0 10px;color:var(--soft);font-size:15px}
-.lesson.ready{border-color:var(--orange);background:var(--bg)}
-.lesson.ready:hover{box-shadow:0 0 0 3px #ff7a1a33}
-.lesson a{color:var(--ink);font-weight:600}
-.lesson:focus-visible,.lesson a:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
-.status{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:light-dark(#e8eef4,#1a2c44);color:var(--soft)}
-.ready .status{background:light-dark(#ffe9d8,#3a2210);color:light-dark(#b34d00,#ffa463)}
-.links{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.course{border:1.5px solid var(--orange);border-radius:16px;padding:20px 22px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.course .n{font:600 15px Outfit,Inter,sans-serif;color:var(--soft)}
+.course h2{font-size:26px}
+.course p{margin:0;color:var(--soft);font-size:15px}
+.course .open{display:inline-block;margin-top:6px;font-weight:600;color:var(--ink);font-size:17px}
+.course .open:focus-visible,.links a:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.links{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14.5px}
+.links a{color:var(--ink)}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:99px;background:light-dark(#e8eef4,#1a2c44);color:var(--soft);margin-right:6px}
+.add{border:1.5px dashed var(--line);border-radius:16px;padding:20px 22px;background:var(--panel);color:var(--soft);font-size:15px}
+.add h3{font-size:20px;color:var(--ink);margin-bottom:6px}
+.add code{font-size:13.5px}
 footer{color:var(--soft);font-size:14px}
 </style>
 </head>
 <body>
 <header class="band"><div class="wrap">
- <h1>Applied AI study guides</h1>
- <p>Visual, plain-English notes for AI engineering courses, with analogies, interactive demos and interview answers. Each lesson has two pages: notes that follow the lecture, and a "how I'd teach it" page built around real failures.</p>
+ <h1>AI engineering study guides</h1>
+ <p>Visual, plain-English notes for AI engineering courses, with analogies, interactive demos and interview answers. Every course lives in its own folder; every lesson has two pages: notes that follow the lecture, and a "how I'd teach it" page aimed at Applied AI, AI Architect and AI Infrastructure roles.</p>
 </div></header>
 
 <main class="band"><div class="wrap">
- <h2 style="font-size:28px;margin:0 0 6px">Course 1 · Applied AI Masterclass</h2>
- <p style="margin:0 0 16px;color:var(--soft)">Arpit Bhayani · 6 lessons · production AI systems</p>
- <div class="grid" id="lessons"></div>
- <a class="lesson ready" href="next-steps/index.html" style="margin-top:16px;display:block"><span class="n">After lesson 006</span><h2>What to do next: build, fill the gap, practise →</h2><p>A capstone project that uses all six lessons, a gap track for your target role (Applied AI, Architect or Infrastructure), and daily interview practice with a timer and a score log. Progress is saved in your browser.</p></a>
- <h2 style="font-size:28px;margin:40px 0 6px">Course 2 · AI Agents 10-Day Bootcamp</h2>
- <p style="margin:0 0 16px;color:var(--soft)">Vizuara AI Labs · 10 lectures · agents from first principles to frameworks</p>
- <div class="grid">
-  <div class="lesson ready"><span class="n">10 lectures · all ready</span><h2>AI Agents 10-Day Bootcamp</h2><p>What agents are, LLMs, code frameworks (smolagents, LangChain, LangGraph, LlamaIndex), multi-agent with CrewAI, no-code with n8n, and evaluation with Langfuse and Arize.</p><div class="links"><a href="ai-agents-bootcamp/index.html">Open the bootcamp →</a><a href="ai-agents-bootcamp/01-What-Are-AI-Agents-Visual-Guide/index.html">Lecture 01 →</a><a href="ai-agents-bootcamp/02-Large-Language-Models-Visual-Guide/index.html">Lecture 02 →</a><a href="ai-agents-bootcamp/03-How-Agents-Work-ReAct-Visual-Guide/index.html">Lecture 03 →</a><a href="ai-agents-bootcamp/04-Agentic-Frameworks-Visual-Guide/index.html">Lecture 04 →</a><a href="ai-agents-bootcamp/05-Smolagents-Code-Agents-Visual-Guide/index.html">Lecture 05 →</a><a href="ai-agents-bootcamp/06-Multi-Agent-and-Browser-Agents-Visual-Guide/index.html">Lecture 06 →</a><a href="ai-agents-bootcamp/07-Agentic-RAG-LlamaIndex-Visual-Guide/index.html">Lecture 07 →</a><a href="ai-agents-bootcamp/08-LangGraph-Visual-Guide/index.html">Lecture 08 →</a><a href="ai-agents-bootcamp/09-CrewAI-Visual-Guide/index.html">Lecture 09 →</a><a href="ai-agents-bootcamp/10-n8n-Workflow-Automation-Visual-Guide/index.html">Lecture 10 →</a></div><p style="margin:10px 0 0"><span class="status">Ready</span></p></div>
- </div>
+ <div class="grid" id="courses"></div>
 </div></main>
 
-<footer class="band"><div class="wrap">Open any lesson in a browser. No build step. Videos and slides stay local and are not part of this repo.</div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap">Open any page in a browser. No build step. Videos and slides stay local and are not part of this repo.</div></footer>
 
 <script>
 {
-const L = [
- {n:'001', t:'Prompt LLMs Reliably', d:'LLMs as stochastic programs and temperature, direct vs chain-of-thought vs few-shot, self-consistency, hallucination, prompt injection and sycophancy, structured outputs, prompts as code, and a fact-checking agent with majority voting.', dir:'001-Prompt-LLMs-Reliably-Visual-Guide', extra:'instructor.html'},
- {n:'002', t:'Tool Use and RAG in Production', d:'Tool calls, schema design, hybrid search, RRF, rerankers, HyDE, semantic caching, RAG over 10M docs.', dir:'002-Tool-Use-and-RAG-Visual-Guide', extra:'instructor.html'},
- {n:'003', t:'Building Agents That Work', d:'Observe-Think-Act, Ralph, ReAct, plan-and-execute, file system as context, checkpoint and resume, human in the loop, paper-to-code agent.', dir:'003-Building-Agents-Visual-Guide', extra:'instructor.html'},
- {n:'004', t:'Multi-Agent Systems and Memory', d:'Working memory and budgets, memory architectures, compression and write strategies, orchestrator-specialist, critic-refiner, mixture of agents, deadlocks, incident auto-remediation system.', dir:'004-Multi-Agent-and-Memory-Visual-Guide', extra:'instructor.html'},
- {n:'005', t:'Evaluation, Safety, and Agentic Systems', d:'What makes a good eval, LLM-as-judge and its biases, placing evals (asserts, canary, shadow), human evals, red teaming and token smuggling, regression harnesses, an agentic code reviewer and a self-updating docs platform.', dir:'005-Evals-and-Safety-Visual-Guide', extra:'instructor.html'},
- {n:'006', t:'Productionization and Gotchas', d:'Graceful degradation, prompt caching, OpenTelemetry tracing and cost attribution, a natural-language workflow engine with checkpoint/resume, production gotchas (long loops, negotiation, retry swarms, scheduling), sync vs async vs batch, and streaming.', dir:'006-Production-and-Gotchas-Visual-Guide', extra:'instructor.html'}
+/* To add a course: create a folder with its own index.html, then add one entry here. */
+const COURSES = [
+ {folder: "applied-ai-masterclass", n: "Course 1", title: "Applied AI Masterclass", by: "Arpit Bhayani", count: "6 lessons + what to do next",
+  d: "Production AI systems: prompting LLMs reliably, tool use and RAG, building agents, multi-agent systems and memory, evaluation and safety, and productionization.",
+  tags: ["Prompting", "RAG", "Agents", "Evals", "Production"],
+  links: [["Lesson 001", "001-Prompt-LLMs-Reliably-Visual-Guide/index.html"], ["Lesson 006", "006-Production-and-Gotchas-Visual-Guide/index.html"], ["What to do next", "next-steps/index.html"]]},
+ {folder: "ai-agents-bootcamp", n: "Course 2", title: "AI Agents 10-Day Bootcamp", by: "Vizuara AI Labs", count: "10 lectures",
+  d: "Agents from first principles: LLMs, tools and ReAct, the framework landscape, smolagents, multi-agent and browser agents, agentic RAG with LlamaIndex, LangGraph, CrewAI, and n8n automation, with Langfuse and Arize tracing throughout.",
+  tags: ["ReAct", "LangGraph", "LlamaIndex", "CrewAI", "n8n"],
+  links: [["Lecture 01", "01-What-Are-AI-Agents-Visual-Guide/index.html"], ["Lecture 08 · LangGraph", "08-LangGraph-Visual-Guide/index.html"], ["Lecture 10 · recap", "10-n8n-Workflow-Automation-Visual-Guide/index.html#recap"]]}
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('lessons').innerHTML = L.map(l => l.dir
- ? `<div class="lesson ready"><span class="n">Lesson ${l.n}</span><h2>${esc(l.t)}</h2><p>${esc(l.d)}</p><div class="links"><a href="${l.dir}/index.html">Lesson notes →</a><a href="${l.dir}/${l.extra}">How I'd teach it →</a></div><p style="margin:10px 0 0"><span class="status">Ready</span></p></div>`
- : `<div class="lesson"><span class="n">Lesson ${l.n}</span><h2>${esc(l.t)}</h2><p>${esc(l.d)}</p><span class="status">Coming soon</span></div>`).join('');
+document.getElementById("courses").innerHTML = COURSES.map(c => `<div class="course"><span class="n">${esc(c.n)} · ${esc(c.by)} · ${esc(c.count)}</span><h2>${esc(c.title)}</h2><p>${esc(c.d)}</p><div>${c.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div><a class="open" href="${c.folder}/index.html">Open the course →</a><div class="links">${c.links.map(([t, h]) => `<a href="${c.folder}/${h}">${esc(t)}</a>`).join("")}</div></div>`).join("")
+ + `<div class="add"><h3>Next course goes here</h3><p style="margin:0">Each course is a folder at the top of the repo (for example <code>${esc("new-course-name/")}</code>) with its own <code>index.html</code> and one sub-folder per lesson. Add the folder, then one entry in this page's course list.</p></div>`;
 }
 </script>
 </body>
