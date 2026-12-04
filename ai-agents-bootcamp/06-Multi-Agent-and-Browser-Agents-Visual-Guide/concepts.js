@@ -86,3 +86,67 @@ window.CONCEPTS = [
  hook: "A helper using your laptop: typing, scrolling, clicking like you."
 }
 ];
+
+/* Analogy pictures (drawn with shared/illustrations.js). */
+{
+const P = {
+ "custom-tool": {
+  alt: "A toolbox of standard spanners doesn't fit the cycle's odd nut, so you get a custom key made, label it clearly, and add it to the box.",
+  key: [["Standard spanners", "built-in tools (search, calculator)"], ["Odd-sized nut", "a job no built-in tool does: your API or database"], ["Custom key with a clear label", "a custom tool: a function with a clear name, description and typed inputs"]],
+  draw: I => [
+   I.box(18, 30, 360, 170, "Toolbox"),
+   ...["search", "calculator", "web visit"].map((t, i) => [`<rect x="${36 + i * 110}" y="74" width="98" height="46" rx="8" class="box"/>`, I.text(85 + i * 110, 97, t, {size: 13})]),
+   `<rect x="36" y="136" width="208" height="46" rx="8" class="box-o"/>`, I.text(140, 159, "get_cycle_part(size)", {size: 13.5, weight: 700}),
+   I.person(470, 140, {c: "sky", label: "You"}), I.bubble(410, 30, 172, 56, ["\"Odd nut? Make a", "key and label it\""], {size: 13}),
+   I.arrow(440, 160, 248, 160, {accent: true}),
+   I.tag(140, 236, "custom tool + clear description", {w: 240}), I.tag(470, 236, "your API, your data", {w: 150, soft: true})
+  ]},
+ "planning-interval": {
+  alt: "A trekking group walks a trail and stops every hour to check the map: where are we, where is camp, which trail next.",
+  key: [["Walking", "normal action steps"], ["Stopping every hour to check the map", "planning_interval: a planning step every N steps"], ["\"Where are we, where's camp\"", "the plan update: facts so far and what's next"], ["Wandering without stops", "drifting off-goal on long tasks"]],
+  draw: I => [
+   `<path d="M30 220 C120 120 180 260 280 170 S430 80 560 70" class="ln dash nofill thick"/>`,
+   ...[[150, 176], [330, 140]].map(([x, y]) => [I.box(x - 60, y - 120, 120, 54, null, {accent: true}), I.text(x, y - 102, "map check", {size: 13, weight: 600}), I.text(x, y - 82, "where next?", {size: 12, cls: "t soft"}), `<path d="M${x} ${y - 66} V${y - 10}" class="ln dash"/>`, `<circle cx="${x}" cy="${y}" r="9" class="f-orange"/>`]),
+   `<path d="M556 70 l16 -26 l16 26 z" class="f-sky"/>`, I.text(572, 94, "camp", {size: 12.5, weight: 600}),
+   I.person(60, 236, {c: "sky"}),
+   I.tag(320, 276, "every N steps, stop and re-plan", {w: 240})
+  ]},
+ "manager-worker": {
+  alt: "A researcher works with 40 browser tabs on their own desk and hands the manager one clean page of locations; the manager uses it to make the map.",
+  key: [["Researcher's 40 tabs", "the worker agent's messy browsing context"], ["One clean page", "the short summary returned to the manager"], ["Manager making the map", "the manager agent keeps a clean context and does the final work"]],
+  draw: I => [
+   I.box(18, 24, 240, 200, "Researcher's desk"), I.stack(60, 150, 7, {w: 70, h: 54, dim: true}), I.text(160, 110, "40 tabs", {size: 14, weight: 600}), I.text(160, 132, "stay here", {size: 12.5, cls: "t soft"}),
+   I.person(200, 196, {c: "sky"}),
+   I.arrow(262, 124, 324, 124, {accent: true}), I.doc(332, 84, {w: 60, h: 80, hl: true}), I.text(362, 186, "one clean page", {size: 13, weight: 600}),
+   I.arrow(400, 124, 450, 124, {accent: true}),
+   I.person(510, 110, {c: "orange", label: "Manager"}), I.text(510, 196, "→ makes the map", {size: 13}),
+   I.tag(138, 266, "worker agent", {w: 120, soft: true}), I.tag(470, 266, "manager keeps a clean context", {w: 220})
+  ]},
+ "answer-checks": {
+  alt: "You hand in homework; the teacher glances and says question 3 is missing; you sit back down, finish it, and then leave.",
+  key: [["Handing in homework", "the agent's final answer"], ["Teacher's quick glance", "final_answer_checks: functions that validate the answer"], ["\"Question 3 is missing\"", "a failed check, sent back as feedback"], ["Finishing it", "the agent keeps working until the checks pass"]],
+  draw: I => [
+   I.person(60, 140, {c: "sky", label: "You = agent"}),
+   I.doc(130, 80, {w: 56, h: 72}), I.arrow(194, 116, 260, 116, {accent: true}),
+   I.person(320, 140, {c: "orange", label: "Teacher = check"}), I.bubble(360, 30, 200, 50, "\"Q3 is missing!\"", {accent: true}),
+   I.arrow(300, 196, 100, 196, {dash: true, curve: [200, 250], label: "sit back, finish it", lx: 200, ly: 250}),
+   I.box(450, 130, 132, 80, null), I.text(516, 156, "all checks pass", {size: 13, weight: 600}), I.tick(516, 188),
+   I.arrow(360, 150, 446, 166)
+  ]},
+ "browser-agent": {
+  alt: "A helper uses a website on your laptop like a person would: typing in the search box, scrolling, clicking 'next page', and reporting what they found.",
+  key: [["Using the website directly", "a browser agent driving a real browser (Selenium, Playwright, Helium)"], ["Search box, scroll, next page", "browser actions as tools: type, click, scroll, go back"], ["Screenshot after each step", "the observation: what's on the screen now"], ["No API needed", "works on sites without an API, but slower and more fragile"]],
+  draw: I => [
+   I.box(18, 20, 400, 250, null),
+   `<rect x="18" y="20" width="400" height="30" rx="10" class="f-panel"/>`, ...[0, 1, 2].map(i => `<circle cx="${38 + i * 16}" cy="35" r="5" class="f-soft"/>`),
+   `<rect x="48" y="70" width="250" height="34" rx="8" class="box-o"/>`, I.text(60, 87, "best biryani Hyderabad", {size: 13.5, anchor: "start"}),
+   `<rect x="310" y="70" width="80" height="34" rx="8" class="f-orange"/>`, I.text(350, 87, "Search", {size: 13, cls: "t on-o", weight: 600}),
+   ...[0, 1, 2].map(i => `<rect x="48" y="${122 + i * 32}" width="${290 - i * 40}" height="20" rx="4" class="f-panel"/>`),
+   `<rect x="290" y="228" width="100" height="30" rx="8" class="box"/>`, I.text(340, 243, "Next page →", {size: 12.5, weight: 600}),
+   `<rect x="398" y="60" width="10" height="200" rx="5" class="f-panel"/><rect x="398" y="90" width="10" height="50" rx="5" class="f-sky"/>`,
+   I.person(500, 140, {c: "sky", label: "Helper = agent"}),
+   I.tag(500, 236, "types, scrolls, clicks", {w: 160})
+  ]}
+};
+window.CONCEPTS.forEach(c => { if (P[c.id]) c.picture = P[c.id]; });
+}
