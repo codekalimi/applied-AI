@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What Are AI Agents?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Bootcamp lecture 01 additions */
+.term{font:13.5px/1.55 ui-monospace,Menlo,monospace;background:var(--code);color:var(--codeink);border-radius:10px;padding:12px 14px;min-height:60px;white-space:pre-wrap;overflow-wrap:anywhere}
+.term .o{color:#8fd0f5}.term .t{color:#ffb070}.term .a{color:#9be3b0}.term .e{color:#ff8f8f}.term .d{color:#8a9bb0}
+.defn{display:grid;gap:6px;margin:10px 0}
+.defn div{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--panel2);font-size:15px;transition:all .35s}
+.defn div.new{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.defn div.off{opacity:.3}
+.checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+@media(max-width:600px){.checks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.checks span{border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13.5px;text-align:center}
+.checks span.y{border-color:var(--green);background:light-dark(#effaf3,#10261a)}
+.checks span.n{color:var(--soft);text-decoration:line-through}
+.levels{display:grid;gap:6px}
+.lvl{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:10px;align-items:center;text-align:left;background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;min-height:48px;font:15px Inter,sans-serif;cursor:pointer}
+.lvl b{font:600 16px Outfit,Inter,sans-serif;color:var(--orangeink)}
+.lvl.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.tl{display:grid;gap:10px}
+.tlrow{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:8px}
+.tlrow b{font:600 16px Outfit,Inter,sans-serif;color:var(--orangeink);white-space:nowrap}
+.pyr{display:grid;gap:6px;justify-items:center;margin:8px 0}
+.pyr div{border-radius:8px;padding:8px 10px;text-align:center;font-weight:600;font-size:15px;color:#10223a}
+.toolrow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.toolrow button{background:var(--panel2);color:var(--ink);border:1.5px dashed var(--line);min-height:40px;font-size:14px;padding:4px 12px}
+.toolrow button.on{border-style:solid;border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.road{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media(max-width:860px){.road{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.road div{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;background:var(--bg)}
+.road div b{display:block;font:600 14px Outfit,Inter,sans-serif;color:var(--orangeink)}
+.road div.now{border-color:var(--orange)}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">What Are AI Agents?</span>
+  <nav class="nav" id="nav">
+    <a href="../index.html">Bootcamp</a><a href="#map">Map</a><a href="#why">Hype vs research</a><a href="#define">Build the definition</a><a href="#sales">Sales example</a><a href="#llm">Why 2025</a><a href="#agency">Agency levels</a><a href="#test">Is it an agent?</a><a href="#hiring">Hiring agent</a><a href="#interview">Interview</a><a href="instructor.html"><b>How I'd teach it →</b></a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="map">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>An agent takes you from point A to point B, and uses a language model to decide how.</h1>
+    <p class="lead" style="margin-top:14px">Lecture 01 of the Vizuara AI Agents 10-Day Bootcamp, explained simply. Instead of starting with a textbook definition, the class <b>builds the definition of an agent from everyday examples</b>: planning a trip to Spain, a sales team's workflow, and a real hiring problem. Each counter-example forces one more ingredient.</p>
+   </div>
+   <div class="box">
+    <h4>The whole lecture in three sentences</h4>
+    <p>An agent <b>takes you from point A to point B and adds value</b> (time or money) by <b>using tools to make decisions and plan</b>, <b>interacting with the external world</b>, keeping <b>memory</b> and learning from <b>human feedback</b>. What makes it possible now is the <b>large language model</b> underneath: once machines understood language, they could plan and decide. Agents differ in <b>level of agency</b> (how much control they have); more agency means more value, but also more risk.</p>
+   </div>
+  </div>
+  <div class="map">
+   <div class="maptitle"><h3 style="margin:0">The definition, built in layers</h3><span class="small muted">Click any box to jump to that part</span></div>
+   <div class="stations" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <a class="st" href="#define"><i></i><b>Point A → point B</b><span>And adds value: time, money</span></a>
+    <a class="st" href="#define"><i></i><b>Decide + plan</b><span>Not just transport</span></a>
+    <a class="st" href="#define"><i></i><b>Tools</b><span>Search, scrape, email, book</span></a>
+    <a class="st" href="#define"><i></i><b>External environment</b><span>Acts in the world for you</span></a>
+    <a class="st tool" href="#sales"><i></i><b>Memory</b><span>Don't repeat mistakes</span></a>
+    <a class="st tool" href="#sales"><i></i><b>Human in the loop</b><span>Feedback from a manager</span></a>
+    <a class="st tool" href="#llm"><i></i><b>LLM underneath</b><span>Language → planning → decisions</span></a>
+    <a class="st tool" href="#agency"><i></i><b>Level of agency</b><span>How much control it has</span></a>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap two even">
+  <div>
+   <p class="part">Start here</p>
+   <h2>What this bootcamp is, and the mindset it asks for</h2>
+   <p>Taught by Dr. Raj Dandekar (IIT Madras, MIT PhD, co-founder of Vizuara AI Labs, known for the "Build LLMs from scratch" YouTube playlist). Ten lectures of 60–90 minutes, mixing <b>theory, research papers and practical builds</b>.</p>
+   <p>The pie chart he uses: <b>90%</b> of people have heard of agents as something cool and flashy (quick resume projects); <b>8%</b> understand the foundations and build real applications; <b>2%</b> earn revenue with agents. The goal is to get you into the 10%, because if a company deploys agents, "you need those agents to work: they affect the lives of your customers".</p>
+   <p>He also asks three things of students: <b>be proactive</b> (answer open questions in class), <b>attend as many lectures as possible</b> (dropping off after two shows no benefit), and <b>treat classmates as future co-authors or co-founders</b>.</p>
+  </div>
+  <div>
+   <h3 style="margin-top:0">Course roadmap (as announced in lecture 1)</h3>
+   <div class="road">
+    <div class="now"><b>L1</b>What agents are (this page)</div>
+    <div><b>L2</b>Large language models</div>
+    <div><b>Code frameworks</b>smolagents, LangChain, LangGraph, LlamaIndex (Colab)</div>
+    <div><b>Multi-agent</b>CrewAI</div>
+    <div><b>No-code</b>n8n workflows</div>
+    <div><b>Evaluation</b>Langfuse, Arize</div>
+    <div><b>Projects</b>Real agent applications</div>
+    <div><b>L9–10</b>The hiring agent (n8n)</div>
+    <div><b>Monetize</b>Earning revenue with agents</div>
+    <div><b>Theme</b>Evaluation, throughout</div>
+   </div>
+   <p class="note">The order of the middle lectures is as described in class; it may shift as the course runs. Evaluation is a theme he stresses: "people are randomly deploying agents without asking whether they are actually useful".</p>
+  </div>
+ </div>
+</section>
+
+<!-- WHY -->
+<section class="band alt" id="why">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 1 · Hype vs research</p>
+   <h2>Cut through the noise by looking at the research, not the Reddit threads</h2>
+   <p class="lead">The signals are mixed. Market projections and investor funding for AI agents keep rising. Reddit argues both ways: "most seem like flashy demos, cool in theory but impractical", versus "I hit $25,000 monthly recurring revenue in four months with n8n" (ten contracts at $2,500/month building workflows for businesses). How do you know what's real? <b>Look at the papers the tools are built on.</b></p>
+  </div>
+  <div class="two">
+   <div>
+    <h3 style="margin-top:0">The four papers behind the agentic shift</h3>
+    <div class="tl" id="papers"></div>
+    <p class="note"><b>A correction to the dates shown in class.</b> The lecture placed all four in 2023, within six or seven months. Their first public (arXiv) versions were spread over about 15 months: chain-of-thought in <b>Jan 2022</b>, ReAct in <b>Oct 2022</b>, Toolformer in <b>Feb 2023</b>, Generative Agents in <b>Apr 2023</b>. Several were presented at conferences in 2023, which may explain the dates on the slide. The point stands: in a short burst, these papers showed LLMs could reason, act, use tools and simulate behaviour.</p>
+   </div>
+   <div>
+    <div class="say"><h4>Homework he set: read ReAct before lecture 2</h4><p>"Synergizing Reasoning and Acting in Language Models." Every modern framework you'll use (LangChain, LangGraph, smolagents) has a ReAct-style loop inside it. In one line: the model alternates <b>Thought → Action (a tool call) → Observation (the result)</b> until it can answer.</p></div>
+    <div class="term" id="reactDemo"></div>
+    <div class="row" style="margin-top:8px"><button id="reactNext">Next step of the loop</button><button id="reactReset" class="ghost">Reset</button></div>
+    <p class="note">A sketch of a ReAct trace for the Spain trip. The tools and numbers are illustrative, not from a real run.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- DEFINE -->
+<section class="band" id="define">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 2 · Construct the definition yourself</p>
+   <h2>Plan a 7-day trip to Spain for 3 friends (14–21 Dec 2025), then ask what would do it for you</h2>
+   <p class="lead">The class brainstormed everything involved: <b>flights</b> (price), <b>hotels</b> (price, safety, reviews), the <b>visa</b> appointment, <b>places to visit</b> (day 2 shouldn't be far from day 1, or you lose a day: Seville, Barcelona, Madrid?), payments, a <b>leave email to each manager</b> (and checking it's approved), even "which friend to kick out" if one is difficult. <b>Point A</b> is right now: no plan, ideas flying around. <b>Point B</b>: flights, hotels and visa booked, leave approved, itinerary fixed. Getting there takes a lot of time; sometimes such trips never happen.</p>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4><span>Try it: refine the definition, attempt by attempt</span><span id="dfStep" class="small muted"></span></h4>
+    <div class="defn" id="dfList"></div>
+    <div class="answer" id="dfCounter"></div>
+    <div class="row" style="margin-top:10px"><button id="dfPrev" class="ghost">Back</button><button id="dfNext">Next attempt →</button></div>
+   </div>
+   <div>
+    <h3 style="margin-top:0">The tools the trip needs</h3>
+    <p>"Tools" is the word you'll hear most in this bootcamp. To actually do the trip for you, the agent needs:</p>
+    <ul class="clean">
+     <li><b>Internet search</b>: Google Flights for Pune → Madrid, hotel sites.</li>
+     <li><b>Website scraping</b>: read what a page says so it can compare.</li>
+     <li><b>Email drafting and sending</b>: the leave request to your manager.</li>
+     <li><b>Booking</b>: actually completing a booking, including two-factor authentication.</li>
+     <li>Plus notifications, calendar, payments…</li>
+    </ul>
+    <div class="analogy"><h4>Analogy: brain and body</h4><p>He offers a simpler way to remember it. An agent has a <b>brain</b> (the large language model, which understands, plans and decides) and a <b>body</b> (the tools, which let it act). An LLM alone is a brain in a jar: it can think and write, but it can't browse a page, book a hotel or send an email on its own.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- SALES -->
+<section class="band alt" id="sales">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 3 · An industry example: the sales team</p>
+   <h2>Point A is "find prospects on LinkedIn". Point B is a sheet of hot and cold leads.</h2>
+   <p class="lead">The workflow today: find prospects on LinkedIn → send cold emails → if they reply, book a Zoom discovery call → have the call → send a follow-up email → record the client in a sheet and classify the lead as <b>hot</b> (likely to convert) or <b>cold</b>. "This is not a toy example: industries have reached out to us to implement this exact workflow."</p>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4><span>Try it: automate the sales workflow</span><span class="small muted">click a step to toggle the agent</span></h4>
+    <div id="salesSteps"></div>
+    <div class="stats"><div class="stat"><div class="l">Cold emails / day</div><div class="big" id="slMail">–</div></div><div class="stat"><div class="l">People needed</div><div class="big" id="slPpl">–</div></div></div>
+    <div class="answer" id="slOut"></div>
+   </div>
+   <div>
+    <h3 style="margin-top:0">Check it against the definition</h3>
+    <ul class="clean">
+     <li><b>Point A → B</b>: LinkedIn prospecting → a CRM sheet with each lead marked hot or cold.</li>
+     <li><b>Tools</b>: LinkedIn access, email drafting and sending, calendar booking (a Zoom discovery call), call transcription, sentiment analysis of emails and transcripts, writing to the sheet (CRM).</li>
+     <li><b>Decision</b>: is this lead hot or cold?</li>
+     <li><b>Value</b>: a person might send 50 emails a day; an agent has no such limit ("5,000 a day"). More emails, more chances to convert, fewer people needed. Maybe a human only joins the discovery call.</li>
+    </ul>
+    <h3>Two more ingredients this example reveals</h3>
+    <div class="grid2">
+     <div class="card"><h4>Memory</h4><p>If the agent wrongly marks a lead hot and a manager corrects it, the agent must <b>remember</b> that correction so it doesn't repeat the mistake.</p></div>
+     <div class="card"><h4>Human-in-the-loop feedback</h4><p>The manager reviewing the agent's work and giving feedback. "You cannot just leave an agent in the wild." At today's stage of AI, human feedback has to be there.</p></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- WHY 2025 -->
+<section class="band" id="llm">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 4 · Why 2025 and not 2015?</p>
+   <h2>Because machines finally understand language, and language sits under planning and decision-making</h2>
+  </div>
+  <div class="two">
+   <div>
+    <p>The history: neural networks → recurrent neural networks → in <b>2017</b>, "<b>Attention Is All You Need</b>" introduced the <b>transformer</b>, with its attention mechanism (now 150,000+ citations; "figure 1 of that paper is why this bootcamp exists"). Transformers made models extremely good at understanding the form and meaning of human language, which led to ChatGPT in 2022.</p>
+    <p><b>Why does language matter for agents?</b> Go back to the Spain trip. How do you plan? You talk to your friends: if you spoke different languages, planning would never happen. How do you pick the cheapest flight? You <b>read</b> the Google Flights page; it's all text and images. If you can understand language, you can plan, decide and act. And drafting the leave email in ChatGPT shows a language model doing exactly that.</p>
+    <div class="say"><h4>The final definition</h4><p>Agents take you from point A to point B and add value; they use tools to make decisions and plan; they interact with the external environment; they have memory and take human feedback, and <b>they do all of this using a large language model</b>. The mnemonic from class: <b>A→B · Tools · Decide · Plan · Environment · Memory · Human in the loop · LLM.</b></p></div>
+   </div>
+   <div class="demo">
+    <h4>The pyramid</h4>
+    <div class="pyr" id="pyr"></div>
+    <p class="small muted" style="text-align:center;margin:0">Click a layer.</p>
+    <div class="answer" id="pyrOut">Language is the base: everything above it depends on understanding it.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- AGENCY -->
+<section class="band alt" id="agency">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 5 · Level of agency</p>
+   <h2>"Is ChatGPT searching the web an agent?" The class split yes/no. The answer: it's an agent with low agency.</h2>
+   <p class="lead">Two things are non-negotiable for something to be an agent: <b>an LLM, and tools</b>. Beyond that, agents differ in <b>agency</b>: how much control the LLM has over what happens next. "Low agency is low value creation; high agency is high value creation", where value means saving time, increasing revenue or reducing costs.</p>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4>Try it: climb the agency levels</h4>
+    <div class="levels" id="lvList"></div>
+   </div>
+   <div>
+    <div class="card" id="lvCard"></div>
+    <p class="note">The table shown in class matches the agency levels in Hugging Face's smolagents documentation (the framework you'll meet in the code lectures): from "the LLM's output has no effect on program flow" up to "one agentic workflow can start another". He called ChatGPT's web search "level 2" (a tool call) and the Spain planner and sales pipeline high-agency.</p>
+    <div class="class"><h4>Don't confuse LLMs with agents</h4><p>An LLM by itself doesn't make decisions, take actions or browse pages. <b>LLM + tools = an agent with minimum agency.</b> Add planning and reasoning and it becomes a smarter, higher-agency agent. AGI and superintelligence sit at the far end, but he doesn't think they're realistic yet and moves on.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- TEST -->
+<section class="band" id="test">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 6 · Use the definition</p>
+   <h2>Whenever someone says "agent", ask the checklist</h2>
+   <p class="lead">"Is it taking me from A to B? What value does it add? Can it plan, reason and decide? Does it have memory, and can it learn from human feedback? If all are satisfied, it's an agent." Try it on these.</p>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4>Try it: is it an agent?</h4>
+    <div class="docs" id="tsQs"></div>
+   </div>
+   <div>
+    <div class="checks" id="tsChecks"></div>
+    <div class="answer" id="tsOut">Pick a candidate on the left.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- HIRING -->
+<section class="band alt" id="hiring">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 7 · In-class activity: a real problem from Vizuara</p>
+   <h2>500 candidates sent video interviews. Nobody has time to watch 500 videos. Design the agent.</h2>
+   <p class="lead">Background: text assignments stopped working once everyone used ChatGPT, so Vizuara switched to <b>recorded video interviews</b> on a platform called <b>HireFlix</b>. Then came the scale problem. "As an enterprise, I'm willing to pay for this." It's built later in the bootcamp (lecture 9 or 10) with <b>n8n</b>.</p>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4><span>Try it: give the agent its tools</span><span class="small muted">in the order the class listed them</span></h4>
+    <div class="toolrow" id="hrTools"></div>
+    <div class="term" id="hrPipe" style="margin-top:8px"></div>
+    <div class="answer" id="hrOut"></div>
+   </div>
+   <div>
+    <h3 style="margin-top:0">The class's answer</h3>
+    <ul class="clean">
+     <li><b>Point A</b>: video interviews stored on HireFlix. <b>Point B</b>: a list of good candidates. <b>Value</b>: hours of manager time saved.</li>
+     <li><b>Tools</b>: search; visit the website; interact and <b>download the videos</b>; <b>speech-to-text</b> transcription; an <b>LLM</b> to analyse the transcripts; <b>rank</b> the candidates.</li>
+     <li><b>Decisions</b>: the sentiment/quality judgement and the ranking, so this is a <b>high-agency</b> agent.</li>
+     <li><b>Human in the loop</b>: a manager spot-checks 10–15 videos, finds ones the agent ranked poorly, gives feedback, and that feedback goes into the agent's <b>memory</b> so it doesn't repeat the mistake.</li>
+    </ul>
+    <div class="say"><h4>Why this needs an LLM</h4><p>"The first three steps aren't hard: we could scrape, download and store videos before LLMs existed. The last three (transcribing speech, understanding what a candidate said, judging it) are where language models come in. Without them, the whole exercise is useless."</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- INTERVIEW -->
+<section class="band" id="interview">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Interview prep</p>
+   <h2>Questions you should be able to answer after this lecture</h2>
+  </div>
+  <div class="two">
+   <div>
+    <div class="flash">
+     <div class="fc"><div class="q" id="fcQ"></div><div class="a" id="fcA" hidden></div></div>
+     <div class="row"><button id="fcShow">Show answer</button><button id="fcNext" class="ghost">Next card</button><span class="small muted" id="fcN"></span></div>
+    </div>
+    <div class="card"><h4>Mental model for "what is an agent?" questions</h4><p><b>Brain</b> (LLM: understands, plans, decides) + <b>body</b> (tools: acts in the world) + <b>memory</b> + <b>human feedback</b>, judged by <b>value</b> (time, money), with a <b>level of agency</b> that says how much of the control flow the LLM owns. Always anchor it in an example: point A, point B, the tools, the decision points, where a human checks.</p></div>
+   </div>
+   <div id="qaList"></div>
+  </div>
+  <h3>Glossary</h3>
+  <div class="scroll"><table class="stack" id="gloss"><thead><tr><th>Term</th><th>Plain meaning</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><p><b>Study notes.</b> A visual explanation of Lecture 01 of the Vizuara AI Agents 10-Day Bootcamp, written from the lecture recording. Demo numbers are illustrative. Continue with <a href="instructor.html">how I'd teach it</a>, or go back to <a href="../index.html">the bootcamp index</a>.</p></div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Agents 10-Day Bootcamp: Study Guides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, a course shelf
+   IDEA a course syllabus card: ten lectures in order, done ones clickable
+   PICTURE the lecture list itself, as numbered tiles
+   COLOUR sky #4fb3e8 band, white, ink #10223a, orange #ff7a1a for "ready"; night #0b1726
+   TYPE Outfit 600 + Inter
+   LAYOUT title band, then a grid of lecture tiles; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef6);--soft:light-dark(#4a5b70,#a9b8c8);--line:light-dark(#cfe0ee,#24405f);--panel:light-dark(#f7fafc,#0f1e33);--sky:light-dark(#4fb3e8,#123a5c);--skyink:light-dark(#0a2238,#e9f5fd);--orange:#ff7a1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--sky);color:var(--skyink)}
+header a{color:inherit;font-weight:600}
+h1,h2{font-family:Outfit,Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5vw,52px);max-width:18ch}
+header p{max-width:64ch;font-size:18px;margin:14px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.lesson{display:block;text-decoration:none;color:inherit;border:1.5px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--panel)}
+.lesson .n{font:600 15px Outfit,Inter,sans-serif;color:var(--soft)}
+.lesson h2{font-size:22px;margin:4px 0 8px}
+.lesson p{margin:0 0 10px;color:var(--soft);font-size:15px}
+.lesson.ready{border-color:var(--orange);background:var(--bg)}
+.lesson a{color:var(--ink);font-weight:600}
+.lesson a:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.status{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:light-dark(#e8eef4,#1a2c44);color:var(--soft)}
+.ready .status{background:light-dark(#ffe9d8,#3a2210);color:light-dark(#b34d00,#ffa463)}
+.links{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}
+footer{color:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <p style="margin:0 0 10px"><a href="../index.html">← All courses</a></p>
+ <h1>AI Agents 10-Day Bootcamp study guides</h1>
+ <p>Visual, plain-English notes for each lecture of Vizuara's AI Agents bootcamp: from what an agent is, through LLMs, code frameworks (smolagents, LangChain, LangGraph, LlamaIndex), multi-agent systems (CrewAI), no-code (n8n) and evaluation (Langfuse, Arize). Each lecture has notes that follow the class, and a "how I'd teach it" page for interviews.</p>
+</div></header>
+
+<main class="band"><div class="wrap">
+ <div class="grid" id="lessons"></div>
+</div></main>
+
+<footer class="band" style="padding-top:0"><div class="wrap">Topics for lectures not yet built are as announced in lecture 1 and may change. Videos stay local and are not part of this repo.</div></footer>
+
+<script>
+{
+const L = [
+ {n:'01', t:'What Are AI Agents?', d:'Building the definition from examples (trip to Spain, sales pipeline): A→B and value, tools, decisions and planning, environment, memory, human in the loop, the LLM underneath, and levels of agency. Plus the hiring-agent exercise.', dir:'01-What-Are-AI-Agents-Visual-Guide'},
+ {n:'02', t:'Large Language Models', d:'Announced: how LLMs work, explained from the basics.'},
+ {n:'03', t:'Lecture 03', d:'Announced: first agents with code frameworks.'},
+ {n:'04', t:'Lecture 04', d:'Code frameworks continued.'},
+ {n:'05', t:'Lecture 05', d:'Coming soon.'},
+ {n:'06', t:'Lecture 06', d:'Coming soon.'},
+ {n:'07', t:'Lecture 07', d:'Coming soon.'},
+ {n:'08', t:'Lecture 08', d:'Coming soon.'},
+ {n:'09', t:'Lecture 09', d:'Coming soon.'},
+ {n:'10', t:'Lecture 10', d:'Coming soon.'}
+];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('lessons').innerHTML = L.map(l => l.dir
+ ? `<div class="lesson ready"><span class="n">Lecture ${l.n}</span><h2>${esc(l.t)}</h2><p>${esc(l.d)}</p><div class="links"><a href="${l.dir}/index.html">Lesson notes →</a><a href="${l.dir}/instructor.html">How I'd teach it →</a></div><p style="margin:10px 0 0"><span class="status">Ready</span></p></div>`
+ : `<div class="lesson"><span class="n">Lecture ${l.n}</span><h2>${esc(l.t)}</h2><p>${esc(l.d)}</p><span class="status">Coming soon</span></div>`).join('');
+}
+</script>
+</body>
+</html>

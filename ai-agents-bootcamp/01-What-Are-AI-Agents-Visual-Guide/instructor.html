@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agents, One Decision at a Time</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+
+/* VOICE a teacher's notebook: direct, first person, one idea at a time
+   IDEA trusting a new assistant gradually: each level hands the model one more decision
+   PICTURE the agent stack growing layer by layer, from a script to multi-agent
+   COLOUR same sky / ink / orange system as the rest of the course
+   TYPE Outfit 600 + Inter
+   LAYOUT ladder rail left + growing stack right on laptop; stacked on phone */
+.ladder{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,3vw,32px);background:var(--bg);color:var(--ink);border-radius:16px;padding:clamp(14px,2.4vw,26px)}
+.rungs{display:grid;gap:6px;align-content:start}
+.rung{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:8px;align-items:center;text-align:left;background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-height:48px;font:600 15px Inter,sans-serif;cursor:pointer}
+.rung .lv{font:600 14px Outfit,Inter,sans-serif;color:var(--soft)}
+.rung.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.rung.on .lv{color:var(--orangeink)}
+.rung.done{border-color:var(--sky)}
+.pipe{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.chip{border:1.5px dashed var(--line);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--soft);transition:all .35s}
+.chip.act{border-style:solid;border-color:var(--sky);color:var(--ink);background:light-dark(#e6f4fc,#0f2c44)}
+.chip.new{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f);color:var(--ink);font-weight:600}
+.complaint{font:600 clamp(20px,2.4vw,26px)/1.25 Outfit,Inter,sans-serif;margin:0 0 12px}
+.complaint::before{content:"\201C";color:var(--orange)}
+.complaint::after{content:"\201D";color:var(--orange)}
+.kv{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 14px;font-size:15px}
+.kv dt{font-weight:600;color:var(--soft)}
+.kv dd{margin:0}
+.meter{height:10px;background:var(--panel);border-radius:99px;overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--orange);border-radius:99px;transition:width .5s}
+@media(max-width:860px){.ladder{grid-template-columns:minmax(0,1fr)}.rungs{grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr))}}
+.rolecard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.rolecard{grid-template-columns:minmax(0,1fr)}}
+.week{border-left:4px solid var(--sky);padding:4px 0 4px 16px;margin-bottom:16px}
+.week h4{margin-bottom:4px}
+.big2{font:600 clamp(26px,3.2vw,36px)/1.1 Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timeline{display:grid;gap:8px}
+.tl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:8px}
+.tl b{font:600 18px Outfit,Inter,sans-serif;color:var(--orangeink);white-space:nowrap}
+.q5{display:grid;gap:4px}
+.rec{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.rec span{border:1.5px solid var(--orange);border-radius:99px;padding:6px 12px;font-weight:600;font-size:14px;background:light-dark(#fff4ec,#2a1a0f)}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">How I'd teach it</span>
+  <nav class="nav" id="nav">
+    <a href="../index.html">Bootcamp</a><a href="index.html">Lesson notes</a><a href="#ladder">The ladder</a><a href="#principles">First principles</a><a href="#levels">Level by level</a><a href="#chooser">Agent or not?</a><a href="#calc">Reliability + ROI</a><a href="#debug">Misconceptions</a><a href="#roles">By role</a><a href="#beyond">Beyond the lecture</a><a href="#script">Interview script</a><a href="#plan">Homework</a><a href="#drill">Drills</a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="ladder">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>An agent is a loop where the model decides the next step. Everything else is detail.</h1>
+    <p class="lead" style="margin-top:14px">The lecture builds the definition from examples, which is great for remembering it. I'd add one engineering lens on top: <b>who owns the control flow, your code or the model?</b> Start with a plain script, hand the model one more decision at a time, and watch both the value and the risk go up.</p>
+   </div>
+   <div class="box">
+    <h4>The two questions to memorize</h4>
+    <p style="font-size:18px"><b>Control:</b> at each step, does my code decide what happens next, or does the model?<br><b>Failure:</b> when the model decides wrong, what notices, and what stops the damage?</p>
+    <p class="small muted">Every agent design question in an interview comes back to these two. The more control you give the model, the better your answer to the second must be.</p>
+   </div>
+  </div>
+  <div class="ladder">
+   <div class="rungs" id="rungs" role="tablist" aria-label="Levels"></div>
+   <div>
+    <div class="small muted" id="lvTitle"></div>
+    <p class="complaint" id="lvComplaint"></p>
+    <div class="pipe" id="pipe"></div>
+    <dl class="kv" id="lvKv"></dl>
+    <div class="grid2" style="margin-top:14px">
+     <div><span class="small muted">Value it can create</span><div class="meter"><i id="mQ"></i></div></div>
+     <div><span class="small muted">Risk and evaluation effort</span><div class="meter"><i id="mC" style="background:var(--sky)"></i></div></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button id="lvPrev" class="ghost">Previous level</button><button id="lvNext">Give the model more control →</button></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band" id="principles">
+ <div class="wrap">
+  <p class="part">Lesson zero · First principles</p>
+  <h2>Ten lines of code explain every agent framework you'll meet in this bootcamp</h2>
+  <div class="two even" style="margin-top:16px">
+   <div>
+<pre><code>messages = [system_prompt, user_goal]
+while True:
+    reply = llm(messages, tools=TOOLS)     # brain: decide
+    if reply.is_final_answer:
+        return reply.text                  # reached point B
+    result = run_tool(reply.tool, reply.args)   # body: act
+    messages.append(reply)
+    messages.append(result)                # observe, remember
+    if too_many_steps() or too_expensive():
+        return escalate_to_human(messages)  # human in the loop</code></pre>
+    <p style="margin-top:12px">Map it onto the lecture's definition:</p>
+    <ul class="clean">
+     <li><b>LLM</b> = <code>llm(...)</code>. <b>Tools</b> = <code>TOOLS</code> + <code>run_tool</code>. <b>Decide / plan</b> = the model choosing the tool and arguments, step after step.</li>
+     <li><b>External environment</b> = whatever <code>run_tool</code> touches. <b>Memory</b> = <code>messages</code> (short-term) plus anything you save between runs (long-term).</li>
+     <li><b>Human in the loop</b> = the escalation and approval points. <b>A→B and value</b> = the goal and the stop condition.</li>
+    </ul>
+    <p>smolagents, LangChain, LangGraph, LlamaIndex, CrewAI and n8n's AI agent node all wrap this loop. They differ in how they define tools, store memory, branch and hand off between agents. Learn the loop once; each framework becomes a dialect.</p>
+   </div>
+   <div>
+    <div class="analogy">
+     <h4>My analogy: hiring an assistant, gradually trusting them</h4>
+     <ul class="clean">
+      <li><b>Day 1</b>: they follow your checklist exactly (a script, no agency).</li>
+      <li><b>Week 1</b>: they summarize your inbox for you (an LLM call: useful, but they decide nothing).</li>
+      <li><b>Week 2</b>: they sort mail into folders (a router: one decision).</li>
+      <li><b>Month 1</b>: they look things up and book a meeting room when asked (tool calls).</li>
+      <li><b>Month 3</b>: "organize the offsite": they plan, book, email and adjust on their own (a multi-step agent).</li>
+      <li><b>Month 6</b>: they delegate to other assistants (multi-agent).</li>
+     </ul>
+     <p>At every stage you'd <b>check their work</b> more where mistakes cost more. That's agency and human-in-the-loop in one picture.</p>
+    </div>
+    <div class="say" style="margin-top:14px"><h4>Workflow vs agent: the distinction interviewers love</h4><p>A <b>workflow</b> is LLM calls arranged on paths <i>your code</i> defines (fixed steps, maybe a router). An <b>agent</b> lets the <i>model</i> decide the path and when it's done. Many "agents" in production are really workflows, and that's usually a good thing: they're cheaper, faster and easier to test. Choose an agent only when you can't write the path down in advance.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="levels">
+ <div class="wrap">
+  <p class="part">Level by level</p>
+  <h2>Each level: what the model now controls, what it unlocks, and what can go wrong</h2>
+  <div id="levelCards" style="margin-top:18px"></div>
+ </div>
+</section>
+
+<section class="band" id="chooser">
+ <div class="wrap">
+  <p class="part">Decision tool</p>
+  <h2>Do you need an agent, a workflow, or plain code?</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="demo"><div class="q5" id="q5"></div></div>
+   <div>
+    <h3 style="margin-top:0">Recommended</h3>
+    <div class="rec" id="recChips"></div>
+    <div class="answer" id="recWhy"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="calc">
+ <div class="wrap">
+  <p class="part">The numbers behind the hype</p>
+  <h2>Two calculations before you promise anyone an agent: end-to-end reliability, and ROI</h2>
+  <p class="lead">The lecture says agents add value by saving time and money. True, but only after you account for <b>compounding errors</b> across steps and the cost of humans checking the work.</p>
+  <div class="two" style="margin-top:16px">
+   <div class="demo">
+    <h4>Try it: the hiring screener, by the numbers</h4>
+    <div class="grid3">
+     <label class="field"><b>Steps in the task</b><input type="number" id="cN" value="6" min="1" max="40"></label>
+     <label class="field"><b>Success rate per step (%)</b><input type="number" id="cP" value="97" min="50" max="100" step="0.5"></label>
+     <label class="field"><b>Tasks per month</b><input type="number" id="cT" value="500" min="1"></label>
+     <label class="field"><b>Human minutes per task today</b><input type="number" id="cM" value="20" min="1"></label>
+     <label class="field"><b>Human cost per hour ($)</b><input type="number" id="cH" value="30" min="1"></label>
+     <label class="field"><b>Agent cost per task ($)</b><input type="number" id="cA" value="0.40" min="0" step="0.05"></label>
+     <label class="field"><b>Share a human reviews (%)</b><input type="number" id="cR" value="15" min="0" max="100"></label>
+     <label class="field"><b>Review minutes per task</b><input type="number" id="cRM" value="3" min="0"></label>
+    </div>
+    <div class="stats">
+     <div class="stat"><div class="l">End-to-end success</div><div class="big2" id="oS" style="color:var(--orange)">–</div></div>
+     <div class="stat"><div class="l">Cost today / month</div><div class="big2" id="oB">–</div></div>
+     <div class="stat"><div class="l">Cost with agent / month</div><div class="big2" id="oA">–</div></div>
+    </div>
+    <div class="answer" id="cOut"></div>
+   </div>
+   <div>
+    <div class="card" style="margin-bottom:14px"><h4>How the numbers work</h4><ul class="clean">
+     <li><b>Compounding</b>: if each of n steps succeeds with probability p, the whole task succeeds with p<sup>n</sup>. 95% per step over 10 steps is only <b>60%</b> end to end. Long autonomous chains are fragile.</li>
+     <li><b>Failed tasks fall back to a human</b>, so they still cost the full human time.</li>
+     <li><b>Review</b> is the human-in-the-loop cost: a sample of outputs checked by a person.</li>
+     <li>Agent cost = LLM tokens + tools (transcription, search) per task.</li>
+    </ul></div>
+    <div class="say"><h4>The sentence to say in an interview</h4><p>"Before building, I'd estimate per-step reliability and the human fallback cost. A 6-step agent at 97% per step succeeds about 83% of the time; the business case has to survive that, which is why I'd shorten the chain, add checks between steps, and keep a human reviewing a sample."</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="debug">
+ <div class="wrap">
+  <p class="part">The misconception cheat sheet</p>
+  <h2>Things people say about agents, and what's actually true</h2>
+  <div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>They say</th><th>What's actually true</th><th>Ask this instead</th></tr></thead><tbody id="dbgRows"></tbody></table></div>
+ </div>
+</section>
+
+<section class="band alt" id="roles">
+ <div class="wrap">
+  <p class="part">Which job are you aiming for?</p>
+  <h2>Same lecture, three different jobs</h2>
+  <div class="seg" id="roleSeg" role="group" aria-label="Role" style="margin:14px 0 16px"><button data-r="0" class="on">Applied AI Engineer</button><button data-r="1">AI Architect</button><button data-r="2">AI Infrastructure Engineer</button></div>
+  <div class="rolecard" id="roleBody"></div>
+ </div>
+</section>
+
+<section class="band" id="beyond">
+ <div class="wrap">
+  <p class="part">What I'd add to the lecture</p>
+  <h2>Ten agent fundamentals interviewers ask that lecture 1 doesn't cover yet</h2>
+  <div class="grid2" id="beyondCards" style="margin-top:16px"></div>
+ </div>
+</section>
+
+<section class="band alt" id="script">
+ <div class="wrap">
+  <p class="part">Interview script</p>
+  <h2>45 minutes: "Design an agent that screens 500 video interviews"</h2>
+  <p class="lead">The lecture's in-class activity, turned into the system-design interview it really is.</p>
+  <div class="two" style="margin-top:16px">
+   <div class="timeline" id="tl"></div>
+   <div>
+    <div class="card good" style="margin-bottom:14px"><h4>Phrases that signal seniority</h4><ul class="clean">
+     <li>"Downloading and transcription are a fixed workflow; only the evaluation needs the model's judgement."</li>
+     <li>"The agent recommends a shortlist; a human makes the hiring decision."</li>
+     <li>"I'd score against a written rubric, with the evidence quoted from the transcript."</li>
+     <li>"Before launch, I'd compare its rankings with recruiters on 50 candidates."</li>
+     <li>"I'd test for bias: accent, gender and audio quality shouldn't move the score."</li>
+    </ul></div>
+    <div class="card bad"><h4>Traps candidates fall into</h4><ul class="clean">
+     <li>Letting the agent reject candidates automatically.</li>
+     <li>"The LLM rates the sentiment": confidence isn't competence.</li>
+     <li>One giant autonomous loop for what's mostly a pipeline.</li>
+     <li>No plan for consent, data retention or candidate privacy.</li>
+     <li>No measurement of whether the rankings are any good.</li>
+    </ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="plan">
+ <div class="wrap">
+  <p class="part">Your homework, as I'd assign it</p>
+  <h2>This week: define three agents from your own work, and write the loop yourself</h2>
+  <div class="two even" style="margin-top:16px">
+   <div id="weeks"></div>
+   <div>
+    <div class="card" style="margin-bottom:14px"><h4>What to keep in your notes</h4><ul class="clean">
+     <li>Three agent canvases: A, B, value, tools, decisions, memory, human checkpoints, agency level.</li>
+     <li>Your 30-line loop, with one tool and a step limit.</li>
+     <li>A table: 20 runs, how many reached the right answer, average steps and tokens.</li>
+     <li>A one-paragraph ReAct summary in your own words.</li>
+    </ul></div>
+    <div class="say"><h4>Why this order</h4><p>Defining agents from your own job makes the definition stick (that's the lecture's method). Writing the loop yourself, before any framework, means that in lectures 3+ you'll see each framework as "the loop, with conveniences", and you'll know exactly what it's doing for you.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="drill">
+ <div class="wrap">
+  <p class="part">Drills</p>
+  <h2>Scenario questions: agent, workflow, or code?</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="flash">
+    <div class="fc"><div class="q" id="dQ"></div><div class="a" id="dA" hidden></div></div>
+    <div class="row"><button id="dShow">Reveal my answer</button><button id="dNext" class="ghost">Next scenario</button><span class="small muted" id="dN"></span></div>
+   </div>
+   <div class="card"><h4>How to practise</h4><ol class="steps"><li>Answer out loud in under 60 seconds.</li><li>Say who owns the control flow (code or model) and the agency level.</li><li>Name the tools, the decision point, and where a human checks.</li></ol></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><p><b>Companion page.</b> The <a href="index.html">lesson notes</a> follow Lecture 01 of the Vizuara AI Agents bootcamp closely; this page is my own teaching take for Applied AI, Architect and Infrastructure interviews. Costs and rates are teaching numbers. Back to <a href="../index.html">the bootcamp index</a>.</p></div>
+</footer>
+<script src="instructor.js"></script>
+</body>
+</html>
