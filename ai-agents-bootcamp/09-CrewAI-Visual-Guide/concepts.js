@@ -87,3 +87,59 @@ window.CONCEPTS = [
  hook: "Don't hire a Michelin chef to chop onions."
 }
 ];
+
+/* Analogy pictures (drawn with shared/illustrations.js). */
+{
+const P = {
+ "rgb-agent": {
+  alt: "A job description card with Role, Goal and Background lines; a new hire reads it and knows how to behave.",
+  key: [["Role: Content Writer", "the agent's role: who it is"], ["Goal: accurate, engaging posts", "what it is trying to achieve"], ["Background: works with a planner", "the backstory that shapes how it works"], ["New hire reading it", "the LLM getting this as its system prompt"]],
+  draw: I => [
+   I.box(18, 24, 380, 220, "Job description", {accent: true}),
+   ...[["Role:", "Content Writer"], ["Goal:", "accurate, engaging posts"], ["Background:", "works with a planner"]].map(([k, v], i) => [I.text(40, 84 + i * 50, k, {size: 14.5, anchor: "start", weight: 700}), I.text(140, 84 + i * 50, v, {size: 14.5, anchor: "start"})]),
+   I.person(490, 130, {c: "sky", label: "New hire = agent"}),
+   I.arrow(456, 120, 402, 120),
+   I.tag(208, 274, "role + goal + backstory", {w: 190})
+  ]},
+ "task-output": {
+  alt: "A vague work order 'Paint the bedroom' versus a precise one: walls light blue, two coats, ceiling white, done by Friday.",
+  key: [["\"Paint the bedroom\"", "a vague task description"], ["Light blue, two coats, by Friday", "a clear description plus expected_output"], ["Getting exactly what you want", "predictable output you can check"]],
+  draw: I => [
+   I.box(18, 30, 250, 180, "Vague order"), I.text(143, 110, "\"Paint the bedroom\"", {size: 15}), I.cross(143, 170),
+   I.box(292, 30, 290, 180, "Clear order", {accent: true}),
+   ...["walls: light blue", "two coats", "ceiling: white", "done by Friday"].map((t, i) => I.text(314, 76 + i * 30, "✓ " + t, {size: 14, anchor: "start"})),
+   I.tag(143, 250, "description only", {w: 140, soft: true}), I.tag(437, 250, "description + expected_output", {w: 230})
+  ]},
+ "process": {
+  alt: "Left: a relay race where each runner hands the baton to the next in fixed order. Right: a cricket captain choosing which bowler bowls next.",
+  key: [["Relay race", "sequential process: tasks run in a fixed order"], ["Baton", "each task's output passed to the next"], ["Cricket captain", "hierarchical process: a manager agent decides who does what next"]],
+  draw: I => [
+   I.box(18, 24, 270, 210, "Relay = sequential"),
+   ...[0, 1, 2].map(i => [I.person(70 + i * 84, 140, {c: "sky"}), i < 2 ? I.arrow(92 + i * 84, 130, 132 + i * 84, 130, {accent: true}) : ""]),
+   I.text(153, 210, "fixed order, pass the baton", {size: 13, cls: "t soft"}),
+   I.box(312, 24, 270, 210, "Captain = hierarchical", {accent: true}),
+   I.person(447, 96, {c: "orange"}),
+   ...[0, 1, 2].map(i => [I.arrow(447, 132, 367 + i * 80, 146, {dash: i !== 1}), I.person(367 + i * 80, 186, {c: "sky"})]),
+   I.tag(153, 270, "Process.sequential", {w: 150, soft: true}), I.tag(447, 270, "Process.hierarchical", {w: 160})
+  ]},
+ "crew-tools": {
+  alt: "Packing for a team trip: the navigator gets the map, the cook gets the stove, the photographer gets the camera, and you build a special gadget if needed.",
+  key: [["Each person's own bag", "tools given to each agent, only what its job needs"], ["Map, stove, camera", "built-in tools such as search, file read, scraping"], ["Special gadget you build", "a custom tool (a @tool function or BaseTool class)"]],
+  draw: I => [
+   ...[["Navigator", "map"], ["Cook", "stove"], ["Photographer", "camera"], ["You build", "special gadget"]].map(([n, item], i) => [
+     I.person(84 + i * 144, 80, {c: i === 3 ? "orange" : "sky", label: n}),
+     I.box(24 + i * 144, 156, 120, 60, null, {accent: i === 3}), I.text(84 + i * 144, 186, item, {size: 14, weight: 600})
+   ]),
+   I.tag(300, 262, "each agent gets only the tools it needs", {w: 290})
+  ]},
+ "slm": {
+  alt: "A head chef cooks the signature dish while a trained prep cook chops onions faster and cheaper.",
+  key: [["Head chef", "a large model: best for hard reasoning, costly"], ["Prep cook", "a small language model: fast and cheap for simple, repetitive work"], ["Who does what", "route easy tasks to the SLM, hard ones to the big model"]],
+  draw: I => [
+   I.box(18, 24, 270, 210, "Head chef = big LLM"), I.person(153, 120, {c: "sky"}), I.text(153, 190, "signature dishes", {size: 14, weight: 600}), I.text(153, 214, "₹₹₹ per plate", {size: 13, cls: "t soft"}),
+   I.box(312, 24, 270, 210, "Prep cook = SLM", {accent: true}), I.person(447, 120, {c: "orange"}), I.text(447, 190, "chops onions fast", {size: 14, weight: 600}), I.text(447, 214, "₹ per plate", {size: 13, cls: "t soft"}),
+   I.tag(300, 270, "right-size the model for each job", {w: 250})
+  ]}
+};
+window.CONCEPTS.forEach(c => { if (P[c.id]) c.picture = P[c.id]; });
+}
