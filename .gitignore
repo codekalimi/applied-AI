@@ -5,3 +5,5 @@
 # Raw lecture transcript (verbatim course content)
 **/lecture-transcript.txt
 .DS_Store
+# Editor / IDE settings (JetBrains)
+.idea/

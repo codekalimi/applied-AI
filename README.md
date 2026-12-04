@@ -11,6 +11,7 @@ index.html                 home: one card per course
 applied-ai-masterclass/    Course 1 (index.html, 001…006, next-steps)
 ai-agents-bootcamp/        Course 2 (index.html, 01…10)
 shared/                    concept-card styles and renderer used by every concepts.html
+glossary/                  AI Engineering Dictionary: every term across courses (terms-*.js data, compare.js tables)
 ```
 
 To add a course: create a new top-level folder with its own `index.html` and one sub-folder per lesson, then add one entry to the `COURSES` list in the home page.
@@ -44,6 +45,12 @@ Course index: [ai-agents-bootcamp/index.html](ai-agents-bootcamp/index.html) · 
 | 08 LangGraph: Nodes, Edges and State | [Lesson notes](ai-agents-bootcamp/08-LangGraph-Visual-Guide/index.html) · [How I'd teach it](ai-agents-bootcamp/08-LangGraph-Visual-Guide/instructor.html) · [Concepts in plain English](ai-agents-bootcamp/08-LangGraph-Visual-Guide/concepts.html) |
 | 09 CrewAI: Agents, Tasks and Crews | [Lesson notes](ai-agents-bootcamp/09-CrewAI-Visual-Guide/index.html) · [How I'd teach it](ai-agents-bootcamp/09-CrewAI-Visual-Guide/instructor.html) · [Concepts in plain English](ai-agents-bootcamp/09-CrewAI-Visual-Guide/concepts.html) |
 | 10 n8n: AI Workflow Automation | [Lesson notes](ai-agents-bootcamp/10-n8n-Workflow-Automation-Visual-Guide/index.html) · [How I'd teach it](ai-agents-bootcamp/10-n8n-Workflow-Automation-Visual-Guide/instructor.html) · [Concepts in plain English](ai-agents-bootcamp/10-n8n-Workflow-Automation-Visual-Guide/concepts.html) |
+
+## AI Engineering Dictionary
+
+[glossary/index.html](glossary/index.html): 164 terms across 8 categories (LLM basics, prompting, RAG and search, agents, multi-agent, evals and safety, production, frameworks and tools). Each entry has its meaning, where it's used, how it's used, why, alternatives and related terms, and links to the full concept card when there is one. It also has nine comparison tables and a quiz. Lesson glossaries link their terms to the dictionary.
+
+To add or edit terms, change the matching `glossary/terms-*.js` file, then run `node glossary/build-term-index.js` to regenerate `glossary/term-index.js` (the list lesson pages use to link terms).
 
 ## After the courses
 

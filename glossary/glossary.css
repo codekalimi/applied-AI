@@ -1,0 +1,53 @@
+/* VOICE a pocket dictionary that explains like a friend: short, concrete, honest about trade-offs
+   IDEA one entry shape for every term: meaning → where it's used → how → why → alternatives → related → deep dive
+   PICTURE an A–Z list of expandable term cards, category filters, compare panels for real choices
+   COLOUR inherits sky / ink / orange tokens from shared/concept-cards.css
+   TYPE Outfit 600 + Inter
+   LAYOUT toolbar then compare panels then A–Z list; one column on phones */
+.toolbar{position:sticky;top:52px;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}
+@media(max-width:700px){.toolbar{position:static}}
+.toolbar .row1{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+@media(max-width:600px){.toolbar .row1{grid-template-columns:minmax(0,1fr)}}
+.toolbar .search{margin:0}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cat{font:600 14px Inter,sans-serif;min-height:40px;padding:6px 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.cat[aria-pressed=true]{border-color:var(--orange);background:var(--cream)}
+.cat .n{color:var(--soft);font-weight:600;margin-left:4px}
+.az{display:flex;flex-wrap:wrap;gap:2px;margin-top:8px}
+.az a{min-width:30px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;font:600 13.5px Inter,sans-serif;text-decoration:none;border-radius:6px;color:var(--ink)}
+.az a:hover{background:var(--panel2)}
+.az a.off{color:var(--line);pointer-events:none}
+.gmain{padding-top:24px;padding-bottom:60px}
+.count{color:var(--soft);font-size:14.5px;margin:0 0 10px}
+.letter{font:600 26px Outfit,Inter,sans-serif;margin:26px 0 10px;padding-bottom:4px;border-bottom:2px solid var(--orange);scroll-margin-top:200px}
+.letter[hidden]{display:none}
+details.term{border:1.5px solid var(--line);border-radius:14px;margin:0 0 10px;background:var(--bg);scroll-margin-top:200px}
+@media(max-width:700px){details.term,.letter{scroll-margin-top:12px}}
+details.term[hidden]{display:none}
+details.term[open]{border-color:var(--orange)}
+details.term>summary{list-style:none;cursor:pointer;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start;min-height:44px}
+details.term>summary::-webkit-details-marker{display:none}
+details.term>summary .tname{font:600 19px Outfit,Inter,sans-serif}
+details.term>summary .aka{font-size:13.5px;color:var(--soft);font-weight:400;margin-left:6px}
+details.term>summary .gloss{grid-column:1/-1;color:var(--ink);font-size:15.5px}
+details.term>summary .pill{font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--panel2);color:var(--soft);white-space:nowrap}
+details.term>summary::after{content:"+";font:600 20px Inter,sans-serif;color:var(--soft);grid-column:2;grid-row:1;justify-self:end;display:none}
+.tbody{padding:0 16px 14px}
+.fields{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:8px 14px;margin:0}
+@media(max-width:600px){.fields{grid-template-columns:minmax(0,1fr);gap:2px}.fields dd{margin-bottom:8px}}
+.fields dt{font-size:12.5px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.04em;padding-top:3px}
+.fields dd{margin:0;font-size:15.5px}
+.rel{display:flex;flex-wrap:wrap;gap:6px}
+.rel a{font-size:14px;padding:4px 10px;border-radius:99px;border:1.5px solid var(--line);text-decoration:none;min-height:34px;display:inline-flex;align-items:center}
+.rel a:hover{border-color:var(--orange)}
+.deep{display:inline-flex;align-items:center;gap:6px;font-weight:600;min-height:36px}
+.cmpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px}
+details.cmp{border:1.5px solid var(--line);border-radius:14px;background:var(--panel)}
+details.cmp>summary{cursor:pointer;padding:12px 16px;font:600 17px Outfit,Inter,sans-serif;min-height:44px}
+details.cmp[open]{grid-column:1/-1;background:var(--bg);border-color:var(--orange)}
+details.cmp .inner{padding:0 16px 14px}
+details.cmp .pick{margin:8px 0 0;font-size:15px}
+.quiz{border:1.5px solid var(--orange);border-radius:16px;padding:18px;background:var(--cream);margin-top:30px}
+.quiz .qm{font-size:18px;margin:8px 0}
+.quiz .qa[hidden]{display:none}
+.hl{background:light-dark(#ffe9a8,#5a4a10);border-radius:3px}
