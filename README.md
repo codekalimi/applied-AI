@@ -10,7 +10,7 @@ Start at [index.html](index.html), the home page listing every lesson.
 | 002 Tool Use and RAG in Production | [Lesson notes](002-Tool-Use-and-RAG-Visual-Guide/index.html) · [How I'd teach it](002-Tool-Use-and-RAG-Visual-Guide/instructor.html) |
 | 003 Building Agents That Work | [Lesson notes](003-Building-Agents-Visual-Guide/index.html) · [How I'd teach it](003-Building-Agents-Visual-Guide/instructor.html) |
 | 004 Multi-Agent Systems and Memory | [Lesson notes](004-Multi-Agent-and-Memory-Visual-Guide/index.html) · [How I'd teach it](004-Multi-Agent-and-Memory-Visual-Guide/instructor.html) |
-| 005 Evaluation, Safety, and Agentic Systems | coming soon |
+| 005 Evaluation, Safety, and Agentic Systems | [Lesson notes](005-Evals-and-Safety-Visual-Guide/index.html) · [How I'd teach it](005-Evals-and-Safety-Visual-Guide/instructor.html) |
 | 006 Productionization and Gotchas | coming soon |
 
 Each lesson lives in its own folder. Open any `index.html` in a browser; no build step needed.
