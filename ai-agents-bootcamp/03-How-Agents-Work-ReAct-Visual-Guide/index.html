@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How Agents Work: Tools and ReAct</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Bootcamp lecture 03 additions */
+.term{font:13.5px/1.6 ui-monospace,Menlo,monospace;background:var(--code);color:var(--codeink);border-radius:10px;padding:12px 14px;min-height:60px;max-height:380px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.term .o{color:#8fd0f5}.term .t{color:#ffb070}.term .a{color:#9be3b0}.term .e{color:#ff8f8f}.term .d{color:#8a9bb0}.term .y{color:#ffe08a}
+.loop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.loop div{border:2px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-weight:600;transition:all .3s;background:var(--panel2)}
+.loop div.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.loop div small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.stepper{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.stepper span{border:1.5px solid var(--line);border-radius:99px;padding:5px 11px;font-size:13.5px;background:var(--panel2)}
+.stepper span.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f);font-weight:600}
+.stepper span.done{border-color:var(--sky)}
+.chairs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0}
+.chairs div{border:2px solid var(--line);border-radius:12px;padding:12px 4px;text-align:center;font-size:24px;background:var(--panel2);transition:all .3s}
+.chairs div small{display:block;font-size:12px;color:var(--soft)}
+.chairs div.seen{border-color:var(--sky);opacity:.7}
+.chairs div.here{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.toolpick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.toolpick button{background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);min-height:40px;font-size:14px;padding:4px 12px}
+.toolpick button.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.ptpl span{cursor:pointer;border-radius:4px;padding:0 2px}
+.ptpl span:hover,.ptpl span.on{background:#3a2a10;outline:1px solid #ffb070}
+.st4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:860px){.st4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">How Agents Work</span>
+  <nav class="nav" id="nav">
+    <a href="../index.html">Bootcamp</a><a href="#map">Map</a><a href="#demo">First agent</a><a href="#tools">Tools</a><a href="#cot">Chain of thought</a><a href="#react">ReAct loop</a><a href="#prompt">The prompt</a><a href="#code">The code</a><a href="#qa">Q&amp;A</a><a href="#interview">Interview</a><a href="instructor.html"><b>How I'd teach it →</b></a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="map">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>An agent is an LLM, plus tools described in its prompt, running a Thought → Action → Observation loop.</h1>
+    <p class="lead" style="margin-top:14px">Lecture 03 of the Vizuara AI Agents bootcamp, explained simply. "Lecture 1 + lecture 2": it shows <b>how</b> an LLM becomes an agent. First a working agent in Colab (LangChain, web search, a calculator), then the two ideas behind it: <b>tools</b> and the <b>ReAct</b> framework. The punchline: there's no magic, just a well-designed prompt and a loop.</p>
+   </div>
+   <div class="box">
+    <h4>The whole lecture in three sentences</h4>
+    <p><b>Tools</b> are given to the LLM through the <b>prompt</b>: their names, what they do, what input they take. The model writes which tool to call; the framework runs it and feeds the result back. <b>ReAct</b> (Reasoning + Acting) extends chain-of-thought with a <b>Thought → Action → Observation loop</b>, repeated until the model says it knows the final answer. That loop gives agents planning, interaction with the world and (short-term) memory.</p>
+   </div>
+  </div>
+  <div class="map">
+   <div class="maptitle"><h3 style="margin:0">The path through the lecture</h3><span class="small muted">Click any box to jump to it</span></div>
+   <div class="stations st4">
+    <a class="st" href="#demo"><i></i><b>Run an agent</b><span>MacBook price in euros</span></a>
+    <a class="st" href="#tools"><i></i><b>Tools</b><span>"Weapons" for the LLM</span></a>
+    <a class="st" href="#tools"><i></i><b>Via the prompt</b><span>The one-word answer</span></a>
+    <a class="st" href="#cot"><i></i><b>Chain of thought</b><span>Reasoning traces</span></a>
+    <a class="st tool" href="#react"><i></i><b>ReAct</b><span>Reason + act</span></a>
+    <a class="st tool" href="#react"><i></i><b>TAO loop</b><span>Until "final answer"</span></a>
+    <a class="st tool" href="#prompt"><i></i><b>The template</b><span>Where it all lives</span></a>
+    <a class="st tool" href="#code"><i></i><b>LLM + tools + prompt</b><span>create_react_agent</span></a>
+   </div>
+  </div>
+ </div>
+</header>
+
+<!-- DEMO -->
+<section class="band" id="demo">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 1 · See an agent first, understand it second</p>
+   <h2>"What is the current price of a MacBook Pro in USD? How much would it cost in EUR at 0.85?"</h2>
+   <p class="lead">The class ran a Colab notebook ("Vizuara agents course code number 1"): install LangChain and OpenAI packages, paste an OpenAI API key, define a <b>ReAct prompt template</b>, give the model <b>two tools</b> (DuckDuckGo web search and <code>llm-math</code>, a calculator), create the agent with GPT-3.5 Turbo, and invoke it. What would <i>you</i> need to answer this? A web search, then a calculator. That's exactly what the agent did.</p>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4><span>Try it: replay the agent's run</span><span class="small muted">verbose output, as in class</span></h4>
+    <div class="loop" id="tao1"><div data-k="T">Thought<small>decide</small></div><div data-k="A">Action<small>call a tool</small></div><div data-k="O">Observation<small>read result</small></div></div>
+    <div class="term" id="runTerm"></div>
+    <div class="row" style="margin-top:8px"><button id="runNext">Next step</button><button id="runReset" class="ghost">Reset</button></div>
+    <p class="note">Search results vary by day and location, so students got different prices. "It's fine if you got a different answer, as long as you ran the code." $1,999 × 0.85 = €1,699.15.</p>
+   </div>
+   <div>
+    <h3 style="margin-top:0">What just happened, in plain words</h3>
+    <ol class="steps">
+     <li>The agent <b>thought</b>: "I should search the web for the current price, then convert it."</li>
+     <li>It <b>acted</b>: called the DuckDuckGo tool with a search query.</li>
+     <li>It <b>observed</b>: prices start at $1,999.</li>
+     <li>It thought again: "now convert to euros", <b>acted</b> with the calculator (1999 × 0.85), observed 1699.15.</li>
+     <li>"I now know the final answer." → about €1,699.</li>
+    </ol>
+    <div class="say"><h4>"Did we see something magical?"</h4><p>It looks like the agent thinks like a human. Two ideas explain all of it: <b>tools</b> (how it can act) and the <b>ReAct framework</b> (how it decides, step by step). Once you understand them, "it will no longer be magical".</p></div>
+    <div class="card"><h4>Setup notes from class</h4><ul class="clean"><li>The first cell (installing packages) is the slowest.</li><li>Store your API key with Colab's <b>Secrets</b> rather than pasting it into the code.</li><li>The notebook uses <code>ChatOpenAI</code>; Gemini needs small code changes (LangChain + OpenAI is the most compatible pair).</li><li>Free OpenAI credits hit rate limits quickly; add balance to continue.</li></ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- TOOLS -->
+<section class="band alt" id="tools">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 2 · Tools</p>
+   <h2>Tools are the "weapons" an LLM gets to interact with its environment, and it learns about them from the prompt</h2>
+   <p class="lead">Examples: web search, image generation, code generation and evaluation, document retrieval, external APIs (GitHub, YouTube, Spotify), even custom functions you write. <b>A good tool complements the model's weakness</b>: weak at maths → calculator; no recent information → web search; wrong weather → a weather API (e.g. AccuWeather).</p>
+  </div>
+  <div class="two">
+   <div>
+    <h3 style="margin-top:0">"How do we tell the LLM it has a tool?" One word: <b>the prompt</b></h3>
+    <p>The class guessed "LangChain" and "ReAct", but from first principles the answer is simpler: you <b>write it in the prompt</b>. "Hey LLM, here are the tools you have access to…", followed by each tool's <b>name</b>, a <b>description of what it does</b>, and the <b>input it expects</b>. Unless the prompt mentions them, an LLM can't call tools on its own.</p>
+    <div class="demo">
+     <h4><span>Try it: one tool call, step by step</span><span class="small muted">"What is the weather in Paris?"</span></h4>
+     <div class="stepper" id="tcSteps"></div>
+     <div class="term" id="tcView"></div>
+     <div class="row" style="margin-top:8px"><button id="tcPrev" class="ghost">Back</button><button id="tcNext">Next →</button></div>
+    </div>
+   </div>
+   <div>
+    <div class="demo">
+     <h4>Try it: which tools does this question need?</h4>
+     <div class="docs" id="tqList"></div>
+     <div class="toolpick" id="tqTools"></div>
+     <div class="row"><button id="tqCheck">Check</button></div>
+     <div class="answer" id="tqOut">Pick a question, choose the tools, then check.</div>
+    </div>
+    <div class="class"><h4>From the Q&amp;A on tools</h4><ul class="clean">
+     <li><b>Can we make our own tools?</b> Yes: custom tools, usually a function you write and describe in the prompt.</li>
+     <li><b>Can the LLM handle any data format the API returns?</b> Say in the prompt what format to expect, or convert the response into a format it handles before adding it to the prompt.</li>
+     <li><b>How does ChatGPT know to use its weather tool?</b> It's configured internally the same way: "if the user asks about weather, call this API". We're looking at how that's built underneath.</li>
+     <li><b>Do we write all this for every agent?</b> No: frameworks like LangChain ship ready-made tools and templates (like the ReAct agent).</li>
+    </ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- COT -->
+<section class="band" id="cot">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 3 · Where ReAct came from: chain-of-thought prompting</p>
+   <h2>Show the model one worked example, and it starts reasoning step by step</h2>
+   <p class="lead">From the chain-of-thought paper (Wei et al.): put one example's <b>reasoning</b> in the prompt, not just its answer, and the model mimics it, producing <b>reasoning traces</b>. It looks like the model is planning, and planning is what agents need.</p>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4><span>Try it: standard vs chain-of-thought prompting</span><span class="small muted">the paper's example</span></h4>
+    <div class="seg" id="cotSeg" role="group" aria-label="Prompting" style="margin-bottom:8px"><button data-m="std" class="on">Standard prompting</button><button data-m="cot">Chain-of-thought prompting</button></div>
+    <div class="term" id="cotView"></div>
+    <div class="answer" id="cotOut"></div>
+   </div>
+   <div>
+    <div class="card bad"><h4>What chain of thought can't do</h4><p>It reasons, but it has <b>no access to the external world</b>, so it <b>cannot act</b>. It can't search the price of a MacBook or check the weather; it can only think with what it already knows. ReAct adds the <b>act</b>.</p></div>
+    <div class="class"><h4>Few-shot or zero-shot?</h4><p>Including one worked example is <b>few-shot</b> (here, one-shot) prompting. The class's second notebook used a <b>zero-shot</b> ReAct agent: no examples in the prompt, just the format and the tool descriptions.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- REACT -->
+<section class="band alt" id="react">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 4 · ReAct = Reasoning + Acting</p>
+   <h2>The Thought → Action → Observation loop, repeated until the agent is satisfied</h2>
+   <p class="lead">ReAct (Yao et al., 2022) builds on chain of thought and adds <b>actions</b>, performed through tools. The key difference from a plain LLM: <b>an LLM generates an answer and stops; an agent keeps looping</b> (think, act, observe, think again) until it has an answer it judges right. Observations can also carry <b>human feedback</b>.</p>
+  </div>
+  <div class="two">
+   <div class="demo">
+    <h4><span>Try it: the kid looking for candy under 5 chairs</span><span class="small muted">the lecture's analogy</span></h4>
+    <div class="chairs" id="chairs"></div>
+    <label class="chk"><input type="checkbox" id="chMem" checked> <span>The kid remembers which chairs it already checked (memory)</span></label>
+    <div class="row" style="margin:8px 0"><button id="chStep">Next thought → action → observation</button><button id="chReset" class="ghost">New game</button></div>
+    <div class="term" id="chLog" style="min-height:100px"></div>
+    <div class="answer" id="chOut"></div>
+   </div>
+   <div>
+    <h3 style="margin-top:0">The MacBook question as two loops</h3>
+    <div class="scroll"><table><thead><tr><th>Loop</th><th>Thought</th><th>Action</th><th>Observation</th></tr></thead><tbody>
+     <tr><td><b>1</b></td><td>I have to check MacBook prices</td><td>Web search</td><td>The price seems to be in dollars</td></tr>
+     <tr><td><b>2</b></td><td>The price needs converting to euros</td><td>Calculator</td><td>Price in euros: I'm satisfied</td></tr>
+    </tbody></table></div>
+    <div class="say" style="margin-top:12px"><h4>Why the loop needs memory</h4><p>If the kid forgets which chairs it checked, it goes back to them. If the agent forgets that loop 1 found the price in USD, loop 2 is useless. So the loop must carry forward what happened before. In LangChain that's the <b>agent scratchpad</b> (the record of previous thoughts, actions and observations, re-sent every step).</p></div>
+    <div class="card good"><h4>Where everything comes together</h4><ul class="clean"><li><b>Plan and decide</b> → the Thoughts.</li><li><b>Use tools</b> → the Actions.</li><li><b>Interact with the environment</b> (and receive human feedback) → the Observations.</li><li><b>Memory</b> → the scratchpad carried through the loop.</li></ul><p>Every part of lecture 1's definition maps onto this one loop.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- PROMPT -->
+<section class="band" id="prompt">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 5 · It's all in the prompt</p>
+   <h2>The ReAct template: tools and the loop are both written into the prompt</h2>
+   <p class="lead">"All the important learning of agents lies in how you make the prompts passed to the LLM." This is the standard LangChain ReAct prompt (the class notebook's template follows it). Click the highlighted parts.</p>
+  </div>
+  <div class="two">
+   <div class="term ptpl" id="tplView" style="max-height:none"></div>
+   <div>
+    <div class="card" id="tplCard"><h4>Click a highlighted part of the template</h4><p>Each placeholder is filled in by the framework before every call to the LLM.</p></div>
+    <div class="class" style="margin-top:12px"><h4>How does the agent know when to stop?</h4><p>The prompt says: when you know the answer, write "Thought: I now know the final answer" and "Final Answer: …". The framework stops looping when it sees that. We're <b>relying on the LLM's judgement</b>, so we also set <b>max iterations</b> in case it never stops. "This framework is based on the premise that your language model is amazing at understanding language."</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- CODE -->
+<section class="band alt" id="code">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Part 6 · Reading the code bottom-up</p>
+   <h2>An agent needs three things: a language model, a prompt, and tools</h2>
+   <p class="lead">"The language model needs a prompt, and the prompt needs tools", which is why <code>create_react_agent</code> takes exactly three arguments. Read agent code from the bottom up: which LLM? which tools? which prompt?</p>
+  </div>
+  <div class="two">
+   <div>
+    <div class="seg" id="cdSeg" role="group" aria-label="Notebook" style="margin-bottom:8px"><button data-c="1" class="on">Code 1: DuckDuckGo + math</button><button data-c="2">Code 2: Serper + math</button></div>
+    <pre><code id="cdView"></code></pre>
+    <p class="note">A reconstructed sketch of the class notebooks using standard LangChain calls, not a copy. Package names and APIs change between LangChain versions (<code>initialize_agent</code> is now a legacy API).</p>
+   </div>
+   <div>
+    <div class="card" id="cdNotes"></div>
+    <div class="card bad" style="margin-top:12px"><h4>Code 2's lesson: agents can hallucinate</h4><p>The second notebook used <b>Serper</b> (a fast, cheap Google Search API with a free tier, widely used in industry) and asked about Dr. Raj Dandekar's co-founders and their ages. There's little about this online, so the answers came back partly <b>made up</b>. "We should not blindly trust the answers given by an agent, because an agent at its heart is a large language model, and LLMs can hallucinate." Grounding techniques come in later lectures.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- Q&A -->
+<section class="band" id="qa">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">From the class Q&amp;A</p>
+   <h2>Good questions students asked</h2>
+  </div>
+  <div class="grid2">
+   <div class="card"><h4>"What if the agent loops forever?"</h4><p>Set a <b>maximum number of iterations</b> on the agent; it stops there even without a final answer.</p></div>
+   <div class="card"><h4>"Reasoning models vs agents?"</h4><p>The instructor's answer: reasoning models reason and stop; agents are equipped with tools and loop, re-evaluating many times. <span class="muted">(Today's reasoning models can also call tools, so the real distinction is the loop and the tools, not the model type.)</span></p></div>
+   <div class="card"><h4>"Does the notebook's ReAct agent have memory?"</h4><p>He said it does, though not infinite, and you can configure, for example, a conversation window buffer. <span class="muted">(More precisely: during one question it keeps its own steps in the scratchpad. Remembering across separate questions needs a memory component added.)</span></p></div>
+   <div class="card"><h4>"Can agents overthink and get it wrong?"</h4><p>Probably, as some reasoning models do, but planning tasks (like the Spain trip) genuinely need thinking.</p></div>
+   <div class="card"><h4>"Can I build agents locally with Ollama?"</h4><p>Yes: download a local model, use a framework's ReAct agent (or write the prompt template yourself) and tools. Prefer a small model, or it'll be slow.</p></div>
+   <div class="card"><h4>"Can the agent choose the LLM itself?"</h4><p>Some systems have a <b>routing layer</b> that picks a model (e.g. by cost). Usually you give the agent its model, tools and prompt.</p></div>
+   <div class="card"><h4>"How is it 'trained' to evaluate itself in the loop?"</h4><p>It isn't trained for it: the <b>prompt</b> tells it how to think and when to loop again.</p></div>
+   <div class="card"><h4>"Do we need guardrails?"</h4><p>For sensitive projects, yes. Enterprise agents end with a <b>guardrail step and an evaluation step</b> to filter out sensitive or disallowed responses.</p></div>
+   <div class="card"><h4>"How do we add human feedback?"</h4><p>Through an evaluation setup (dashboards) where humans give feedback; it's added to the <b>observation</b>, and the agent continues its loop. Covered in later lectures.</p></div>
+   <div class="card"><h4>"Where does RAG fit?"</h4><p><b>Agentic RAG</b>: traditional RAG retrieves once; agentic RAG puts retrieval inside the TAO loop. Covered with LlamaIndex (around lecture 6).</p></div>
+   <div class="card"><h4>"Are multiple iterations always needed?"</h4><p>For planning, yes. "Planning never happens in a single shot", for humans or agents. Multi-step questions need several loops even when each step is right.</p></div>
+   <div class="card good"><h4>Next lecture</h4><p>Agent <b>frameworks</b>, code-based and no-code. Almost all of them are built on this ReAct logic, so "when you see <code>create_react_agent</code>, you should know what it means".</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- INTERVIEW -->
+<section class="band alt" id="interview">
+ <div class="wrap">
+  <div class="sh">
+   <p class="part">Interview prep</p>
+   <h2>Questions you should be able to answer after this lecture</h2>
+  </div>
+  <div class="two">
+   <div>
+    <div class="flash">
+     <div class="fc"><div class="q" id="fcQ"></div><div class="a" id="fcA" hidden></div></div>
+     <div class="row"><button id="fcShow">Show answer</button><button id="fcNext" class="ghost">Next card</button><span class="small muted" id="fcN"></span></div>
+    </div>
+    <div class="card"><h4>Mental model for agent-mechanics questions</h4><p><b>LLM</b> (decides) + <b>prompt</b> (format, rules, tool descriptions) + <b>tools</b> (executed by your code) + <b>loop</b> (Thought → Action → Observation, with a scratchpad) + <b>stop rules</b> (final answer, max iterations). Every framework is this, with conveniences.</p></div>
+   </div>
+   <div id="qaList"></div>
+  </div>
+  <h3>Glossary</h3>
+  <div class="scroll"><table class="stack" id="gloss"><thead><tr><th>Term</th><th>Plain meaning</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><p><b>Study notes.</b> A visual explanation of Lecture 03 of the Vizuara AI Agents 10-Day Bootcamp, written from the lecture recording. Code is a reconstructed sketch; demo outputs are illustrative. Continue with <a href="instructor.html">how I'd teach it</a>, or go back to <a href="../index.html">the bootcamp index</a>.</p></div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

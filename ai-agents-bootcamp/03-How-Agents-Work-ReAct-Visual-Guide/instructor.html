@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReAct, Built by Hand</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* VOICE a teacher's notebook: direct, first person, one idea at a time
+   IDEA build the ReAct loop by hand; each framework feature exists because a failure forced it
+   PICTURE the agent loop growing layer by layer, from a bare LLM to traced tool calling
+   COLOUR same sky / ink / orange system as the rest of the course
+   TYPE Outfit 600 + Inter
+   LAYOUT ladder rail left + growing stack right on laptop; stacked on phone */
+.ladder{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,3vw,32px);background:var(--bg);color:var(--ink);border-radius:16px;padding:clamp(14px,2.4vw,26px)}
+.rungs{display:grid;gap:6px;align-content:start}
+.rung{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:8px;align-items:center;text-align:left;background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-height:48px;font:600 15px Inter,sans-serif;cursor:pointer}
+.rung .lv{font:600 14px Outfit,Inter,sans-serif;color:var(--soft)}
+.rung.on{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f)}
+.rung.on .lv{color:var(--orangeink)}
+.rung.done{border-color:var(--sky)}
+.pipe{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.chip{border:1.5px dashed var(--line);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--soft);transition:all .35s}
+.chip.act{border-style:solid;border-color:var(--sky);color:var(--ink);background:light-dark(#e6f4fc,#0f2c44)}
+.chip.new{border-color:var(--orange);background:light-dark(#fff4ec,#2a1a0f);color:var(--ink);font-weight:600}
+.complaint{font:600 clamp(20px,2.4vw,26px)/1.25 Outfit,Inter,sans-serif;margin:0 0 12px}
+.complaint::before{content:"\201C";color:var(--orange)}
+.complaint::after{content:"\201D";color:var(--orange)}
+.kv{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 14px;font-size:15px}
+.kv dt{font-weight:600;color:var(--soft)}
+.kv dd{margin:0}
+.meter{height:10px;background:var(--panel);border-radius:99px;overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--orange);border-radius:99px;transition:width .5s}
+@media(max-width:860px){.ladder{grid-template-columns:minmax(0,1fr)}.rungs{grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr))}}
+.rolecard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.rolecard{grid-template-columns:minmax(0,1fr)}}
+.week{border-left:4px solid var(--sky);padding:4px 0 4px 16px;margin-bottom:16px}
+.week h4{margin-bottom:4px}
+.big2{font:600 clamp(26px,3.2vw,36px)/1.1 Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timeline{display:grid;gap:8px}
+.tl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:8px}
+.tl b{font:600 18px Outfit,Inter,sans-serif;color:var(--orangeink);white-space:nowrap}
+.q5{display:grid;gap:4px}
+.rec{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.rec span{border:1.5px solid var(--orange);border-radius:99px;padding:6px 12px;font-weight:600;font-size:14px;background:light-dark(#fff4ec,#2a1a0f)}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span class="brand">How I'd teach it</span>
+  <nav class="nav" id="nav">
+    <a href="../index.html">Bootcamp</a><a href="index.html">Lesson notes</a><a href="#ladder">The ladder</a><a href="#principles">Build it yourself</a><a href="#levels">Level by level</a><a href="#chooser">Which loop?</a><a href="#calc">Loop cost</a><a href="#debug">Debug guide</a><a href="#roles">By role</a><a href="#beyond">Beyond the lecture</a><a href="#script">Interview script</a><a href="#plan">Homework</a><a href="#drill">Drills</a>
+  </nav>
+</div></div>
+
+<header class="band hero" id="ladder">
+ <div class="wrap">
+  <div class="herohead">
+   <div>
+    <h1>Write the ReAct loop yourself once, and every framework becomes readable</h1>
+    <p class="lead" style="margin-top:14px">The lecture shows that agents are "just" a prompt plus tools in a loop. I'd make you <b>build that loop by hand</b>, break it, and fix it, rung by rung. By the end you'll know why frameworks add parsing, stop sequences, iteration limits and native function calling: each one fixes a failure you've seen.</p>
+   </div>
+   <div class="box">
+    <h4>The two questions to memorize</h4>
+    <p style="font-size:18px"><b>Who writes what?</b> The model writes Thoughts and Actions; <i>your code</i> runs tools and writes Observations.<br><b>What stops it?</b> A final answer, an iteration cap, a cost or time budget, or an error you handle.</p>
+    <p class="small muted">Nearly every agent bug lives at one of those two boundaries: parsing what the model wrote, or deciding when to stop.</p>
+   </div>
+  </div>
+  <div class="ladder">
+   <div class="rungs" id="rungs" role="tablist" aria-label="Levels"></div>
+   <div>
+    <div class="small muted" id="lvTitle"></div>
+    <p class="complaint" id="lvComplaint"></p>
+    <div class="pipe" id="pipe"></div>
+    <dl class="kv" id="lvKv"></dl>
+    <div class="grid2" style="margin-top:14px">
+     <div><span class="small muted">Reliability (rough feel)</span><div class="meter"><i id="mQ"></i></div></div>
+     <div><span class="small muted">Code and complexity</span><div class="meter"><i id="mC" style="background:var(--sky)"></i></div></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button id="lvPrev" class="ghost">Previous level</button><button id="lvNext">Fix the next failure →</button></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band" id="principles">
+ <div class="wrap">
+  <p class="part">Lesson zero · Build it yourself</p>
+  <h2>ReAct in about 25 lines of Python, no framework</h2>
+  <div class="two even" style="margin-top:16px">
+   <div>
+<pre><code>import re
+
+TOOLS = {
+    "search": lambda q: web_search(q),          # your function
+    "calculator": lambda expr: str(safe_eval(expr)),
+}
+
+def react(question, max_steps=6):
+    prompt = REACT_TEMPLATE.format(
+        tools="\n".join(f"{n}: {DESCRIPTIONS[n]}" for n in TOOLS),
+        tool_names=", ".join(TOOLS), input=question)
+    scratchpad = ""
+    for step in range(max_steps):
+        out = llm(prompt + scratchpad,
+                  stop=["\nObservation:"])        # don't let it invent results
+        scratchpad += out
+        if "Final Answer:" in out:
+            return out.split("Final Answer:")[-1].strip()
+        m = re.search(r"Action:\s*(.+)\nAction Input:\s*(.+)", out)
+        if not m:
+            scratchpad += "\nObservation: Invalid format. Use Action/Action Input.\n"
+            continue
+        name, arg = m.group(1).strip(), m.group(2).strip()
+        result = TOOLS[name](arg) if name in TOOLS else f"Unknown tool {name}"
+        scratchpad += f"\nObservation: {result}\nThought:"
+    return "Stopped: step limit reached"</code></pre>
+   </div>
+   <div>
+    <h3 style="margin-top:0">What each line teaches you</h3>
+    <ul class="clean">
+     <li><b>The prompt carries the tools</b>: names and descriptions go in as text. That's the lecture's one-word answer.</li>
+     <li><b><code>stop=["\nObservation:"]</code></b>: without it, the model happily writes its own fake Observation ("the price is $1,299") instead of waiting for the tool. This one line prevents a whole class of hallucinations.</li>
+     <li><b>The scratchpad</b> is the agent's memory for this run. It grows every step, and you pay to re-send it every time.</li>
+     <li><b>Regex parsing</b> is fragile: when the model formats badly, you feed back an error as an Observation so it can correct itself (frameworks call this <i>handling parsing errors</i>).</li>
+     <li><b>Unknown tools</b> happen: the model invents a tool name. Report it back; don't crash.</li>
+     <li><b><code>max_steps</code></b> is the lecture's "max iterations": the only guaranteed stop.</li>
+    </ul>
+    <div class="analogy" style="margin-top:12px"><h4>My analogy: a detective with a notebook</h4><p>The detective <b>thinks</b> ("the butler had a key"), <b>acts</b> (checks the door), and the <b>evidence</b> comes back from the world, not from the detective's imagination. Everything goes into the <b>notebook</b> (the scratchpad), re-read before each next move. The chief sets a <b>deadline</b> (max steps). A detective who writes down evidence they never collected (no stop sequence) solves cases fast, and wrongly.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="levels">
+ <div class="wrap">
+  <p class="part">Level by level</p>
+  <h2>Each level: what broke, what fixed it, and what it cost</h2>
+  <div id="levelCards" style="margin-top:18px"></div>
+ </div>
+</section>
+
+<section class="band" id="chooser">
+ <div class="wrap">
+  <p class="part">Decision tool</p>
+  <h2>Text ReAct, native tool calling, plan-then-execute, or a fixed workflow?</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="demo"><div class="q5" id="q5"></div></div>
+   <div>
+    <h3 style="margin-top:0">Recommended</h3>
+    <div class="rec" id="recChips"></div>
+    <div class="answer" id="recWhy"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="calc">
+ <div class="wrap">
+  <p class="part">The numbers behind the loop</p>
+  <h2>Every loop re-sends the whole scratchpad, so cost grows faster than the number of steps</h2>
+  <p class="lead">This is the most under-appreciated fact about ReAct agents. Step 1 sends the prompt; step 5 sends the prompt <i>plus</i> four steps of history. Input tokens grow roughly with the square of the number of steps.</p>
+  <div class="two" style="margin-top:16px">
+   <div class="demo">
+    <h4>Try it: cost and latency of one agent run</h4>
+    <div class="grid3">
+     <label class="field"><b>Base prompt tokens</b><input type="number" id="cP" value="800" min="50" step="50"></label>
+     <label class="field"><b>Tokens added per step</b><input type="number" id="cS" value="350" min="10" step="10"></label>
+     <label class="field"><b>Steps (loops)</b><input type="number" id="cN" value="5" min="1" max="40"></label>
+     <label class="field"><b>Output tokens per step</b><input type="number" id="cO" value="80" min="5" step="5"></label>
+     <label class="field"><b>$ per 1M input tokens</b><input type="number" id="cPi" value="0.5" min="0" step="0.1"></label>
+     <label class="field"><b>$ per 1M output tokens</b><input type="number" id="cPo" value="1.5" min="0" step="0.1"></label>
+     <label class="field"><b>Seconds per LLM call</b><input type="number" id="cL" value="1.2" min="0.1" step="0.1"></label>
+     <label class="field"><b>Seconds per tool call</b><input type="number" id="cTl" value="0.8" min="0" step="0.1"></label>
+     <label class="field"><b>Runs per day</b><input type="number" id="cR" value="10000" min="1" step="1000"></label>
+    </div>
+    <div class="ctx" id="cBars" style="margin-top:8px"></div>
+    <div class="stats"><div class="stat"><div class="l">Input tokens / run</div><div class="big2" id="oT" style="color:var(--orange)">–</div></div><div class="stat"><div class="l">Latency / run</div><div class="big2" id="oL">–</div></div><div class="stat"><div class="l">Cost / day</div><div class="big2" id="oC">–</div></div></div>
+    <div class="answer" id="cOut"></div>
+   </div>
+   <div>
+    <div class="card" style="margin-bottom:14px"><h4>The formula</h4><ul class="clean"><li>Input tokens for step i ≈ base + (i − 1) × added per step.</li><li>Total over n steps ≈ n × base + added × n(n − 1)/2: <b>quadratic in n</b>.</li><li>Latency ≈ n × (LLM call + tool call), because ReAct steps are sequential.</li></ul></div>
+    <div class="say"><h4>The sentence to say in an interview</h4><p>"A ReAct agent re-sends its scratchpad every step, so a 10-step run costs much more than 10 single calls. I'd cap steps, trim or summarize tool outputs before adding them, use prompt caching for the fixed prefix, and use a cheaper model for simple steps."</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="debug">
+ <div class="wrap">
+  <p class="part">The on-call cheat sheet</p>
+  <h2>If your ReAct agent does this, look here first</h2>
+  <div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Symptom</th><th>Likely cause</th><th>First fix</th><th>How to confirm</th></tr></thead><tbody id="dbgRows"></tbody></table></div>
+  <div class="say"><h4>My debugging order</h4><p>Turn on <b>verbose</b> (or tracing) and read the trace as a story. → Did it pick the right tool? (tool descriptions) → With the right input? (argument format) → Did the tool return something useful? (the tool, not the LLM) → Did it read the observation correctly? → Did it stop at the right time? (stop rules, iteration cap). Fix the earliest step that went wrong.</p></div>
+ </div>
+</section>
+
+<section class="band alt" id="roles">
+ <div class="wrap">
+  <p class="part">Which job are you aiming for?</p>
+  <h2>Same lecture, three different jobs</h2>
+  <div class="seg" id="roleSeg" role="group" aria-label="Role" style="margin:14px 0 16px"><button data-r="0" class="on">Applied AI Engineer</button><button data-r="1">AI Architect</button><button data-r="2">AI Infrastructure Engineer</button></div>
+  <div class="rolecard" id="roleBody"></div>
+ </div>
+</section>
+
+<section class="band" id="beyond">
+ <div class="wrap">
+  <p class="part">What I'd add to the lecture</p>
+  <h2>Ten things about tools and ReAct that interviewers ask and the lecture didn't reach</h2>
+  <div class="grid2" id="beyondCards" style="margin-top:16px"></div>
+ </div>
+</section>
+
+<section class="band alt" id="script">
+ <div class="wrap">
+  <p class="part">Interview script</p>
+  <h2>45-minute live-coding round: "Build a ReAct agent from scratch"</h2>
+  <p class="lead">Increasingly common for Applied AI roles: no framework allowed, a mock LLM or a real API, two tools. Here's how to pace it.</p>
+  <div class="two" style="margin-top:16px">
+   <div class="timeline" id="tl"></div>
+   <div>
+    <div class="card good" style="margin-bottom:14px"><h4>Phrases that signal seniority</h4><ul class="clean">
+     <li>"I'll add a stop sequence so the model can't fabricate observations."</li>
+     <li>"Tool errors go back as observations so the model can recover."</li>
+     <li>"Max steps plus a token budget: the loop must always terminate."</li>
+     <li>"With native function calling I'd drop the regex and validate arguments against a schema."</li>
+     <li>"I'd log every step so we can evaluate the trajectory, not just the answer."</li>
+    </ul></div>
+    <div class="card bad"><h4>Traps candidates fall into</h4><ul class="clean">
+     <li>Using <code>eval()</code> on model output for the calculator.</li>
+     <li>No iteration limit.</li>
+     <li>Crashing on an unknown tool or a bad format.</li>
+     <li>Letting the model write its own Observation.</li>
+     <li>Never testing a question that needs two tools.</li>
+    </ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="plan">
+ <div class="wrap">
+  <p class="part">Your homework, as I'd assign it</p>
+  <h2>This week: run the class agent, then replace the framework with your own loop</h2>
+  <div class="two even" style="margin-top:16px">
+   <div id="weeks"></div>
+   <div>
+    <div class="card" style="margin-bottom:14px"><h4>What to keep in your notes</h4><ul class="clean">
+     <li>The verbose trace of the class agent, annotated T / A / O.</li>
+     <li>Your 25-line loop, plus the run where it fabricated an observation before you added the stop sequence.</li>
+     <li>A table: 10 questions × (steps, input tokens, correct?).</li>
+     <li>One bad tool description and the fixed version, with the effect on tool choice.</li>
+    </ul></div>
+    <div class="say"><h4>Why this order</h4><p>Running the framework first shows you what "working" looks like. Rebuilding it shows you what the framework hides. In lecture 4, comparing frameworks then becomes "how does each one do these six lines?"</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="drill">
+ <div class="wrap">
+  <p class="part">Drills</p>
+  <h2>Scenario questions: which part of the loop is failing?</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="flash">
+    <div class="fc"><div class="q" id="dQ"></div><div class="a" id="dA" hidden></div></div>
+    <div class="row"><button id="dShow">Reveal my answer</button><button id="dNext" class="ghost">Next scenario</button><span class="small muted" id="dN"></span></div>
+   </div>
+   <div class="card"><h4>How to practise</h4><ol class="steps"><li>Answer out loud in under 60 seconds.</li><li>Name the part: <b>prompt/tool description</b>, <b>parsing</b>, <b>tool execution</b>, <b>observation</b>, or <b>stopping</b>.</li><li>Give the fix and how you'd verify it in a trace.</li></ol></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><p><b>Companion page.</b> The <a href="index.html">lesson notes</a> follow Lecture 03 of the Vizuara AI Agents bootcamp closely; this page is my own teaching take for Applied AI, Architect and Infrastructure interviews. Prices are example numbers. Back to <a href="../index.html">the bootcamp index</a>.</p></div>
+</footer>
+<script src="instructor.js"></script>
+</body>
+</html>

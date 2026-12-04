@@ -38,6 +38,8 @@
 .road div{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;background:var(--bg)}
 .road div b{display:block;font:600 14px Outfit,Inter,sans-serif;color:var(--orangeink)}
 .road div.now{border-color:var(--orange)}
+.st4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:860px){.st4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -63,7 +65,7 @@
   </div>
   <div class="map">
    <div class="maptitle"><h3 style="margin:0">The definition, built in layers</h3><span class="small muted">Click any box to jump to that part</span></div>
-   <div class="stations" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+   <div class="stations st4">
     <a class="st" href="#define"><i></i><b>Point A → point B</b><span>And adds value: time, money</span></a>
     <a class="st" href="#define"><i></i><b>Decide + plan</b><span>Not just transport</span></a>
     <a class="st" href="#define"><i></i><b>Tools</b><span>Search, scrape, email, book</span></a>

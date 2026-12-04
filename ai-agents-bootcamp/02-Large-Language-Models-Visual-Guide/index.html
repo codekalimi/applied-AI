@@ -32,6 +32,8 @@
 .toks{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
 .toks span{border:1.5px solid var(--line);border-radius:6px;padding:2px 7px;font:13.5px ui-monospace,Menlo,monospace;background:var(--panel2)}
 .toks span.next{border-color:var(--orange);border-style:dashed}
+.st4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:860px){.st4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -57,7 +59,7 @@
   </div>
   <div class="map">
    <div class="maptitle"><h3 style="margin:0">The path through the lecture</h3><span class="small muted">Click any box to jump to it</span></div>
-   <div class="stations" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+   <div class="stations st4">
     <a class="st" href="#alien"><i></i><b>Count the next word</b><span>…and hit an explosion</span></a>
     <a class="st" href="#model"><i></i><b>Build a model</b><span>Like physics from data</span></a>
     <a class="st" href="#prob"><i></i><b>Probabilities</b><span>"to" at 80%</span></a>
