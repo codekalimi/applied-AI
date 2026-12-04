@@ -45,7 +45,7 @@ footer{color:var(--soft);font-size:14px}
 <header class="band"><div class="wrap">
  <p style="margin:0 0 10px"><a href="../index.html">← All courses</a></p>
  <h1>Applied AI Masterclass study guides</h1>
- <p>Visual, plain-English notes for each lesson of Arpit Bhayani's Applied AI Masterclass: prompting, tool use and RAG, agents, multi-agent systems and memory, evals and safety, and production. Each lesson has notes that follow the class, and a "how I'd teach it" page built around real failures and interviews.</p>
+ <p>Visual, plain-English notes for each lesson of Arpit Bhayani's Applied AI Masterclass: prompting, tool use and RAG, agents, multi-agent systems and memory, evals and safety, and production. Each lesson has notes that follow the class, a "how I'd teach it" page built around real failures and interviews, and "concepts in plain English": each key idea with an everyday analogy, real-world uses and an interview one-liner.</p>
 </div></header>
 
 <main class="band"><div class="wrap">
@@ -66,7 +66,7 @@ const L = [
  {n:'006', t:'Productionization and Gotchas', d:'Graceful degradation, prompt caching, OpenTelemetry tracing and cost attribution, a natural-language workflow engine with checkpoint/resume, production gotchas (long loops, negotiation, retry swarms, scheduling), sync vs async vs batch, and streaming.', dir:'006-Production-and-Gotchas-Visual-Guide', extra:'instructor.html'}
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('lessons').innerHTML = L.map(l => `<div class="lesson ready"><span class="n">Lesson ${l.n}</span><h2>${esc(l.t)}</h2><p>${esc(l.d)}</p><div class="links"><a href="${l.dir}/index.html">Lesson notes →</a><a href="${l.dir}/${l.extra}">How I'd teach it →</a></div><p style="margin:10px 0 0"><span class="status">Ready</span></p></div>`).join('');
+document.getElementById('lessons').innerHTML = L.map(l => `<div class="lesson ready"><span class="n">Lesson ${l.n}</span><h2>${esc(l.t)}</h2><p>${esc(l.d)}</p><div class="links"><a href="${l.dir}/index.html">Lesson notes →</a><a href="${l.dir}/${l.extra}">How I'd teach it →</a><a href="${l.dir}/concepts.html">Concepts in plain English →</a></div><p style="margin:10px 0 0"><span class="status">Ready</span></p></div>`).join('');
 }
 </script>
 </body>

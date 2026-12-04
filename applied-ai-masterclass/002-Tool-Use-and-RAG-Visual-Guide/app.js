@@ -12,7 +12,7 @@ tick();
 if (!reduce) setInterval(tick, 1300);
 
 /* ---------- nav highlight ---------- */
-const navLinks = $$('#nav a');
+const navLinks = $$('#nav a[href^="#"]');
 const navObs = new IntersectionObserver(es => {
   es.forEach(e => { if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); });
 }, {rootMargin: '-40% 0px -55% 0px'});

@@ -43,7 +43,7 @@ footer{color:var(--soft);font-size:14px}
 <header class="band"><div class="wrap">
  <p style="margin:0 0 10px"><a href="../index.html">← All courses</a></p>
  <h1>AI Agents 10-Day Bootcamp study guides</h1>
- <p>Visual, plain-English notes for each lecture of Vizuara's AI Agents bootcamp: from what an agent is, through LLMs, code frameworks (smolagents, LangChain, LangGraph, LlamaIndex), multi-agent systems (CrewAI), no-code (n8n) and evaluation (Langfuse, Arize). Each lecture has notes that follow the class, and a "how I'd teach it" page for interviews.</p>
+ <p>Visual, plain-English notes for each lecture of Vizuara's AI Agents bootcamp: from what an agent is, through LLMs, code frameworks (smolagents, LangChain, LangGraph, LlamaIndex), multi-agent systems (CrewAI), no-code (n8n) and evaluation (Langfuse, Arize). Each lecture has notes that follow the class, a "how I'd teach it" page for interviews, and "concepts in plain English": each key idea with an everyday analogy, real-world uses and an interview one-liner.</p>
 </div></header>
 
 <main class="band"><div class="wrap">
@@ -68,7 +68,7 @@ const L = [
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('lessons').innerHTML = L.map(l => l.dir
- ? `<div class="lesson ready"><span class="n">Lecture ${l.n}</span><h2>${esc(l.t)}</h2><p>${esc(l.d)}</p><div class="links"><a href="${l.dir}/index.html">Lesson notes →</a><a href="${l.dir}/instructor.html">How I'd teach it →</a></div><p style="margin:10px 0 0"><span class="status">Ready</span></p></div>`
+ ? `<div class="lesson ready"><span class="n">Lecture ${l.n}</span><h2>${esc(l.t)}</h2><p>${esc(l.d)}</p><div class="links"><a href="${l.dir}/index.html">Lesson notes →</a><a href="${l.dir}/instructor.html">How I'd teach it →</a><a href="${l.dir}/concepts.html">Concepts in plain English →</a></div><p style="margin:10px 0 0"><span class="status">Ready</span></p></div>`
  : `<div class="lesson"><span class="n">Lecture ${l.n}</span><h2>${esc(l.t)}</h2><p>${esc(l.d)}</p><span class="status">Coming soon</span></div>`).join('');
 }
 </script>
