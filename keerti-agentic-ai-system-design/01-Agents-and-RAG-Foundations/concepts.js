@@ -80,7 +80,7 @@ window.CONCEPTS = [
  uses: [
   {t: "Code", rows: [["Best unit", "Whole function or class"]]},
   {t: "Docs", rows: [["Best unit", "Section or paragraph"]]}],
- tools: "RecursiveCharacterTextSplitter.from_language(Python), AST chunkers.",
+ tools: "LangChain RecursiveCharacterTextSplitter with from_language(Python), AST chunkers.",
  helps: ["Questions about whole units of logic"],
  hurts: ["Huge chunks that bloat prompts and dilute matches"],
  oneliner: "For code I chunk along structure: tiny fixed chunks split functions and classes, and the course's tests showed 256 → 1,500 tokens lifting precision from 0.33 to 0.78; AST chunking goes further.",

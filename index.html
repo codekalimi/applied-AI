@@ -64,7 +64,10 @@ const COURSES = [
   tags: ["ReAct", "LangGraph", "LlamaIndex", "CrewAI", "n8n"]},
  {folder: "end-to-end-ai-engineering", n: "Course 3", title: "End-to-End AI Engineering Bootcamp", by: "Aurimas Griciūnas (SwirlAI)", count: "7 sprints",
   d: "One product built all the way to production: a shopping assistant that grows from naive RAG to hybrid retrieval, LangGraph agents, MCP servers, multi-agent systems with A2A, and a containerised deployment with guardrails, cost controls and CI eval gates.",
-  tags: ["RAG", "LangGraph", "MCP", "A2A", "Deployment"]}
+  tags: ["RAG", "LangGraph", "MCP", "A2A", "Deployment"]},
+ {folder: "keerti-agentic-ai-system-design", n: "Course 4", title: "Agentic AI System Design", by: "Keerti Purswani (Educosys)", count: "10 lessons",
+  d: "Agentic systems the way interviews ask about them: RAG from AST chunking to hybrid, agentic and vectorless retrieval with evaluation, context engineering, memory, a Claude-Code-style coding agent with MCP and skills, guardrails and long-running tasks, then re-indexing, caching, sharding, multi-tenancy and LLMOps.",
+  tags: ["RAG", "Memory", "MCP", "Guardrails", "LLMOps"]}
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById("courses").innerHTML = COURSES.map(c => `<div class="course"><span class="n">${esc(c.n)} · ${esc(c.by)} · ${esc(c.count)}</span><h2>${esc(c.title)}</h2><p>${esc(c.d)}</p><div>${c.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div><div class="opens"><a class="open" href="${c.folder}/index.html">Open the course →</a><a class="open" href="${c.folder}/concepts.html">Concepts in plain English →</a></div></div>`).join("")

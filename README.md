@@ -11,6 +11,7 @@ index.html                 home: one card per course
 applied-ai-masterclass/    Course 1 (index.html, 001…006, next-steps)
 ai-agents-bootcamp/        Course 2 (index.html, 01…10)
 end-to-end-ai-engineering/ Course 3 (index.html, 00…06, _shared/ page engines)
+keerti-agentic-ai-system-design/ Course 4 (index.html, 01…10, _shared/ page engines)
 shared/                    concept-card styles, renderer and illustrations.js (analogy pictures) used by every concepts.html
 glossary/                  AI Engineering Dictionary: every term across courses (terms-*.js data, compare.js tables)
 ```
@@ -60,6 +61,23 @@ Course index: [end-to-end-ai-engineering/index.html](end-to-end-ai-engineering/i
 | 04 Multi-Agent Systems and A2A | [Lesson notes](end-to-end-ai-engineering/04-Multi-Agent-Systems-and-A2A/index.html) · [How I'd teach it](end-to-end-ai-engineering/04-Multi-Agent-Systems-and-A2A/instructor.html) · [Concepts in plain English](end-to-end-ai-engineering/04-Multi-Agent-Systems-and-A2A/concepts.html) |
 | 05 Deployment, Cost, Security and CI/CD | [Lesson notes](end-to-end-ai-engineering/05-Deployment-Cost-Security-and-CICD/index.html) · [How I'd teach it](end-to-end-ai-engineering/05-Deployment-Cost-Security-and-CICD/instructor.html) · [Concepts in plain English](end-to-end-ai-engineering/05-Deployment-Cost-Security-and-CICD/concepts.html) |
 | 06 Real-World Agentic AI Case Studies | [Lesson notes](end-to-end-ai-engineering/06-Real-World-Agentic-Case-Studies/index.html) · [How I'd teach it](end-to-end-ai-engineering/06-Real-World-Agentic-Case-Studies/instructor.html) · [Concepts in plain English](end-to-end-ai-engineering/06-Real-World-Agentic-Case-Studies/concepts.html) |
+
+## Course 4 · Agentic AI System Design (Keerti Purswani, Educosys)
+
+Course index: [keerti-agentic-ai-system-design/index.html](keerti-agentic-ai-system-design/index.html) · All concepts in one page: [keerti-agentic-ai-system-design/concepts.html](keerti-agentic-ai-system-design/concepts.html)
+
+| Lesson | Pages |
+|---|---|
+| 01 Agents and RAG Foundations | [Lesson notes](keerti-agentic-ai-system-design/01-Agents-and-RAG-Foundations/index.html) · [How I'd teach it](keerti-agentic-ai-system-design/01-Agents-and-RAG-Foundations/instructor.html) · [Concepts in plain English](keerti-agentic-ai-system-design/01-Agents-and-RAG-Foundations/concepts.html) |
+| 02 Code RAG: AST, Lexical, Hybrid and Agentic | [Lesson notes](keerti-agentic-ai-system-design/02-Code-RAG-AST-Lexical-Hybrid-Agentic/index.html) · [How I'd teach it](keerti-agentic-ai-system-design/02-Code-RAG-AST-Lexical-Hybrid-Agentic/instructor.html) · [Concepts in plain English](keerti-agentic-ai-system-design/02-Code-RAG-AST-Lexical-Hybrid-Agentic/concepts.html) |
+| 03 RAG Types and Evaluation | [Lesson notes](keerti-agentic-ai-system-design/03-RAG-Types-and-Evaluation/index.html) · [How I'd teach it](keerti-agentic-ai-system-design/03-RAG-Types-and-Evaluation/instructor.html) · [Concepts in plain English](keerti-agentic-ai-system-design/03-RAG-Types-and-Evaluation/concepts.html) |
+| 04 Advanced RAG and Context Engineering | [Lesson notes](keerti-agentic-ai-system-design/04-Advanced-RAG-and-Context-Engineering/index.html) · [How I'd teach it](keerti-agentic-ai-system-design/04-Advanced-RAG-and-Context-Engineering/instructor.html) · [Concepts in plain English](keerti-agentic-ai-system-design/04-Advanced-RAG-and-Context-Engineering/concepts.html) |
+| 05 Memory in Agentic Apps | [Lesson notes](keerti-agentic-ai-system-design/05-Memory-in-Agentic-Apps/index.html) · [How I'd teach it](keerti-agentic-ai-system-design/05-Memory-in-Agentic-Apps/instructor.html) · [Concepts in plain English](keerti-agentic-ai-system-design/05-Memory-in-Agentic-Apps/concepts.html) |
+| 06 Building a Claude-Code-Style Agent | [Lesson notes](keerti-agentic-ai-system-design/06-Building-a-Claude-Code-Style-Agent/index.html) · [How I'd teach it](keerti-agentic-ai-system-design/06-Building-a-Claude-Code-Style-Agent/instructor.html) · [Concepts in plain English](keerti-agentic-ai-system-design/06-Building-a-Claude-Code-Style-Agent/concepts.html) |
+| 07 MCP and Skills | [Lesson notes](keerti-agentic-ai-system-design/07-MCP-and-Skills/index.html) · [How I'd teach it](keerti-agentic-ai-system-design/07-MCP-and-Skills/instructor.html) · [Concepts in plain English](keerti-agentic-ai-system-design/07-MCP-and-Skills/concepts.html) |
+| 08 Safety and Long-Running Tasks | [Lesson notes](keerti-agentic-ai-system-design/08-Safety-and-Long-Running-Tasks/index.html) · [How I'd teach it](keerti-agentic-ai-system-design/08-Safety-and-Long-Running-Tasks/instructor.html) · [Concepts in plain English](keerti-agentic-ai-system-design/08-Safety-and-Long-Running-Tasks/concepts.html) |
+| 09 Production RAG: Re-indexing, Caching, Scaling | [Lesson notes](keerti-agentic-ai-system-design/09-Production-RAG-Reindexing-Caching-Scaling/index.html) · [How I'd teach it](keerti-agentic-ai-system-design/09-Production-RAG-Reindexing-Caching-Scaling/instructor.html) · [Concepts in plain English](keerti-agentic-ai-system-design/09-Production-RAG-Reindexing-Caching-Scaling/concepts.html) |
+| 10 Interview Questions and LLMOps | [Lesson notes](keerti-agentic-ai-system-design/10-Interview-Questions-and-LLMOps/index.html) · [How I'd teach it](keerti-agentic-ai-system-design/10-Interview-Questions-and-LLMOps/instructor.html) · [Concepts in plain English](keerti-agentic-ai-system-design/10-Interview-Questions-and-LLMOps/concepts.html) |
 
 ## AI Engineering Dictionary
 
