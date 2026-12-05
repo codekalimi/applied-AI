@@ -153,5 +153,12 @@ window.TERMS.push(
  example: "\"Compare PostgreSQL and MongoDB for our use case\" → a detailed PDF.",
  how: "Ask the question in the product; review and verify the sources.",
  why: "Powerful research without building anything.",
- related: ["AI agent", "Web search tool"], deep: ["bc-04", "deep-research"]}
+ related: ["AI agent", "Web search tool"], deep: ["bc-04", "deep-research"]},
+{t: "Instructor", keys: ["instructor library"], cat: "tools",
+ meaning: "A Python library that gets validated Pydantic objects out of LLMs, retrying automatically when the output doesn't match the schema.",
+ example: "response_model=RAGGenerationResponse returns an answer plus a list of referenced product IDs.",
+ how: "Wrap the provider client; pass a Pydantic model; set max retries.",
+ why: "Structured, typed outputs make LLM responses safe for code to use.",
+ alt: "Provider structured-output modes; LangChain output parsers.",
+ related: ["Structured output", "Pydantic"], deep: ["e2e-01", "structured-outputs-instructor"]}
 );

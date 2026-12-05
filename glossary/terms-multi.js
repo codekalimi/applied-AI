@@ -66,5 +66,18 @@ window.TERMS.push(
  example: "Trimming web pages to snippets, summarising old steps, giving each worker a clean context.",
  how: "Budgets per section, retrieval instead of dumping, summaries, structured hand-offs.",
  why: "Most agent quality and cost problems are really context problems.",
- related: ["Context window", "Memory compression", "Managed agent"]}
+ related: ["Context window", "Memory compression", "Managed agent"]},
+{t: "A2A protocol", keys: ["agent2agent", "agent-to-agent", "a2a"], aka: "Agent2Agent", cat: "multi",
+ meaning: "Google's open protocol (2025) for agents built in different frameworks or by different teams to discover each other and exchange tasks as peers.",
+ example: "A LangGraph coordinator sends a PlaceOrder task to a CrewAI ordering agent and tracks its status.",
+ how: "Agent cards for discovery, tasks with a lifecycle, typed messages and artifacts over HTTP/JSON-RPC, streaming via SSE.",
+ why: "Avoids custom integrations between every pair of agents.",
+ alt: "Direct API calls inside one codebase; MCP when the other side is a tool, not an agent.",
+ related: ["Agent card", "MCP", "Multi-agent system"], deep: ["e2e-04", "a2a-protocol"]},
+{t: "Agent card", keys: ["agent.json", "well-known agent card"], cat: "multi",
+ meaning: "A public JSON file describing an agent: name, URL, version, capabilities and skills, used for discovery in A2A.",
+ example: "https://agent.example.com/.well-known/agent.json lists a 'calculate route' skill.",
+ how: "Serve it at /.well-known/agent.json or expose it via a registry or MCP resource.",
+ why: "Other agents need to know what an agent can do and how to call it.",
+ related: ["A2A protocol"], deep: ["e2e-04", "a2a-protocol"]}
 );

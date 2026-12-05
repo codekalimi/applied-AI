@@ -151,5 +151,17 @@ window.TERMS.push(
  example: "A model unaware of this week's RBI rate change unless given a search tool.",
  how: "Give current information through RAG, tools or the prompt.",
  why: "Explains why agents need search and why answers about recent events can be wrong.",
- related: ["Web search tool", "RAG"]}
+ related: ["Web search tool", "RAG"]},
+{t: "Time to first token (TTFT)", keys: ["ttft", "tpot", "time per output token", "inter-token latency", "prefill"], aka: "TTFT", cat: "llm",
+ meaning: "How long until the first word of the answer appears; mostly the time to process the input (prefill). TPOT is the pace of the following tokens.",
+ example: "A 20,000-token prompt has a slow TTFT even if the answer streams quickly afterwards.",
+ how: "Measure TTFT, TPOT and total latency at p95/p99; shorten prompts, use prompt caching, stream output.",
+ why: "Users judge speed by the first second.",
+ related: ["KV cache", "Prompt caching", "Streaming"], deep: ["e2e-00", "ttft-kv-cache"]},
+{t: "KV cache", keys: ["key-value cache"], cat: "llm",
+ meaning: "The stored intermediate results (keys and values) for tokens already processed, so the model doesn't recompute them for each new token.",
+ example: "Prompt caching reuses the KV cache of a long system prompt across requests.",
+ how: "Managed by the inference engine; providers expose it as prompt caching; vLLM pages it in memory.",
+ why: "It's what makes generation and repeated prefixes fast, and it's a big part of GPU memory use.",
+ related: ["Time to first token (TTFT)", "Prompt caching", "vLLM"], deep: ["e2e-00", "ttft-kv-cache"]}
 );

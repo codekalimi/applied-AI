@@ -10,6 +10,7 @@ Start at [index.html](index.html), the home page listing every course.
 index.html                 home: one card per course
 applied-ai-masterclass/    Course 1 (index.html, 001…006, next-steps)
 ai-agents-bootcamp/        Course 2 (index.html, 01…10)
+end-to-end-ai-engineering/ Course 3 (index.html, 00…06, _shared/ page engines)
 shared/                    concept-card styles, renderer and illustrations.js (analogy pictures) used by every concepts.html
 glossary/                  AI Engineering Dictionary: every term across courses (terms-*.js data, compare.js tables)
 ```
@@ -46,9 +47,23 @@ Course index: [ai-agents-bootcamp/index.html](ai-agents-bootcamp/index.html) · 
 | 09 CrewAI: Agents, Tasks and Crews | [Lesson notes](ai-agents-bootcamp/09-CrewAI-Visual-Guide/index.html) · [How I'd teach it](ai-agents-bootcamp/09-CrewAI-Visual-Guide/instructor.html) · [Concepts in plain English](ai-agents-bootcamp/09-CrewAI-Visual-Guide/concepts.html) |
 | 10 n8n: AI Workflow Automation | [Lesson notes](ai-agents-bootcamp/10-n8n-Workflow-Automation-Visual-Guide/index.html) · [How I'd teach it](ai-agents-bootcamp/10-n8n-Workflow-Automation-Visual-Guide/instructor.html) · [Concepts in plain English](ai-agents-bootcamp/10-n8n-Workflow-Automation-Visual-Guide/concepts.html) |
 
+## Course 3 · End-to-End AI Engineering Bootcamp (Aurimas Griciūnas, SwirlAI)
+
+Course index: [end-to-end-ai-engineering/index.html](end-to-end-ai-engineering/index.html) · All concepts in one page: [end-to-end-ai-engineering/concepts.html](end-to-end-ai-engineering/concepts.html)
+
+| Sprint | Pages |
+|---|---|
+| 00 Problem Framing and RAG Foundations | [Lesson notes](end-to-end-ai-engineering/00-Problem-Framing-and-RAG-Foundations/index.html) · [How I'd teach it](end-to-end-ai-engineering/00-Problem-Framing-and-RAG-Foundations/instructor.html) · [Concepts in plain English](end-to-end-ai-engineering/00-Problem-Framing-and-RAG-Foundations/concepts.html) |
+| 01 Retrieval Quality and Context Engineering | [Lesson notes](end-to-end-ai-engineering/01-Retrieval-Quality-and-Context-Engineering/index.html) · [How I'd teach it](end-to-end-ai-engineering/01-Retrieval-Quality-and-Context-Engineering/instructor.html) · [Concepts in plain English](end-to-end-ai-engineering/01-Retrieval-Quality-and-Context-Engineering/concepts.html) |
+| 02 Agents and Agentic Systems | [Lesson notes](end-to-end-ai-engineering/02-Agents-and-Agentic-Systems/index.html) · [How I'd teach it](end-to-end-ai-engineering/02-Agents-and-Agentic-Systems/instructor.html) · [Concepts in plain English](end-to-end-ai-engineering/02-Agents-and-Agentic-Systems/concepts.html) |
+| 03 Agentic RAG, Human in the Loop and MCP | [Lesson notes](end-to-end-ai-engineering/03-Agentic-RAG-HITL-and-MCP/index.html) · [How I'd teach it](end-to-end-ai-engineering/03-Agentic-RAG-HITL-and-MCP/instructor.html) · [Concepts in plain English](end-to-end-ai-engineering/03-Agentic-RAG-HITL-and-MCP/concepts.html) |
+| 04 Multi-Agent Systems and A2A | [Lesson notes](end-to-end-ai-engineering/04-Multi-Agent-Systems-and-A2A/index.html) · [How I'd teach it](end-to-end-ai-engineering/04-Multi-Agent-Systems-and-A2A/instructor.html) · [Concepts in plain English](end-to-end-ai-engineering/04-Multi-Agent-Systems-and-A2A/concepts.html) |
+| 05 Deployment, Cost, Security and CI/CD | [Lesson notes](end-to-end-ai-engineering/05-Deployment-Cost-Security-and-CICD/index.html) · [How I'd teach it](end-to-end-ai-engineering/05-Deployment-Cost-Security-and-CICD/instructor.html) · [Concepts in plain English](end-to-end-ai-engineering/05-Deployment-Cost-Security-and-CICD/concepts.html) |
+| 06 Real-World Agentic AI Case Studies | [Lesson notes](end-to-end-ai-engineering/06-Real-World-Agentic-Case-Studies/index.html) · [How I'd teach it](end-to-end-ai-engineering/06-Real-World-Agentic-Case-Studies/instructor.html) · [Concepts in plain English](end-to-end-ai-engineering/06-Real-World-Agentic-Case-Studies/concepts.html) |
+
 ## AI Engineering Dictionary
 
-[glossary/index.html](glossary/index.html): 164 terms across 8 categories (LLM basics, prompting, RAG and search, agents, multi-agent, evals and safety, production, frameworks and tools). Each entry has its meaning, where it's used, how it's used, why, alternatives and related terms, and links to the full concept card when there is one. It also has nine comparison tables and a quiz. Lesson glossaries link their terms to the dictionary.
+[glossary/index.html](glossary/index.html): 180 terms across 8 categories (LLM basics, prompting, RAG and search, agents, multi-agent, evals and safety, production, frameworks and tools). Each entry has its meaning, where it's used, how it's used, why, alternatives and related terms, and links to the full concept card when there is one. It also has nine comparison tables and a quiz. Lesson glossaries link their terms to the dictionary.
 
 To add or edit terms, change the matching `glossary/terms-*.js` file, then run `node glossary/build-term-index.js` to regenerate `glossary/term-index.js` (the list lesson pages use to link terms).
 

@@ -24,7 +24,14 @@ const LESSONS = {
   "bc-07": ["ai-agents-bootcamp/07-Agentic-RAG-LlamaIndex-Visual-Guide", "Course 2 · Lecture 07"],
   "bc-08": ["ai-agents-bootcamp/08-LangGraph-Visual-Guide", "Course 2 · Lecture 08"],
   "bc-09": ["ai-agents-bootcamp/09-CrewAI-Visual-Guide", "Course 2 · Lecture 09"],
-  "bc-10": ["ai-agents-bootcamp/10-n8n-Workflow-Automation-Visual-Guide", "Course 2 · Lecture 10"]
+  "bc-10": ["ai-agents-bootcamp/10-n8n-Workflow-Automation-Visual-Guide", "Course 2 · Lecture 10"],
+  "e2e-00": ["end-to-end-ai-engineering/00-Problem-Framing-and-RAG-Foundations", "Course 3 · Sprint 00"],
+  "e2e-01": ["end-to-end-ai-engineering/01-Retrieval-Quality-and-Context-Engineering", "Course 3 · Sprint 01"],
+  "e2e-02": ["end-to-end-ai-engineering/02-Agents-and-Agentic-Systems", "Course 3 · Sprint 02"],
+  "e2e-03": ["end-to-end-ai-engineering/03-Agentic-RAG-HITL-and-MCP", "Course 3 · Sprint 03"],
+  "e2e-04": ["end-to-end-ai-engineering/04-Multi-Agent-Systems-and-A2A", "Course 3 · Sprint 04"],
+  "e2e-05": ["end-to-end-ai-engineering/05-Deployment-Cost-Security-and-CICD", "Course 3 · Sprint 05"],
+  "e2e-06": ["end-to-end-ai-engineering/06-Real-World-Agentic-Case-Studies", "Course 3 · Sprint 06"]
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<code>$1</code>");

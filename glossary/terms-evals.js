@@ -126,5 +126,17 @@ window.TERMS.push(
  example: "smolagents instrumented with OpenTelemetry, sending traces to Langfuse.",
  how: "Install instrumentation, configure an exporter endpoint, run your app.",
  why: "Switch tracing backends without changing code.",
- related: ["Trace", "Observability", "Langfuse"], deep: ["aam-006", "otel-tracing"]}
+ related: ["Trace", "Observability", "Langfuse"], deep: ["aam-006", "otel-tracing"]},
+{t: "Eval-driven development", keys: ["evaluation-driven development", "eval gates", "quality gates", "edd"], cat: "evals",
+ meaning: "Building and shipping AI systems only through measured evaluations: every change to prompts, models, retrieval or guardrails must pass quality gates.",
+ example: "A prompt change fails CI because faithfulness on the golden set dropped below 0.75.",
+ how: "Layered gates: PR checks, pre-merge regression with calibrated judges, staging, canary with auto-rollback, nightly drift evals.",
+ why: "LLM outputs vary and providers change models; measured performance is the only reliable contract.",
+ related: ["Golden dataset", "Canary release", "LLM-as-a-judge"], deep: ["e2e-05", "eval-gates"]},
+{t: "OWASP Top 10 for LLMs", keys: ["owasp llm", "llm top 10", "excessive agency", "insecure output handling"], cat: "evals",
+ meaning: "A standard list of the main security risks for LLM applications, from prompt injection to unbounded consumption.",
+ example: "A design review checks each item: injection via reviews, PII leaks, excessive agency of tools.",
+ how: "Threat-model your trust boundaries against each item; add mitigations and tests.",
+ why: "Gives teams and security reviewers a shared checklist.",
+ related: ["Prompt injection", "Guardrails", "Least privilege"], deep: ["e2e-05", "owasp-llm-risks"]}
 );
