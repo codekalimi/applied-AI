@@ -12,6 +12,7 @@ applied-ai-masterclass/    Course 1 (index.html, 001…006, next-steps)
 ai-agents-bootcamp/        Course 2 (index.html, 01…10)
 end-to-end-ai-engineering/ Course 3 (index.html, 00…06, _shared/ page engines)
 keerti-agentic-ai-system-design/ Course 4 (index.html, 01…10, _shared/ page engines)
+ai-evals/                  Course 5 (index.html, 01…10, _shared/ page engines)
 shared/                    concept-card styles, renderer and illustrations.js (analogy pictures) used by every concepts.html
 glossary/                  AI Engineering Dictionary: every term across courses (terms-*.js data, compare.js tables)
 ```
@@ -78,6 +79,23 @@ Course index: [keerti-agentic-ai-system-design/index.html](keerti-agentic-ai-sys
 | 08 Safety and Long-Running Tasks | [Lesson notes](keerti-agentic-ai-system-design/08-Safety-and-Long-Running-Tasks/index.html) · [How I'd teach it](keerti-agentic-ai-system-design/08-Safety-and-Long-Running-Tasks/instructor.html) · [Concepts in plain English](keerti-agentic-ai-system-design/08-Safety-and-Long-Running-Tasks/concepts.html) |
 | 09 Production RAG: Re-indexing, Caching, Scaling | [Lesson notes](keerti-agentic-ai-system-design/09-Production-RAG-Reindexing-Caching-Scaling/index.html) · [How I'd teach it](keerti-agentic-ai-system-design/09-Production-RAG-Reindexing-Caching-Scaling/instructor.html) · [Concepts in plain English](keerti-agentic-ai-system-design/09-Production-RAG-Reindexing-Caching-Scaling/concepts.html) |
 | 10 Interview Questions and LLMOps | [Lesson notes](keerti-agentic-ai-system-design/10-Interview-Questions-and-LLMOps/index.html) · [How I'd teach it](keerti-agentic-ai-system-design/10-Interview-Questions-and-LLMOps/instructor.html) · [Concepts in plain English](keerti-agentic-ai-system-design/10-Interview-Questions-and-LLMOps/concepts.html) |
+
+## Course 5 · AI Evals (Hamel Husain & Shreya Shankar; Stella Liu & Amy Chen)
+
+Two courses combined into one path: AI Evals For Engineers & PMs (Maven) as the core, with the matching modules of the AI Evals Certification added to each lesson. Course index: [ai-evals/index.html](ai-evals/index.html) · All concepts in one page: [ai-evals/concepts.html](ai-evals/concepts.html)
+
+| Lesson | Pages |
+|---|---|
+| 01 What Evals Are and the Eval Lifecycle | [Lesson notes](ai-evals/01-What-Evals-Are-and-the-Lifecycle/index.html) · [How I'd teach it](ai-evals/01-What-Evals-Are-and-the-Lifecycle/instructor.html) · [Concepts in plain English](ai-evals/01-What-Evals-Are-and-the-Lifecycle/concepts.html) |
+| 02 Error Analysis: Read Traces, Name Failures | [Lesson notes](ai-evals/02-Error-Analysis/index.html) · [How I'd teach it](ai-evals/02-Error-Analysis/instructor.html) · [Concepts in plain English](ai-evals/02-Error-Analysis/concepts.html) |
+| 03 Collaborative Evaluation, Roles and Human vs Automated | [Lesson notes](ai-evals/03-Collaborative-Evaluation-and-Roles/index.html) · [How I'd teach it](ai-evals/03-Collaborative-Evaluation-and-Roles/instructor.html) · [Concepts in plain English](ai-evals/03-Collaborative-Evaluation-and-Roles/concepts.html) |
+| 04 Automated Evaluators: Code Checks and LLM Judges | [Lesson notes](ai-evals/04-Automated-Evaluators/index.html) · [How I'd teach it](ai-evals/04-Automated-Evaluators/instructor.html) · [Concepts in plain English](ai-evals/04-Automated-Evaluators/concepts.html) |
+| 05 Trusting Your Judge: Aligning It with Humans | [Lesson notes](ai-evals/05-Aligning-LLM-Judges/index.html) · [How I'd teach it](ai-evals/05-Aligning-LLM-Judges/instructor.html) · [Concepts in plain English](ai-evals/05-Aligning-LLM-Judges/concepts.html) |
+| 06 Evaluating RAG, Agents and Multi-Turn Chats | [Lesson notes](ai-evals/06-Evaluating-RAG-and-Agents/index.html) · [How I'd teach it](ai-evals/06-Evaluating-RAG-and-Agents/instructor.html) · [Concepts in plain English](ai-evals/06-Evaluating-RAG-and-Agents/concepts.html) |
+| 07 Building Test Sets: Scenarios, History, Synthetic, Size | [Lesson notes](ai-evals/07-Building-Test-Sets/index.html) · [How I'd teach it](ai-evals/07-Building-Test-Sets/instructor.html) · [Concepts in plain English](ai-evals/07-Building-Test-Sets/concepts.html) |
+| 08 Continuous Human Review Systems | [Lesson notes](ai-evals/08-Continuous-Human-Review/index.html) · [How I'd teach it](ai-evals/08-Continuous-Human-Review/instructor.html) · [Concepts in plain English](ai-evals/08-Continuous-Human-Review/concepts.html) |
+| 09 Production: Monitoring, Pilots and Business Impact | [Lesson notes](ai-evals/09-Production-Monitoring-and-Impact/index.html) · [How I'd teach it](ai-evals/09-Production-Monitoring-and-Impact/instructor.html) · [Concepts in plain English](ai-evals/09-Production-Monitoring-and-Impact/concepts.html) |
+| 10 Cost Optimisation and Interview Prep | [Lesson notes](ai-evals/10-Cost-Optimization-and-Interview-Prep/index.html) · [How I'd teach it](ai-evals/10-Cost-Optimization-and-Interview-Prep/instructor.html) · [Concepts in plain English](ai-evals/10-Cost-Optimization-and-Interview-Prep/concepts.html) |
 
 ## AI Engineering Dictionary
 
