@@ -66,7 +66,7 @@ window.TERMS.push(
  example: "Trimming web pages to snippets, summarising old steps, giving each worker a clean context.",
  how: "Budgets per section, retrieval instead of dumping, summaries, structured hand-offs.",
  why: "Most agent quality and cost problems are really context problems.",
- related: ["Context window", "Memory compression", "Managed agent"]},
+ related: ["Context window", "Memory compression", "Managed agent"], in: ["kp-04"]},
 {t: "A2A protocol", keys: ["agent2agent", "agent-to-agent", "a2a"], aka: "Agent2Agent", cat: "multi",
  meaning: "Google's open protocol (2025) for agents built in different frameworks or by different teams to discover each other and exchange tasks as peers.",
  example: "A LangGraph coordinator sends a PlaceOrder task to a CrewAI ordering agent and tracks its status.",

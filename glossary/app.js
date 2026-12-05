@@ -31,7 +31,17 @@ const LESSONS = {
   "e2e-03": ["end-to-end-ai-engineering/03-Agentic-RAG-HITL-and-MCP", "Course 3 · Sprint 03"],
   "e2e-04": ["end-to-end-ai-engineering/04-Multi-Agent-Systems-and-A2A", "Course 3 · Sprint 04"],
   "e2e-05": ["end-to-end-ai-engineering/05-Deployment-Cost-Security-and-CICD", "Course 3 · Sprint 05"],
-  "e2e-06": ["end-to-end-ai-engineering/06-Real-World-Agentic-Case-Studies", "Course 3 · Sprint 06"]
+  "e2e-06": ["end-to-end-ai-engineering/06-Real-World-Agentic-Case-Studies", "Course 3 · Sprint 06"],
+  "kp-01": ["keerti-agentic-ai-system-design/01-Agents-and-RAG-Foundations", "Course 4 · Lesson 01"],
+  "kp-02": ["keerti-agentic-ai-system-design/02-Code-RAG-AST-Lexical-Hybrid-Agentic", "Course 4 · Lesson 02"],
+  "kp-03": ["keerti-agentic-ai-system-design/03-RAG-Types-and-Evaluation", "Course 4 · Lesson 03"],
+  "kp-04": ["keerti-agentic-ai-system-design/04-Advanced-RAG-and-Context-Engineering", "Course 4 · Lesson 04"],
+  "kp-05": ["keerti-agentic-ai-system-design/05-Memory-in-Agentic-Apps", "Course 4 · Lesson 05"],
+  "kp-06": ["keerti-agentic-ai-system-design/06-Building-a-Claude-Code-Style-Agent", "Course 4 · Lesson 06"],
+  "kp-07": ["keerti-agentic-ai-system-design/07-MCP-and-Skills", "Course 4 · Lesson 07"],
+  "kp-08": ["keerti-agentic-ai-system-design/08-Safety-and-Long-Running-Tasks", "Course 4 · Lesson 08"],
+  "kp-09": ["keerti-agentic-ai-system-design/09-Production-RAG-Reindexing-Caching-Scaling", "Course 4 · Lesson 09"],
+  "kp-10": ["keerti-agentic-ai-system-design/10-Interview-Questions-and-LLMOps", "Course 4 · Lesson 10"]
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<code>$1</code>");
