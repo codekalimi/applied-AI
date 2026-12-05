@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My 1 Cr+ plan: Senior AI engineering roles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a personal daily dashboard: short, direct, checkable
+   IDEA one page to open every morning: today's blocks, targets, projects, the bar to clear
+   COLOUR sky band, orange for "do this", green for done; night mode
+   TYPE Outfit 600 + Inter
+   LAYOUT stacked sections, tables collapse to cards on phones; progress saved in localStorage */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef6);--soft:light-dark(#4a5b70,#a9b8c8);--line:light-dark(#cfe0ee,#24405f);--panel:light-dark(#f7fafc,#0f1e33);--sky:light-dark(#4fb3e8,#123a5c);--skyink:light-dark(#0a2238,#e9f5fd);--orange:#ff7a1a;--green:light-dark(#1f9d55,#4ad38a);--chip:light-dark(#e8eef4,#1a2c44)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;font-weight:600}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.band{padding:clamp(26px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+header{background:var(--sky);color:var(--skyink)}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.12;margin:0}
+h1{font-size:clamp(30px,4.6vw,48px);max-width:20ch}
+h2{font-size:clamp(23px,3vw,30px);margin-bottom:6px}
+h3{font-size:19px;margin-bottom:6px}
+header p{max-width:70ch;font-size:17px;margin:12px 0 0}
+.lead{color:var(--soft);max-width:75ch;margin:4px 0 18px}
+section+section{border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--panel)}
+.card.hot{border-color:var(--orange);background:var(--bg)}
+.card p{margin:4px 0 0;color:var(--soft);font-size:15px}
+.chip{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--chip);color:var(--soft);margin:2px 6px 2px 0}
+.chip.o{background:light-dark(#ffe9d8,#3a2210);color:light-dark(#b34d00,#ffa463)}
+.chip.g{background:light-dark(#dff5e8,#12321f);color:var(--green)}
+.note{font-size:14px;color:var(--soft)}
+ul.clean{margin:6px 0 0;padding-left:20px}ul.clean li{margin:3px 0}
+/* tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font:600 14px Inter,sans-serif;color:var(--soft);background:var(--panel)}
+td b{font-weight:600}
+@media (max-width:720px){
+ table.stack thead{display:none}
+ table.stack tr{display:block;border:1.5px solid var(--line);border-radius:12px;margin-bottom:12px;padding:6px 4px;background:var(--panel)}
+ table.stack td{display:block;border:0;padding:5px 12px}
+ table.stack td[data-l]::before{content:attr(data-l);display:block;font-size:12px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+}
+/* checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:8px;cursor:pointer}
+.check input{width:22px;height:22px;margin-top:2px;accent-color:var(--green);flex:none}
+.check.done{border-color:var(--green);opacity:.8}
+.check.done .t{text-decoration:line-through}
+.check .h{font:600 14px Outfit,Inter,sans-serif;color:var(--orange);min-width:48px}
+.check .s{display:block;color:var(--soft);font-size:14px}
+.bar{height:12px;border-radius:99px;background:var(--chip);overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--orange);width:0;transition:width .3s}
+.bar i.g{background:var(--green)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:600 15px Inter,sans-serif;min-height:40px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.o{border-color:var(--orange);background:var(--orange);color:#1b0d00}
+select{font:15px Inter,sans-serif;min-height:38px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:4px 8px;max-width:100%}
+.big{font:600 34px Outfit,Inter,sans-serif;line-height:1}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:15px}
+details.week{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;background:var(--panel)}
+details.week summary{cursor:pointer;font-weight:600}
+footer{color:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <p style="margin:0 0 10px"><a href="../index.html">← All courses</a></p>
+ <h1>My plan: Senior AI engineering role at 1 Cr+</h1>
+ <p>Open this every morning. Target: <b>Senior / Staff Software Engineer (GenAI, AI Platform)</b> or <b>Senior Applied AI Engineer</b> at a top-paying product company, building on 7.8 years of backend experience. Progress on this page is saved only in this browser.</p>
+ <nav class="toc" aria-label="Sections"><a href="#today">Today</a><a href="#rules">Rules</a><a href="#companies">Companies</a><a href="#bar">Interview bar</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#missing">Don't forget</a><a href="#weeks">12 weeks</a></nav>
+</div></header>
+
+<main>
+<section class="band" id="today"><div class="wrap">
+ <h2>Today</h2>
+ <p class="lead" id="todayDate">8–10 hours. DSA and system design are half the day because they decide whether you clear the 1 Cr companies.</p>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))">
+  <div>
+   <div id="blocks"></div>
+   <div class="bar" aria-hidden="true"><i id="dayBar" class="g"></i></div>
+   <p class="note" id="dayMsg"></p>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr;gap:12px">
+   <div class="card hot"><h3>Streak</h3><div class="big" id="streak">0</div><p>days in a row with all blocks done. Take one lighter day a week; burnout costs more than a missed day.</p></div>
+   <div class="card"><h3>DSA problems solved</h3><div class="row"><div class="big" id="dsa">0</div><span class="note">/ 300 target</span></div><div class="bar"><i id="dsaBar"></i></div><div class="row"><button type="button" class="o" id="dsaPlus">+1 solved</button><button type="button" id="dsaMinus">−1</button></div></div>
+   <div class="card"><h3>Mock interviews done</h3><div class="row"><div class="big" id="mocks">0</div><span class="note">/ 15 target (DSA, design, behavioural)</span></div><div class="row"><button type="button" class="o" id="mockPlus">+1 mock</button><button type="button" id="mockMinus">−1</button></div></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="rules"><div class="wrap">
+ <h2>Four rules for a 1 Cr offer</h2>
+ <div class="grid">
+  <div class="card hot"><h3>1 · Several offers at once</h3><p>Big packages come from negotiating competing offers. Apply to 8–12 companies across tiers and line up final rounds in the same 3–4 weeks.</p></div>
+  <div class="card hot"><h3>2 · Referrals</h3><p>Message engineers at target companies on LinkedIn. Referrals hugely improve response rates.</p></div>
+  <div class="card hot"><h3>3 · Level beats company</h3><p>Ask to be interviewed for Senior (or Staff), not SDE-2. 7.8 years justifies it. Pay is mostly decided by level.</p></div>
+  <div class="card hot"><h3>4 · Warm up first</h3><p>GCCs and Indian product companies first (practice + backup offers), then the 1 Cr list.</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="companies"><div class="wrap">
+ <h2>Target companies</h2>
+ <p class="lead">A target list, not confirmed openings: check each careers page and LinkedIn. Track your status per company; it's saved here. Pay figures are directional (Levels.fyi medians for senior engineers in India at Databricks, LinkedIn, Rubrik and Broadcom were above 1 Cr in late 2026).</p>
+ <div class="scroll"><table class="stack" id="coTable"><thead><tr><th>Company</th><th>Level that usually crosses 1 Cr</th><th>AI work they hire senior engineers for (examples)</th><th>Interview emphasis</th><th>My status</th></tr></thead><tbody></tbody></table></div>
+ <div class="card" style="margin-top:14px"><h3>Warm-up and backup (about 60–90L)</h3><p>GCCs: Walmart Global Tech, Goldman Sachs, JPMorgan, Target, Intuit. Indian product companies: Flipkart, PhonePe, Razorpay, Swiggy, Meesho, CRED, Postman.</p><div id="warmChips" style="margin-top:8px"></div></div>
+</div></section>
+
+<section class="band" id="bar"><div class="wrap">
+ <h2>The interview bar (decides about 70% of offers)</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th style="width:24%">Skill</th><th>Bar for senior at a 1 Cr company</th></tr></thead><tbody>
+ <tr><td data-l="Skill"><b>DSA</b></td><td data-l="Bar">LeetCode medium in about 20 minutes, some hards: graphs, DP, trees, heaps, intervals, two pointers, tries. About 250–300 well-understood problems. Use company-tagged lists in the last 3 weeks before each loop.</td></tr>
+ <tr><td data-l="Skill"><b>System design (HLD)</b></td><td data-l="Bar">Design at scale: rate limiter, feed, chat, payments, search, notifications. Explain trade-offs, numbers (back-of-envelope), failure modes.</td></tr>
+ <tr><td data-l="Skill"><b>Low-level design</b></td><td data-l="Bar">Clean object-oriented design, design patterns, concurrency (Uber, Amazon, Atlassian ask this). Parking lot, rate limiter class, LRU cache, splitwise, elevator.</td></tr>
+ <tr><td data-l="Skill"><b>AI system design</b></td><td data-l="Bar">Design a RAG assistant, agent platform, LLM gateway, eval pipeline or model serving, including cost and latency. Your strongest area after the 5 courses: revise from the <a href="../index.html">study sites</a>.</td></tr>
+ <tr><td data-l="Skill"><b>Behavioural / leadership</b></td><td data-l="Bar">STAR stories (situation, task, action, result) on ownership, conflict, ambiguity, mentoring, trade-offs, failure. Amazon's Leadership Principles need about 10 stories.</td></tr>
+ </tbody></table></div>
+ <h3 style="margin-top:22px">Senior and staff signals interviewers look for</h3>
+ <div class="grid">
+  <div class="card"><h3>Ownership</h3><p>You led a system end to end and can state its scale and outcomes in numbers.</p></div>
+  <div class="card"><h3>Cross-team impact</h3><p>Design docs, reviews, mentoring, influencing without authority.</p></div>
+  <div class="card"><h3>AI shipped to production</h3><p>One AI feature at your current job, or a deployed project with eval numbers, beats any certificate.</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="skills"><div class="wrap">
+ <h2>Technical skills on the job</h2>
+ <p class="lead">Update your status as you close each gap.</p>
+ <div class="scroll"><table class="stack" id="skillTable"><thead><tr><th>Area</th><th>Needed</th><th>My status</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="projects"><div class="wrap">
+ <h2>Projects that add resume value</h2>
+ <p class="lead">Three projects, each chosen to prove something a 1 Cr interviewer asks about. What makes them stand out isn't the demo: it's <b>deployed + measured + written up</b>. Every README gets an architecture diagram, eval numbers before and after, cost and latency, and what broke. Tick milestones as you go.</p>
+ <div id="projList"></div>
+ <div class="card" style="margin-top:14px"><h3>Turning projects into resume lines</h3>
+  <ul class="clean"><li>Lead with the outcome and a number: "Cut hallucinated answers from 18% to 4% (judge-corrected, 95% CI) by adding retrieval sufficiency checks and citations."</li><li>Name the scale: requests/day, documents, latency p95, cost per 1k queries.</li><li>Show judgement: "Chose hybrid search over pure vectors after recall@10 rose from 0.71 to 0.86."</li><li>Link the repo and a short blog post or demo video for each project.</li></ul></div>
+</div></section>
+
+<section class="band" id="missing"><div class="wrap">
+ <h2>Don't forget (things people miss)</h2>
+ <p class="lead">Not projects, not DSA, but each one can cost an offer. Tick when done.</p>
+ <div id="missList"></div>
+</div></section>
+
+<section class="band" id="weeks"><div class="wrap">
+ <h2>12-week plan</h2>
+ <p class="lead">Adjust to your notice period (if it's 60–90 days, start applying by week 4 and ask about buyout or early release).</p>
+ <div id="weekList"></div>
+</div></section>
+</main>
+
+<footer class="band" style="padding-top:0"><div class="wrap">Built from the career discussion on 6 Dec 2026. Company list and pay figures are directional; verify on careers pages, Levels.fyi and AmbitionBox. Progress is stored in this browser only (localStorage). <button type="button" id="reset" style="margin-left:8px">Reset all progress</button></div></footer>
+
+<script>
+{
+const KEY = "career-plan-v1";
+let st = {days: {}, dsa: 0, mocks: 0, co: {}, skills: {}, proj: {}, miss: {}, weeks: {}};
+try { const raw = localStorage.getItem(KEY); if (raw) st = Object.assign(st, JSON.parse(raw)); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const today = dayKey(new Date());
+
+/* ---------- Today ---------- */
+const BLOCKS = [
+ ["3h", "DSA (timed, pattern-based)", "One pattern a day; 4–6 problems; re-solve yesterday's misses."],
+ ["2h", "System design: HLD, LLD and AI design", "One design end to end, out loud or on paper, with numbers."],
+ ["2.5h", "AI project", "Ship one milestone from the Projects list."],
+ ["1h", "Behavioural stories + Python/cloud gaps", "Write or rehearse one STAR story; one cloud or Python topic."],
+ ["0.5–1h", "Referrals, applications, mock interviews", "2 referral messages or applications; log a mock if done."]
+];
+$("todayDate").innerHTML = new Date().toLocaleDateString(undefined, {weekday: "long", day: "numeric", month: "long"}) + ". 8–10 hours. DSA and system design are half the day because they decide whether you clear the 1 Cr companies.";
+const drawToday = () => {
+ const done = st.days[today] || [];
+ $("blocks").innerHTML = BLOCKS.map((b, i) => `<label class="check${done.includes(i) ? " done" : ""}"><input type="checkbox" data-b="${i}"${done.includes(i) ? " checked" : ""}><span class="h">${b[0]}</span><span><span class="t"><b>${esc(b[1])}</b></span><span class="s">${esc(b[2])}</span></span></label>`).join("");
+ $("blocks").querySelectorAll("input").forEach(x => x.addEventListener("change", () => {
+  const set = new Set(st.days[today] || []); x.checked ? set.add(+x.dataset.b) : set.delete(+x.dataset.b);
+  st.days[today] = [...set]; save(); drawToday(); }));
+ const n = done.length; $("dayBar").style.width = (n / BLOCKS.length * 100) + "%";
+ $("dayMsg").textContent = n === BLOCKS.length ? "All blocks done today. Rest properly." : `${n} of ${BLOCKS.length} blocks done today.`;
+ let s = 0, d = new Date(); if ((st.days[today] || []).length < BLOCKS.length) d.setDate(d.getDate() - 1);
+ while ((st.days[dayKey(d)] || []).length === BLOCKS.length) { s++; d.setDate(d.getDate() - 1); }
+ $("streak").textContent = s;
+};
+const drawCounters = () => { $("dsa").textContent = st.dsa; $("dsaBar").style.width = Math.min(100, st.dsa / 3) + "%"; $("mocks").textContent = st.mocks; };
+$("dsaPlus").onclick = () => { st.dsa++; save(); drawCounters(); };
+$("dsaMinus").onclick = () => { st.dsa = Math.max(0, st.dsa - 1); save(); drawCounters(); };
+$("mockPlus").onclick = () => { st.mocks++; save(); drawCounters(); };
+$("mockMinus").onclick = () => { st.mocks = Math.max(0, st.mocks - 1); save(); drawCounters(); };
+
+/* ---------- Companies ---------- */
+const CO = [
+ ["Databricks", "Senior SWE", "Data + AI platform, agent and LLM tooling (Mosaic AI), serving infrastructure", "Hard DSA, deep system design, concurrency"],
+ ["LinkedIn", "Senior / Staff", "AI features such as Hiring Assistant, feed and search ranking, GenAI platform", "DSA, system design, data-intensive design"],
+ ["Rubrik", "Senior / Staff", "Data security, AI agents for operations", "DSA, low-level and system design"],
+ ["Broadcom / VMware", "Senior / Staff", "Infrastructure and private-AI platforms", "Systems, C++/Go, distributed systems"],
+ ["Google", "L5 is borderline; L6 is clearly above", "Gemini integrations, Cloud AI (Vertex), Search/Ads AI", "DSA (heavy), system design, \"Googleyness\""],
+ ["Microsoft", "Principal (64–65); Senior (63) usually below", "Copilot across products, Azure AI Foundry", "DSA, system design; easier than Google"],
+ ["Amazon", "SDE-3", "Bedrock, Amazon Q, Alexa AI, AWS AI services", "DSA, system design, Leadership Principles (huge)"],
+ ["Uber", "Senior 2 / Staff", "GenAI platform, customer-support automation, maps and ML", "DSA, system design, LLD"],
+ ["Atlassian", "P5 / P6", "Rovo (AI agents across Jira and Confluence)", "Coding, system design, values interview"],
+ ["Salesforce", "LMTS / PMTS", "Agentforce, Einstein platform", "DSA, system design"],
+ ["Stripe, Coinbase, Snowflake, Confluent (India or remote-India)", "Senior / Staff", "AI features on payments or data platforms", "Practical coding, system design, high bar"],
+ ["AI-first companies (Sarvam, Glean and similar)", "Varies; senior can match", "LLM products, agents, inference", "Practical building, AI depth, take-home tasks"]
+];
+const STATUS = ["Not started", "Researching", "Referral asked", "Applied", "Recruiter call", "Interviewing", "Offer", "Rejected / later"];
+const statusSel = (k) => `<select data-co="${esc(k)}" aria-label="Status for ${esc(k)}">${STATUS.map(s => `<option${(st.co[k] || STATUS[0]) === s ? " selected" : ""}>${s}</option>`).join("")}</select>`;
+document.querySelector("#coTable tbody").innerHTML = CO.map(c => `<tr><td data-l="Company"><b>${esc(c[0])}</b></td><td data-l="Level for 1 Cr">${esc(c[1])}</td><td data-l="AI work">${esc(c[2])}</td><td data-l="Interview emphasis">${esc(c[3])}</td><td data-l="My status">${statusSel(c[0])}</td></tr>`).join("");
+const WARM = ["Walmart Global Tech", "Goldman Sachs", "JPMorgan", "Target", "Intuit", "Flipkart", "PhonePe"];
+$("warmChips").innerHTML = WARM.map(w => `<label class="row" style="display:inline-flex;margin:4px 10px 4px 0;gap:6px"><span class="chip">${esc(w)}</span>${statusSel(w)}</label>`).join("");
+document.querySelectorAll("select[data-co]").forEach(s => s.addEventListener("change", () => { st.co[s.dataset.co] = s.value; save(); }));
+
+/* ---------- Skills ---------- */
+const SK = [
+ ["Backend and distributed systems (Java/Go/Python, queues, caching, databases, microservices)", "Must", "Strong (7.8 years)"],
+ ["Cloud (AWS or GCP or Azure), Docker, Kubernetes basics", "Must", "Probably partial; strengthen one cloud"],
+ ["LLM application engineering (APIs, tool calling, structured outputs, streaming, retries)", "Must", "Concepts done; needs hands-on"],
+ ["RAG, agents, MCP, multi-agent", "Must", "Courses done; needs projects"],
+ ["Evals and LLMOps (judges, golden sets, tracing, monitoring)", "Strong plus", "Better than most candidates"],
+ ["Inference basics (KV cache, batching, quantisation, vLLM, cost)", "Plus (needed for platform roles)", "SLM course selection"],
+ ["ML fundamentals (embeddings, fine-tuning/LoRA, basic statistics)", "Plus", "Partial"],
+ ["Python fluency", "Must for AI teams", "Check your comfort level"]
+];
+const LV = ["Gap", "Learning", "Comfortable", "Interview-ready"];
+const defLv = i => [3, 0, 1, 1, 2, 0, 1, 1][i];
+document.querySelector("#skillTable tbody").innerHTML = SK.map((s, i) => `<tr><td data-l="Area"><b>${esc(s[0])}</b><div class="note">Started at: ${esc(s[2])}</div></td><td data-l="Needed"><span class="chip${s[1].startsWith("Must") ? " o" : ""}">${esc(s[1])}</span></td><td data-l="My status"><select data-sk="${i}" aria-label="My status for skill ${i + 1}">${LV.map((l, j) => `<option value="${j}"${(st.skills[i] ?? defLv(i)) == j ? " selected" : ""}>${l}</option>`).join("")}</select></td></tr>`).join("");
+document.querySelectorAll("select[data-sk]").forEach(s => s.addEventListener("change", () => { st.skills[s.dataset.sk] = +s.value; save(); }));
+
+/* ---------- Projects ---------- */
+const PROJ = [
+ {id: "rag", title: "Project 1 · Production RAG assistant with a real eval suite", when: "Weeks 1–4", proves: "RAG + evals + production engineering: the most common Applied AI interview topic, and your strongest knowledge area.",
+  stack: "Python, FastAPI, Postgres/pgvector or Qdrant, hybrid search + reranker, an LLM API, Langfuse or Phoenix tracing, Docker, one cloud",
+  ms: ["Base pipeline from the Jam With AI course, on a real document set (not a toy)", "Hybrid search + reranker; recall@k and MRR on a synthetic + adversarial query set", "Error analysis on 100 traces → failure taxonomy (Course 5, Lesson 2)", "One LLM judge with train/dev/test and TPR/TNR; corrected rate with CI", "Golden-set CI that blocks regressions on every prompt or model change", "Citations, retrieval-sufficiency check, guardrails for PII", "Deployed on a cloud with tracing, cost per query and p95 latency on a dashboard", "README with architecture diagram, before/after numbers, what broke; short blog post"]},
+ {id: "agent", title: "Project 2 · Agentic optimisation copilot (your differentiator)", when: "Weeks 5–8", proves: "Agents + tools + MCP + safety, on top of your operations-research background. Rare combination, memorable in interviews.",
+  stack: "LangGraph or plain tool-calling loop, MCP server wrapping OR-Tools (routing/scheduling), Pydantic schemas, human-in-the-loop approvals, tracing",
+  ms: ["Agent turns a plain-English planning request into a solver call (e.g. vehicle routing, shift scheduling)", "Tools exposed through an MCP server; strict Pydantic argument validation", "Checks per step: tool selection, argument validity, execution, use of results", "Transition failure matrix from traces; fix the top hotspot", "Human approval before applying a plan; safe fallbacks when the solver fails", "Simulated-user tests for multi-turn requests (changing constraints mid-chat)", "Deployed demo + README with task-success rate, cost, latency"]},
+ {id: "gateway", title: "Project 3 · LLM gateway (platform signal for big-tech design rounds)", when: "Weeks 8–10", proves: "Backend depth applied to AI infrastructure: exactly what 'Senior SWE, AI Platform' roles build, and a perfect system-design story.",
+  stack: "Go or Python, OpenAI-compatible API, Redis, provider SDKs, Prometheus/Grafana or OpenTelemetry",
+  ms: ["OpenAI-compatible endpoint routing to 2+ providers", "Retries with backoff, timeouts, circuit breaker, fallback model", "Per-tenant rate limits and token budgets; cost attribution per team", "Prompt caching (static prefix) + semantic cache with hit-rate metrics", "Model cascade: cheap model first, escalate on low logprob confidence; measured savings", "Load test: throughput and p95 under load; write-up of trade-offs"]},
+ {id: "work", title: "Bonus · One AI feature at your current job", when: "Any time", proves: "\"AI shipped to production\" on your actual resume, the strongest signal of all.",
+  stack: "Whatever fits your team: an internal assistant, a planning copilot, document extraction, support triage",
+  ms: ["Pick a small, real problem with a business owner", "Ship it behind a flag with evals and monitoring", "Measure impact (hours saved, accuracy, adoption) for your resume"]}
+];
+const drawProj = () => {
+ $("projList").innerHTML = PROJ.map(p => { const done = st.proj[p.id] || []; const pct = Math.round(done.length / p.ms.length * 100);
+  return `<div class="card hot" style="margin-bottom:14px"><div class="row" style="justify-content:space-between"><h3>${esc(p.title)}</h3><span class="chip o">${esc(p.when)}</span></div>
+  <p><b>Proves:</b> ${esc(p.proves)}</p><p><b>Stack:</b> ${esc(p.stack)}</p>
+  <div class="bar" style="margin-top:10px"><i class="g" style="width:${pct}%"></i></div><p class="note">${done.length} of ${p.ms.length} milestones</p>
+  ${p.ms.map((m, i) => `<label class="check${done.includes(i) ? " done" : ""}"><input type="checkbox" data-p="${p.id}" data-i="${i}"${done.includes(i) ? " checked" : ""}><span class="t">${esc(m)}</span></label>`).join("")}</div>`; }).join("");
+ $("projList").querySelectorAll("input").forEach(x => x.addEventListener("change", () => {
+  const set = new Set(st.proj[x.dataset.p] || []); x.checked ? set.add(+x.dataset.i) : set.delete(+x.dataset.i);
+  st.proj[x.dataset.p] = [...set]; save(); drawProj(); }));
+};
+
+/* ---------- Don't forget ---------- */
+const MISS = [
+ ["Resume rewrite", "One page (two at most), every bullet with a number; title it for \"Senior Software Engineer, GenAI / AI Platform\"."],
+ ["LinkedIn headline + About", "\"Senior Backend Engineer → GenAI / LLM systems | RAG, agents, evals\"; turn on Open to Work (recruiters only)."],
+ ["GitHub profile", "Pin the 3 projects; clean READMEs; link the study sites as proof of depth."],
+ ["STAR story bank", "8–10 stories: biggest system, a failure, conflict, ambiguity, mentoring, tight deadline, disagreeing with a manager, trade-off."],
+ ["\"Tell me about yourself\" (90 seconds)", "Backend depth → why AI now → what you built → what you want."],
+ ["Referral list", "20 engineers across target companies; a short, specific message template."],
+ ["Application tracker", "Use the status column above; review every Sunday."],
+ ["One cloud certification or equivalent", "e.g. AWS Solutions Architect Associate; useful for AI Platform and Solutions Architect roles."],
+ ["Python fluency check", "Comfortable with typing, async, Pydantic, pytest, packaging? Fix gaps early."],
+ ["Inference basics", "Watch the 15-hour SLM course selection (KV cache, batching, quantisation, serving)."],
+ ["Compensation research", "Levels.fyi and AmbitionBox per company and level before any recruiter call; never give a number first."],
+ ["Negotiation plan", "Collect offers in the same window; negotiate on total compensation, joining bonus, level, notice-period buyout."],
+ ["Notice period", "Know your exact period and whether early release or buyout is possible; recruiters always ask."],
+ ["Mock interviews", "At least 15 across DSA, system design, AI design and behavioural; record and review."],
+ ["Weekly review (Sunday)", "Update this page, adjust next week, plan referrals."],
+ ["Health", "Sleep 7+ hours, exercise, one lighter day a week. 8–10 hours a day only works if it lasts 12 weeks."]
+];
+const drawMiss = () => {
+ const done = st.miss;
+ $("missList").innerHTML = `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 14px">` + MISS.map((m, i) => `<label class="check${done[i] ? " done" : ""}"><input type="checkbox" data-m="${i}"${done[i] ? " checked" : ""}><span><span class="t"><b>${esc(m[0])}</b></span><span class="s">${esc(m[1])}</span></span></label>`).join("") + `</div>`;
+ $("missList").querySelectorAll("input").forEach(x => x.addEventListener("change", () => { st.miss[x.dataset.m] = x.checked; save(); drawMiss(); }));
+};
+
+/* ---------- 12 weeks ---------- */
+const WK = [
+ ["1", "Resume, LinkedIn, story list; DSA arrays/strings/hashing; HLD basics (scaling, caching, queues); Project 1 base pipeline."],
+ ["2", "DSA two pointers/sliding window/stacks; HLD rate limiter + URL shortener; Project 1 hybrid search + retrieval metrics."],
+ ["3", "DSA trees/BST/heaps; LLD patterns + parking lot; Project 1 error analysis + judge; write 4 STAR stories."],
+ ["4", "DSA graphs (BFS/DFS/topo); HLD feed + notifications; Project 1 CI + deploy + README; start referrals; apply to 2–3 warm-up companies."],
+ ["5", "DSA graphs (Dijkstra, union-find) + intervals; AI design: RAG assistant end to end; Project 2 agent + MCP solver tool."],
+ ["6", "DSA DP 1 (1-D, knapsack); HLD chat + payments; Project 2 step checks + failure matrix; first mock interviews; warm-up loops."],
+ ["7", "DSA DP 2 (grids, strings); LLD concurrency; AI design: agent platform; Project 2 human approval + simulated users."],
+ ["8", "DSA tries/backtracking/greedy; AI design: LLM gateway + serving; Project 2 deploy + README; start Project 3; apply to the 1 Cr list with referrals."],
+ ["9", "Company-tagged DSA for the first big loops; HLD search + design reviews; Project 3 routing, retries, rate limits."],
+ ["10", "Mocks every other day; Project 3 caching + cascade + load test; behavioural polish (Amazon LPs if applicable)."],
+ ["11", "Final rounds: line up loops in the same window; revise AI design from the study sites; compensation research."],
+ ["12", "Offers and negotiation: compare total compensation, level, joining bonus, notice buyout. Decide and celebrate."]
+];
+const drawWeeks = () => { $("weekList").innerHTML = WK.map(w => `<label class="check${st.weeks[w[0]] ? " done" : ""}"><input type="checkbox" data-w="${w[0]}"${st.weeks[w[0]] ? " checked" : ""}><span class="h">Wk ${w[0]}</span><span class="t">${esc(w[1])}</span></label>`).join("");
+ document.querySelectorAll("input[data-w]").forEach(x => x.addEventListener("change", () => { st.weeks[x.dataset.w] = x.checked; save(); drawWeeks(); })); };
+drawWeeks();
+
+$("reset").onclick = () => { if (confirm("Reset all progress on this page?")) { localStorage.removeItem(KEY); location.reload(); } };
+drawToday(); drawCounters(); drawProj(); drawMiss();
+}
+</script>
+</body>
+</html>
