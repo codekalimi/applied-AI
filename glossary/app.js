@@ -41,7 +41,17 @@ const LESSONS = {
   "kp-07": ["keerti-agentic-ai-system-design/07-MCP-and-Skills", "Course 4 · Lesson 07"],
   "kp-08": ["keerti-agentic-ai-system-design/08-Safety-and-Long-Running-Tasks", "Course 4 · Lesson 08"],
   "kp-09": ["keerti-agentic-ai-system-design/09-Production-RAG-Reindexing-Caching-Scaling", "Course 4 · Lesson 09"],
-  "kp-10": ["keerti-agentic-ai-system-design/10-Interview-Questions-and-LLMOps", "Course 4 · Lesson 10"]
+  "kp-10": ["keerti-agentic-ai-system-design/10-Interview-Questions-and-LLMOps", "Course 4 · Lesson 10"],
+  "ev-01": ["ai-evals/01-What-Evals-Are-and-the-Lifecycle", "Course 5 · Lesson 01"],
+  "ev-02": ["ai-evals/02-Error-Analysis", "Course 5 · Lesson 02"],
+  "ev-03": ["ai-evals/03-Collaborative-Evaluation-and-Roles", "Course 5 · Lesson 03"],
+  "ev-04": ["ai-evals/04-Automated-Evaluators", "Course 5 · Lesson 04"],
+  "ev-05": ["ai-evals/05-Aligning-LLM-Judges", "Course 5 · Lesson 05"],
+  "ev-06": ["ai-evals/06-Evaluating-RAG-and-Agents", "Course 5 · Lesson 06"],
+  "ev-07": ["ai-evals/07-Building-Test-Sets", "Course 5 · Lesson 07"],
+  "ev-08": ["ai-evals/08-Continuous-Human-Review", "Course 5 · Lesson 08"],
+  "ev-09": ["ai-evals/09-Production-Monitoring-and-Impact", "Course 5 · Lesson 09"],
+  "ev-10": ["ai-evals/10-Cost-Optimization-and-Interview-Prep", "Course 5 · Lesson 10"]
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<code>$1</code>");

@@ -24,7 +24,7 @@ window.TERMS.push(
  example: "`get_order_status(order_id=\"A1042\")` → \"Out for delivery\".",
  how: "Send tool schemas with the request; execute returned calls after validation; send results back.",
  why: "Gives models live data and the ability to act, under your control.",
- related: ["Tool schema", "ReAct", "MCP", "Tool-calling agent"], deep: ["aam-002", "tool-calling"], in: ["bc-01", "bc-03", "kp-01"]},
+ related: ["Tool schema", "ReAct", "MCP", "Tool-calling agent"], deep: ["aam-002", "tool-calling"], in: ["bc-01", "bc-03", "kp-01", "ev-06"]},
 {t: "Tool schema", aka: "tool description", cat: "agents",
  meaning: "The name, description and typed parameters of a tool: what the model reads to decide when and how to call it.",
  example: "\"get_order_status(order_id: string like A1234): use for any question about a specific order.\"",

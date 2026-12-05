@@ -99,7 +99,7 @@ Two courses combined into one path: AI Evals For Engineers & PMs (Maven) as the 
 
 ## AI Engineering Dictionary
 
-[glossary/index.html](glossary/index.html): 209 terms across 8 categories (LLM basics, prompting, RAG and search, agents, multi-agent, evals and safety, production, frameworks and tools). Each entry has its meaning, where it's used, how it's used, why, alternatives and related terms, and links to the full concept card when there is one. It also has nine comparison tables and a quiz. Lesson glossaries link their terms to the dictionary.
+[glossary/index.html](glossary/index.html): 236 terms across 8 categories (LLM basics, prompting, RAG and search, agents, multi-agent, evals and safety, production, frameworks and tools). Each entry has its meaning, where it's used, how it's used, why, alternatives and related terms, and links to the full concept card when there is one. It also has nine comparison tables and a quiz. Lesson glossaries link their terms to the dictionary.
 
 To add or edit terms, change the matching `glossary/terms-*.js` file, then run `node glossary/build-term-index.js` to regenerate `glossary/term-index.js` (the list lesson pages use to link terms).
 
