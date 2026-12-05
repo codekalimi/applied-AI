@@ -51,7 +51,15 @@ const LESSONS = {
   "ev-07": ["ai-evals/07-Building-Test-Sets", "Course 5 · Lesson 07"],
   "ev-08": ["ai-evals/08-Continuous-Human-Review", "Course 5 · Lesson 08"],
   "ev-09": ["ai-evals/09-Production-Monitoring-and-Impact", "Course 5 · Lesson 09"],
-  "ev-10": ["ai-evals/10-Cost-Optimization-and-Interview-Prep", "Course 5 · Lesson 10"]
+  "ev-10": ["ai-evals/10-Cost-Optimization-and-Interview-Prep", "Course 5 · Lesson 10"],
+  "slm-01": ["slm-engineering/01-Transformers-from-the-Ground-Up", "Course 6 · Lesson 01"],
+  "slm-02": ["slm-engineering/02-Data-Curation-and-Tokenization", "Course 6 · Lesson 02"],
+  "slm-03": ["slm-engineering/03-Pretraining-a-125M-SLM", "Course 6 · Lesson 03"],
+  "slm-04": ["slm-engineering/04-Fine-Tuning-LoRA-and-Sampling", "Course 6 · Lesson 04"],
+  "slm-05": ["slm-engineering/05-RLHF-RLAIF-and-DPO", "Course 6 · Lesson 05"],
+  "slm-06": ["slm-engineering/06-RAG-RAFT-and-Evals", "Course 6 · Lesson 06"],
+  "slm-07": ["slm-engineering/07-Inference-Engineering", "Course 6 · Lesson 07"],
+  "slm-08": ["slm-engineering/08-Cloud-and-Edge-Deployment", "Course 6 · Lesson 08"]
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<code>$1</code>");

@@ -23,7 +23,7 @@ window.TERMS.push(
  how: "Specific (often yes/no) criteria, references, structured scores; calibrate against human labels.",
  why: "Scales evaluation of semantic qualities that code can't check.",
  alt: "Human evaluation (slow, trusted); code checks (exact, narrow).",
- related: ["Rubric", "Human evaluation", "Faithfulness"], deep: ["aam-005", "llm-judge"], in: ["bc-06", "kp-08", "ev-04", "ev-05"]},
+ related: ["Rubric", "Human evaluation", "Faithfulness"], deep: ["aam-005", "llm-judge"], in: ["bc-06", "kp-08", "ev-04", "ev-05", "slm-06"]},
 {t: "Rubric", cat: "evals",
  meaning: "The written criteria a judge (human or LLM) uses to score an output.",
  example: "\"1. Uses the correct policy. 2. Asks for the order ID if missing. 3. No promises of refunds.\"",
