@@ -70,7 +70,10 @@ const COURSES = [
   tags: ["RAG", "Memory", "MCP", "Guardrails", "LLMOps"]},
  {folder: "ai-evals", n: "Course 5", title: "AI Evals", by: "Hamel Husain & Shreya Shankar · Stella Liu & Amy Chen", count: "10 lessons",
   d: "How to prove an AI product works: error analysis on real traces, failure taxonomies, code checks and LLM judges aligned with humans (TPR/TNR, corrected success rates), RAG and agent evals, test-set design and sizing, review interfaces, CI and production monitoring, business impact, and cutting cost with model cascades.",
-  tags: ["Error analysis", "LLM judges", "RAG evals", "Monitoring", "Cost"]}
+  tags: ["Error analysis", "LLM judges", "RAG evals", "Monitoring", "Cost"]},
+ {folder: "slm-engineering", n: "Course 6", title: "SLM Engineering", by: "Dr. Sreedath Panat (Vizuara)", count: "8 lessons",
+  d: "How small language models are built end to end: transformers and tokenisation from scratch, pretraining a 125M model, fine-tuning with LoRA and QLoRA, RLHF and DPO, RAG with RAFT and evals, inference engineering (KV cache, batching, paged attention, speculative decoding) and deployment to cloud and phones.",
+  tags: ["Transformers", "Fine-tuning", "DPO", "Inference", "Edge"]}
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById("courses").innerHTML = COURSES.map(c => `<div class="course"><span class="n">${esc(c.n)} · ${esc(c.by)} · ${esc(c.count)}</span><h2>${esc(c.title)}</h2><p>${esc(c.d)}</p><div>${c.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div><div class="opens"><a class="open" href="${c.folder}/index.html">Open the course →</a><a class="open" href="${c.folder}/concepts.html">Concepts in plain English →</a></div></div>`).join("")

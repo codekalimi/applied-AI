@@ -7,7 +7,7 @@ window.CONCEPTS = [
   punch: "Test loaf first, oven only for baking."},
  why: {paras: ["Phases make failures cheap: data phases run on CPU and can be tested on a slice; only training needs GPUs. Each phase's output (clean text, tokenizer, shards) can be checked and sometimes reused."]},
  steps: ["Smoke-test on a slice.", "Stream and clean data.", "Deduplicate.", "Train a tokenizer; tokenise into train/val shards.", "Train on GPUs; publish weights + tokenizer; host a demo."],
- uses: [{t: "Course run", rows: [["Data", "~2.2B legal tokens + FineWeb-Edu sample"], ["Training", "8×H100, ~15 min per run"]]}],
+ uses: [{t: "Course run", rows: [["Data", "~2.19B tokens: case law, SEC, FineWeb-Edu"], ["Training", "8×H100, ~15 min per run"]]}],
  tools: "Modal, Hugging Face, a coding agent, tmux.",
  helps: ["Cheap failures, reusable artefacts"],
  hurts: ["Skipping the smoke test"],

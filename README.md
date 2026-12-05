@@ -13,6 +13,7 @@ ai-agents-bootcamp/        Course 2 (index.html, 01…10)
 end-to-end-ai-engineering/ Course 3 (index.html, 00…06, _shared/ page engines)
 keerti-agentic-ai-system-design/ Course 4 (index.html, 01…10, _shared/ page engines)
 ai-evals/                  Course 5 (index.html, 01…10, _shared/ page engines)
+slm-engineering/           Course 6 (index.html, 01…08, _shared/ page engines)
 shared/                    concept-card styles, renderer and illustrations.js (analogy pictures) used by every concepts.html
 glossary/                  AI Engineering Dictionary: every term across courses (terms-*.js data, compare.js tables)
 ```
@@ -96,6 +97,21 @@ Two courses combined into one path: AI Evals For Engineers & PMs (Maven) as the 
 | 08 Continuous Human Review Systems | [Lesson notes](ai-evals/08-Continuous-Human-Review/index.html) · [How I'd teach it](ai-evals/08-Continuous-Human-Review/instructor.html) · [Concepts in plain English](ai-evals/08-Continuous-Human-Review/concepts.html) |
 | 09 Production: Monitoring, Pilots and Business Impact | [Lesson notes](ai-evals/09-Production-Monitoring-and-Impact/index.html) · [How I'd teach it](ai-evals/09-Production-Monitoring-and-Impact/instructor.html) · [Concepts in plain English](ai-evals/09-Production-Monitoring-and-Impact/concepts.html) |
 | 10 Cost Optimisation and Interview Prep | [Lesson notes](ai-evals/10-Cost-Optimization-and-Interview-Prep/index.html) · [How I'd teach it](ai-evals/10-Cost-Optimization-and-Interview-Prep/instructor.html) · [Concepts in plain English](ai-evals/10-Cost-Optimization-and-Interview-Prep/concepts.html) |
+
+## Course 6 · SLM Engineering (Dr. Sreedath Panat, Vizuara)
+
+Course index: [slm-engineering/index.html](slm-engineering/index.html) · All concepts in one page: [slm-engineering/concepts.html](slm-engineering/concepts.html)
+
+| Lesson | Pages |
+|---|---|
+| 01 Transformers from the Ground Up | [Lesson notes](slm-engineering/01-Transformers-from-the-Ground-Up/index.html) · [How I'd teach it](slm-engineering/01-Transformers-from-the-Ground-Up/instructor.html) · [Concepts in plain English](slm-engineering/01-Transformers-from-the-Ground-Up/concepts.html) |
+| 02 Data Curation and Tokenization | [Lesson notes](slm-engineering/02-Data-Curation-and-Tokenization/index.html) · [How I'd teach it](slm-engineering/02-Data-Curation-and-Tokenization/instructor.html) · [Concepts in plain English](slm-engineering/02-Data-Curation-and-Tokenization/concepts.html) |
+| 03 Pretraining a 125M-Parameter SLM | [Lesson notes](slm-engineering/03-Pretraining-a-125M-SLM/index.html) · [How I'd teach it](slm-engineering/03-Pretraining-a-125M-SLM/instructor.html) · [Concepts in plain English](slm-engineering/03-Pretraining-a-125M-SLM/concepts.html) |
+| 04 Fine-Tuning, LoRA and Sampling | [Lesson notes](slm-engineering/04-Fine-Tuning-LoRA-and-Sampling/index.html) · [How I'd teach it](slm-engineering/04-Fine-Tuning-LoRA-and-Sampling/instructor.html) · [Concepts in plain English](slm-engineering/04-Fine-Tuning-LoRA-and-Sampling/concepts.html) |
+| 05 RLHF, RLAIF and DPO | [Lesson notes](slm-engineering/05-RLHF-RLAIF-and-DPO/index.html) · [How I'd teach it](slm-engineering/05-RLHF-RLAIF-and-DPO/instructor.html) · [Concepts in plain English](slm-engineering/05-RLHF-RLAIF-and-DPO/concepts.html) |
+| 06 RAG, RAFT and Evals | [Lesson notes](slm-engineering/06-RAG-RAFT-and-Evals/index.html) · [How I'd teach it](slm-engineering/06-RAG-RAFT-and-Evals/instructor.html) · [Concepts in plain English](slm-engineering/06-RAG-RAFT-and-Evals/concepts.html) |
+| 07 Inference Engineering | [Lesson notes](slm-engineering/07-Inference-Engineering/index.html) · [How I'd teach it](slm-engineering/07-Inference-Engineering/instructor.html) · [Concepts in plain English](slm-engineering/07-Inference-Engineering/concepts.html) |
+| 08 Cloud and Edge Deployment | [Lesson notes](slm-engineering/08-Cloud-and-Edge-Deployment/index.html) · [How I'd teach it](slm-engineering/08-Cloud-and-Edge-Deployment/instructor.html) · [Concepts in plain English](slm-engineering/08-Cloud-and-Edge-Deployment/concepts.html) |
 
 ## AI Engineering Dictionary
 

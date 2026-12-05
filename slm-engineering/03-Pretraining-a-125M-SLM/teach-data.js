@@ -7,7 +7,7 @@ nextLabel: "Next phase →",
 chips: [["RAW", "Raw text"], ["CLEAN", "Clean + dedup"], ["TOK", "Tokenizer"], ["SHARD", "Token shards"], ["ARCH", "Architecture"], ["TRAIN", "GPU training"], ["PUB", "Publish + host"], ["FT", "Fine-tune next"]],
 ladder: [
  {name: "Raw text", add: ["RAW"], q: 5, c: 2, complaint: "Billions of tokens of filings and case law. Messy and repetitive.", why: "Unprocessed.", fix: "Stream the datasets.", cost: "Storage.", measure: "Token count."},
- {name: "Clean + dedup", add: ["CLEAN"], q: 15, c: 6, complaint: "Clean, unique text. Still just characters.", why: "Model needs tokens.", fix: "Text cleaning; remove repeated documents and boilerplate.", cost: "CPU time.", measure: "Unique tokens (~2.2B)."},
+ {name: "Clean + dedup", add: ["CLEAN"], q: 15, c: 6, complaint: "Clean, unique text. Still just characters.", why: "Model needs tokens.", fix: "Text cleaning; remove repeated documents and boilerplate.", cost: "CPU time.", measure: "Clean tokens (~2.19B)."},
  {name: "Tokenizer", add: ["TOK"], q: 25, c: 8, complaint: "BPE vocabulary of 16,384 tokens with domain words like 'plaintiff'.", why: "Text not yet converted.", fix: "Train BPE on the cleaned corpus.", cost: "CPU.", measure: "Tokens per word."},
  {name: "Token shards", add: ["SHARD"], q: 35, c: 12, complaint: "Train/val shards ready.", why: "No model yet.", fix: "Tokenise to binary shards; 99/1 split.", cost: "CPU.", measure: "Shard sizes."},
  {name: "Architecture", add: ["ARCH"], q: 45, c: 14, complaint: "125M Llama-like decoder defined.", why: "Untrained.", fix: "768 dims, 12 layers/heads, RMSNorm, RoPE, SwiGLU.", cost: "Design time.", measure: "Parameter count."},
