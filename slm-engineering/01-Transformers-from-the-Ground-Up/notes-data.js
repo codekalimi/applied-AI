@@ -5,7 +5,7 @@ hero: {
  h1: "A transformer turns each token into a vector, lets every token look back at earlier ones to gather context (attention), processes the result, and repeats this a dozen times before guessing the next token.",
  lead: "Session 1 sets up the course (why small models, realistic numbers, the coding-agent workflow) and then walks the <b>journey of a single token</b> through a GPT-style decoder: <b>token embedding + position</b>, <b>self-attention</b> with queries, keys and values, the <b>√d scaling</b>, the <b>causal mask</b> that stops tokens peeking at the future, <b>multi-head attention</b> (768 dims split into 12 heads of 64, concatenated and mixed), the <b>feed-forward</b> block and normalisation, and the final projection to the vocabulary. The lecture series adds the history (RNNs → Bahdanau attention → self-attention) and <b>RoPE</b>, which encodes position by rotating queries and keys.",
  three: "Each token becomes an embedding plus position information. In every block, attention computes how relevant each earlier token is (query · key, scaled by √d, masked so it can't see the future, softmaxed into weights) and takes a weighted sum of their values; several heads do this in parallel on slices of the vector. An MLP then processes each token, and after many blocks a projection scores every vocabulary token as the next one.",
- stations: [["why", "Why small models", "Cost, speed, on-device"], ["numbers", "Numbers to know", "Tokens, pages, bits"], ["history", "From RNNs to attention", "Why transformers won"], ["journey", "Journey of a token", "Embed → blocks → logits", 1], ["attention", "Self-attention: Q, K, V", "Who should I look at?", 1], ["mask", "Scaling and causal mask", "√d and no peeking", 1], ["mha", "Multi-head attention", "12 views in parallel"], ["rope", "Position and RoPE", "Rotate to encode order"], ["agents", "Research with coding agents", "The new workflow"]]
+ stations: [["why", "Why small models", "Cost, speed, on-device"], ["numbers", "Numbers to know", "Tokens, pages, bits"], ["history", "From RNNs to attention", "Why transformers won"], ["journey", "Journey of a token", "Embed → blocks → logits", 1], ["attention", "Self-attention: Q, K, V", "Who should I look at?", 1], ["mask", "Scaling and causal mask", "√d and no peeking", 1], ["mha", "Multi-head attention", "12 views in parallel"], ["rope", "Position and RoPE", "Rotate to encode order"], ["gpt3", "Counting GPT-3", "175B by hand"], ["agents", "Research with coding agents", "The new workflow"]]
 },
 sections: [
 {id: "why", nav: "Why SLMs", part: "Why small language models?", h2: "Cheap, fast, private, and good enough for narrow jobs, if you're realistic about what they can know",
@@ -67,7 +67,21 @@ context = weights @ V</div>
  <ul class="clean"><li><b>Sinusoidal / learned position embeddings</b> (original transformer, GPT-2): add a position vector to each token's embedding.</li><li><b>RoPE</b> (Llama-style models, the course's SLM): don't add anything; instead <b>rotate</b> each query and key vector by an angle that depends on its position. Magnitude stays the same, only direction changes.</li><li>Because both query and key are rotated, their dot product depends on the <b>difference</b> in positions: attention naturally captures relative distance.</li><li>Applied only to queries and keys, not values.</li></ul>
  </div><div>
  <div class="analogy"><h4>Analogy: clock hands</h4><p>Each word's meaning is a clock hand. Its position turns the hand by a set amount. Two words' relationship depends on the angle between their hands, which depends on how far apart they are, not on where in the sentence they sit.</p></div>
+ <div class="card"><h4>The maths in one line</h4><p>Split Q and K into pairs of dimensions. Pair i at position m is rotated by angle <b>m · θ<sub>i</sub></b>, with <b>θ<sub>i</sub> = 1 / 10000<sup>2i/d</sup></b> (early pairs spin fast, later pairs slowly). Rotation keeps each pair's length (a² + b² unchanged); the product of the rotations for positions m and n depends only on <b>m − n</b>.</p></div>
  <div class="card"><h4>Long-range links still work</h4><p>"Students" and "smiling" can be far apart and still attend strongly: attention scores come from learned meaning, with position mixed in, not from adjacency.</p></div>
+ </div></div>`},
+{id: "gpt3", nav: "GPT-3 count", part: "Lecture: hand-counting GPT-3's 175B parameters", h2: "96 blocks of about 1.8 billion parameters each, plus a 617M embedding table",
+ html: `<div class="two"><div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Part</th><th>Calculation</th><th>Parameters</th></tr></thead><tbody>
+ <tr><td data-l="Part"><b>Token embeddings</b></td><td data-l="Calc">50,257 × 12,288</td><td data-l="Params">≈ 617M</td></tr>
+ <tr><td data-l="Part"><b>Attention per block</b></td><td data-l="Calc">96 heads × 128 dims; Q, K, V, output ≈ 4 × 12,288²</td><td data-l="Params">≈ 0.6B</td></tr>
+ <tr><td data-l="Part"><b>MLP per block</b></td><td data-l="Calc">12,288 → 49,152 → 12,288 ≈ 8 × 12,288²</td><td data-l="Params">≈ 1.21B</td></tr>
+ <tr><td data-l="Part"><b>LayerNorms, biases</b></td><td data-l="Calc">scale + shift per dimension</td><td data-l="Params">negligible</td></tr>
+ <tr><td data-l="Part"><b>96 blocks</b></td><td data-l="Calc">96 × ≈ 1.81B</td><td data-l="Params">≈ 174B</td></tr>
+ </tbody></table></div>
+ </div><div>
+ <div class="card"><h4>The output projection is shared</h4><p>A separate 12,288 → 50,257 output layer would add another ~617M. GPT-3 reuses (ties) the embedding matrix instead.</p></div>
+ <div class="card good"><h4>Rule of thumb</h4><p>Parameters ≈ 12 × d² × layers (+ embeddings). It reproduces GPT-3's 175B and GPT-2 small's ~124M.</p></div>
  </div></div>`},
 {id: "agents", nav: "Coding agents", part: "Talk: research in the age of coding agents", h2: "The work shifts from writing code to forming hypotheses, designing experiments and checking results",
  html: `<div class="two"><div>
