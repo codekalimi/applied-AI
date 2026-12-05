@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>End-to-End AI Engineering Bootcamp: Study Guides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, a course shelf
+   IDEA a course syllabus card: seven sprints in order, done ones clickable
+   PICTURE the lecture list itself, as numbered tiles
+   COLOUR sky #4fb3e8 band, white, ink #10223a, orange #ff7a1a for "ready"; night #0b1726
+   TYPE Outfit 600 + Inter
+   LAYOUT title band, then a grid of lecture tiles; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef6);--soft:light-dark(#4a5b70,#a9b8c8);--line:light-dark(#cfe0ee,#24405f);--panel:light-dark(#f7fafc,#0f1e33);--sky:light-dark(#4fb3e8,#123a5c);--skyink:light-dark(#0a2238,#e9f5fd);--orange:#ff7a1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--sky);color:var(--skyink)}
+header a{color:inherit;font-weight:600}
+h1,h2{font-family:Outfit,Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5vw,52px);max-width:18ch}
+header p{max-width:64ch;font-size:18px;margin:14px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.lesson{display:block;text-decoration:none;color:inherit;border:1.5px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--panel)}
+.lesson .n{font:600 15px Outfit,Inter,sans-serif;color:var(--soft)}
+.lesson h2{font-size:22px;margin:4px 0 8px}
+.lesson p{margin:0 0 10px;color:var(--soft);font-size:15px}
+.lesson.ready{border-color:var(--orange);background:var(--bg)}
+.lesson a{color:var(--ink);font-weight:600}
+.lesson a:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.status{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:light-dark(#e8eef4,#1a2c44);color:var(--soft)}
+.ready .status{background:light-dark(#ffe9d8,#3a2210);color:light-dark(#b34d00,#ffa463)}
+.links{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}
+footer{color:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <p style="margin:0 0 10px;display:flex;flex-wrap:wrap;gap:4px 20px"><a href="../index.html">← All courses</a><a href="concepts.html">All concepts in plain English →</a></p>
+ <h1>End-to-End AI Engineering Bootcamp study guides</h1>
+ <p>Visual, plain-English notes for each sprint of the End-to-End AI Engineering Bootcamp (Aurimas Griciūnas, SwirlAI, cohort 4). One product is built the whole way through: an AI shopping assistant over Amazon electronics data, from a naive RAG prototype to hybrid retrieval, LangGraph agents, MCP, multi-agent systems with A2A, and a containerised deployment with CI/CD. Each sprint has notes that follow the sprint, a "how I\'d teach it" page for interviews, and "concepts in plain English" with an everyday analogy and picture for each key idea.</p>
+</div></header>
+
+<main class="band"><div class="wrap">
+ <div class="grid" id="lessons"></div>
+</div></main>
+
+<footer class="band" style="padding-top:0"><div class="wrap">Each sprint page is built from the sprint's written lessons, the course repository and the sprint review recording. Videos and course files stay local and are not part of this repo.</div></footer>
+
+<script>
+{
+const L = [
+ {n:'00', t:'Problem Framing and RAG Foundations', d:'The AI product lifecycle and evaluation-driven development, the tooling and its hierarchy of needs, LLM sampling and latency basics, what RAG is, embeddings and vector indexes (HNSW), the Amazon dataset, a naive RAG pipeline in Qdrant behind FastAPI + Streamlit, LangSmith tracing, and RAGAS evals on a synthetic dataset.', dir:'00-Problem-Framing-and-RAG-Foundations'},
+ {n:'01', t:'Retrieval Quality and Context Engineering', d:'Ingestion pipelines, structured outputs with Pydantic and Instructor, chunking and contextual embeddings, context engineering and prompt management, hybrid retrieval and re-ranking.'},
+ {n:'02', t:'Agents and Agentic Systems', d:'Agent architecture and decision loops, tool use, agentic design patterns, memory, reflection and agent evaluation, built with LangGraph: query rewriting, routing and tool calling.'},
+ {n:'03', t:'Agentic RAG, Human in the Loop and MCP', d:'Integrating agents with RAG, human feedback and fault tolerance, human-in-the-loop interrupts, and the Model Context Protocol with MCP servers for items and reviews.'},
+ {n:'04', t:'Multi-Agent Systems and A2A', d:'When to use multiple agents, planning, delegation and routing between agents, synchronisation and shared memory, and agent-to-agent communication with A2A.'},
+ {n:'05', t:'Deployment, Cost, Security and CI/CD', d:'Deployment architecture patterns, managing latency and cost, securing AI systems, containerising the capstone and CI/CD pipelines, monitoring and performance tuning.'},
+ {n:'06', t:'Real-World Agentic AI Case Studies', d:'Case studies of production agentic systems and the lessons that carry across them.'}
+];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('lessons').innerHTML = L.map(l => l.dir
+ ? `<div class="lesson ready"><span class="n">Sprint ${l.n}</span><h2>${esc(l.t)}</h2><p>${esc(l.d)}</p><div class="links"><a href="${l.dir}/index.html">Lesson notes →</a><a href="${l.dir}/instructor.html">How I'd teach it →</a><a href="${l.dir}/concepts.html">Concepts in plain English →</a></div><p style="margin:10px 0 0"><span class="status">Ready</span></p></div>`
+ : `<div class="lesson"><span class="n">Sprint ${l.n}</span><h2>${esc(l.t)}</h2><p>${esc(l.d)}</p><span class="status">Coming soon</span></div>`).join('');
+}
+</script>
+</body>
+</html>
