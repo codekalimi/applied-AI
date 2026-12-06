@@ -69,7 +69,19 @@ const LESSONS = {
   "gap-07": ["ai-skills-gap/07-Enterprise-AI-Platform-and-Governance", "Course 7 · Lesson 07"],
   "gap-08": ["ai-skills-gap/08-GPU-Fundamentals", "Course 7 · Lesson 08"],
   "gap-09": ["ai-skills-gap/09-Distributed-Training", "Course 7 · Lesson 09"],
-  "gap-10": ["ai-skills-gap/10-Serving-at-Scale-on-Kubernetes", "Course 7 · Lesson 10"]
+  "gap-10": ["ai-skills-gap/10-Serving-at-Scale-on-Kubernetes", "Course 7 · Lesson 10"],
+  "lfs-01": ["llm-from-scratch/01-Foundations-and-the-Build-Plan", "Course 8 · Lesson 01"],
+  "lfs-02": ["llm-from-scratch/02-Tokenization-and-BPE", "Course 8 · Lesson 02"],
+  "lfs-03": ["llm-from-scratch/03-Embeddings-and-Positional-Encoding", "Course 8 · Lesson 03"],
+  "lfs-04": ["llm-from-scratch/04-Attention-Intuition-and-Dot-Products", "Course 8 · Lesson 04"],
+  "lfs-05": ["llm-from-scratch/05-Queries-Keys-Values-and-Softmax", "Course 8 · Lesson 05"],
+  "lfs-06": ["llm-from-scratch/06-Causal-and-Multi-Head-Attention", "Course 8 · Lesson 06"],
+  "lfs-07": ["llm-from-scratch/07-Transformer-Block-and-GPT-Model", "Course 8 · Lesson 07"],
+  "lfs-08": ["llm-from-scratch/08-Training-Loss-and-Backpropagation", "Course 8 · Lesson 08"],
+  "lfs-09": ["llm-from-scratch/09-Text-Generation-and-Decoding", "Course 8 · Lesson 09"],
+  "lfs-10": ["llm-from-scratch/10-Fine-Tuning-for-Classification", "Course 8 · Lesson 10"],
+  "lfs-11": ["llm-from-scratch/11-Instruction-Fine-Tuning-and-Evaluation", "Course 8 · Lesson 11"],
+  "lfs-12": ["llm-from-scratch/12-BERT-Masked-LM-and-Modern-Architectures", "Course 8 · Lesson 12"]
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<code>$1</code>");

@@ -218,7 +218,7 @@ window.TERMS.push(
  example: "A model with 32 query heads but only 8 KV heads uses a quarter of the KV memory.",
  how: "Configure fewer KV heads than query heads; each group of query heads attends to one shared K,V.",
  why: "KV cache memory limits context length and concurrency.",
- related: ["KV cache","Multi-head attention","Paged attention"], deep: ["slm-07","kv-cache-gqa"]},
+ related: ["KV cache","Multi-head attention","Paged attention"], deep: ["slm-07","kv-cache-gqa"], in: ["lfs-12"]},
 {t: "GGUF", keys: ["gguf format","llama.cpp","llamacpp","on-device llm","pocketpal"], cat: "prod",
  meaning: "The model file format used by llama.cpp, usually holding quantised weights, for running models on CPUs, laptops and phones.",
  example: "A 125M SLM converted to a 4-bit GGUF and run offline in PocketPal at 10–58 tokens/s.",

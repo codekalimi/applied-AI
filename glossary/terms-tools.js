@@ -94,7 +94,7 @@ window.TERMS.push(
  example: "`ollama run llama3` on a laptop for private experiments.",
  how: "Install, pull a model, call the local API.",
  why: "Free, private, offline experimentation.",
- related: ["Open-weight model", "Hugging Face"]},
+ related: ["Open-weight model", "Hugging Face"], in: ["lfs-11"]},
 {t: "LiteLLM", cat: "tools",
  meaning: "A library and proxy that gives one OpenAI-style interface to 100+ LLM providers, with retries, fallbacks and budgets.",
  example: "Swapping OpenAI for another provider in a smolagents app without code changes.",

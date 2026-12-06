@@ -55,7 +55,18 @@ footer{color:var(--soft);font-size:14px}
 <script>
 {
 const L = [
-@@L@@
+ {n:'01', t:'Foundations and the Build Plan', r:'Maths + Code', d:'The whole text-to-next-token pipeline, how the two courses fit, Python setup with uv, the SageMaker experiment notebook, and the tensor and matrix-shape prerequisites.', dir:'01-Foundations-and-the-Build-Plan'},
+ {n:'02', t:'Tokenization and BPE', r:'Maths + Code', d:'Label encoding, regex tokenizing, vocabularies, special tokens, byte pair encoding with tiktoken, WordPiece for DistilBERT, and BERT inputs: [CLS], [SEP], padding and attention masks.', dir:'02-Tokenization-and-BPE'},
+ {n:'03', t:'Embeddings and Positional Encoding', r:'Maths + Code', d:'Sliding-window training pairs, nn.Embedding, what embeddings mean, BERT vs DistilBERT, and sine/cosine positional encoding by hand vs GPT-2\'s learned positions.', dir:'03-Embeddings-and-Positional-Encoding'},
+ {n:'04', t:'Attention Intuition and Dot Products', r:'Maths + Code', d:'Why attention, queries/keys/values as roles, dot products as alignment, the river example\'s raw scores, and self-attention without weights in loops and matrix form.', dir:'04-Attention-Intuition-and-Dot-Products'},
+ {n:'05', t:'Queries, Keys, Values and Softmax', r:'Maths + Code', d:'The full river calculation (keys, query, softmax, values, output), why we divide by √d_k, trainable weights, and the SelfAttention_v1/v2 classes.', dir:'05-Queries-Keys-Values-and-Softmax'},
+ {n:'06', t:'Causal and Multi-Head Attention', r:'Maths + Code', d:'Causal masks two ways, attention dropout, register_buffer, stacked heads, efficient multi-head attention with view/transpose, and 12 heads × 6 layers in DistilBERT.', dir:'06-Causal-and-Multi-Head-Attention'},
+ {n:'07', t:'Transformer Block and GPT Model', r:'Code', d:'Config dict, LayerNorm, GELU and the 4× feed-forward, shortcut connections, the pre-norm block, GPTModel (163M / 124M with weight tying) and greedy generation.', dir:'07-Transformer-Block-and-GPT-Model'},
+ {n:'08', t:'Training: Loss and Backpropagation', r:'Maths + Code', d:'Cross-entropy and perplexity, train/validation split, backprop and AdamW, the training loop on The Verdict, overfitting, and the stages from pre-training to an assistant.', dir:'08-Training-Loss-and-Backpropagation'},
+ {n:'09', t:'Text Generation and Decoding', r:'Maths + Code', d:'Greedy vs sampling, temperature, top-k and top-p, a generate() with EOS, saving checkpoints, and loading OpenAI\'s GPT-2 weights into the from-scratch model.', dir:'09-Text-Generation-and-Decoding'},
+ {n:'10', t:'Fine-Tuning for Classification', r:'Code', d:'Balancing and splitting SMS spam data, padding, a new 2-class head, freezing layers, reading the last token, training to ~97%, and precision, recall and F1.', dir:'10-Fine-Tuning-for-Classification'},
+ {n:'11', t:'Instruction Fine-Tuning and Evaluation', r:'Code', d:'Alpaca prompt format, a custom collate function with −100 masking, fine-tuning GPT-2 medium, extracting responses and scoring them with a local LLM judge.', dir:'11-Instruction-Fine-Tuning-and-Evaluation'},
+ {n:'12', t:'BERT, Masked LM and Modern Architectures', r:'Maths', d:'Masked language modelling, MLM vs causal LM, RoPE, context windows, O(n²) attention, the KV cache, MQA/GQA, mixture of experts and number formats, plus a course recap.', dir:'12-BERT-Masked-LM-and-Modern-Architectures'}
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('lessons').innerHTML = L.map(l => `<div class="lesson ready"><span class="n">Lesson ${l.n} · ${esc(l.r)}</span><h2>${esc(l.t)}</h2><p>${esc(l.d)}</p><div class="links"><a href="${l.dir}/index.html">Lesson notes →</a><a href="${l.dir}/instructor.html">How I'd teach it →</a><a href="${l.dir}/concepts.html">Concepts in plain English →</a></div><p style="margin:10px 0 0"><span class="status">Ready</span></p></div>`).join('');

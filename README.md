@@ -15,6 +15,7 @@ keerti-agentic-ai-system-design/ Course 4 (index.html, 01…10, _shared/ page en
 ai-evals/                  Course 5 (index.html, 01…10, _shared/ page engines)
 slm-engineering/           Course 6 (index.html, 01…08, _shared/ page engines)
 ai-skills-gap/             Course 7 (index.html, 01…10, _shared/ page engines)
+llm-from-scratch/          Course 8 (index.html, 01…12, _shared/ page engines)
 shared/                    concept-card styles, renderer and illustrations.js (analogy pictures) used by every concepts.html
 glossary/                  AI Engineering Dictionary: every term across courses (terms-*.js data, compare.js tables)
 ```
@@ -133,9 +134,30 @@ Course index: [ai-skills-gap/index.html](ai-skills-gap/index.html) · All concep
 | 09 Distributed Training | [Lesson notes](ai-skills-gap/09-Distributed-Training/index.html) · [How I'd teach it](ai-skills-gap/09-Distributed-Training/instructor.html) · [Concepts in plain English](ai-skills-gap/09-Distributed-Training/concepts.html) |
 | 10 Serving at Scale on Kubernetes | [Lesson notes](ai-skills-gap/10-Serving-at-Scale-on-Kubernetes/index.html) · [How I'd teach it](ai-skills-gap/10-Serving-at-Scale-on-Kubernetes/instructor.html) · [Concepts in plain English](ai-skills-gap/10-Serving-at-Scale-on-Kubernetes/concepts.html) |
 
+## Course 8 · LLMs from Scratch: Maths + Code
+
+Combines "LLM & Transformer Mathematics: AI Explained Step by Step" (hand calculations with BERT/DistilBERT examples) and "Master and Build Large Language Models" (coding GPT-2 in PyTorch, following Sebastian Raschka's *Build a Large Language Model (From Scratch)*). Each lesson puts the maths and the code for one idea side by side and notes where a lecture slips.
+
+Course index: [llm-from-scratch/index.html](llm-from-scratch/index.html) · All concepts in one page: [llm-from-scratch/concepts.html](llm-from-scratch/concepts.html)
+
+| Lesson | Pages |
+|---|---|
+| 01 Foundations and the Build Plan | [Lesson notes](llm-from-scratch/01-Foundations-and-the-Build-Plan/index.html) · [How I'd teach it](llm-from-scratch/01-Foundations-and-the-Build-Plan/instructor.html) · [Concepts in plain English](llm-from-scratch/01-Foundations-and-the-Build-Plan/concepts.html) |
+| 02 Tokenization and BPE | [Lesson notes](llm-from-scratch/02-Tokenization-and-BPE/index.html) · [How I'd teach it](llm-from-scratch/02-Tokenization-and-BPE/instructor.html) · [Concepts in plain English](llm-from-scratch/02-Tokenization-and-BPE/concepts.html) |
+| 03 Embeddings and Positional Encoding | [Lesson notes](llm-from-scratch/03-Embeddings-and-Positional-Encoding/index.html) · [How I'd teach it](llm-from-scratch/03-Embeddings-and-Positional-Encoding/instructor.html) · [Concepts in plain English](llm-from-scratch/03-Embeddings-and-Positional-Encoding/concepts.html) |
+| 04 Attention Intuition and Dot Products | [Lesson notes](llm-from-scratch/04-Attention-Intuition-and-Dot-Products/index.html) · [How I'd teach it](llm-from-scratch/04-Attention-Intuition-and-Dot-Products/instructor.html) · [Concepts in plain English](llm-from-scratch/04-Attention-Intuition-and-Dot-Products/concepts.html) |
+| 05 Queries, Keys, Values and Softmax | [Lesson notes](llm-from-scratch/05-Queries-Keys-Values-and-Softmax/index.html) · [How I'd teach it](llm-from-scratch/05-Queries-Keys-Values-and-Softmax/instructor.html) · [Concepts in plain English](llm-from-scratch/05-Queries-Keys-Values-and-Softmax/concepts.html) |
+| 06 Causal and Multi-Head Attention | [Lesson notes](llm-from-scratch/06-Causal-and-Multi-Head-Attention/index.html) · [How I'd teach it](llm-from-scratch/06-Causal-and-Multi-Head-Attention/instructor.html) · [Concepts in plain English](llm-from-scratch/06-Causal-and-Multi-Head-Attention/concepts.html) |
+| 07 Transformer Block and GPT Model | [Lesson notes](llm-from-scratch/07-Transformer-Block-and-GPT-Model/index.html) · [How I'd teach it](llm-from-scratch/07-Transformer-Block-and-GPT-Model/instructor.html) · [Concepts in plain English](llm-from-scratch/07-Transformer-Block-and-GPT-Model/concepts.html) |
+| 08 Training: Loss and Backpropagation | [Lesson notes](llm-from-scratch/08-Training-Loss-and-Backpropagation/index.html) · [How I'd teach it](llm-from-scratch/08-Training-Loss-and-Backpropagation/instructor.html) · [Concepts in plain English](llm-from-scratch/08-Training-Loss-and-Backpropagation/concepts.html) |
+| 09 Text Generation and Decoding | [Lesson notes](llm-from-scratch/09-Text-Generation-and-Decoding/index.html) · [How I'd teach it](llm-from-scratch/09-Text-Generation-and-Decoding/instructor.html) · [Concepts in plain English](llm-from-scratch/09-Text-Generation-and-Decoding/concepts.html) |
+| 10 Fine-Tuning for Classification | [Lesson notes](llm-from-scratch/10-Fine-Tuning-for-Classification/index.html) · [How I'd teach it](llm-from-scratch/10-Fine-Tuning-for-Classification/instructor.html) · [Concepts in plain English](llm-from-scratch/10-Fine-Tuning-for-Classification/concepts.html) |
+| 11 Instruction Fine-Tuning and Evaluation | [Lesson notes](llm-from-scratch/11-Instruction-Fine-Tuning-and-Evaluation/index.html) · [How I'd teach it](llm-from-scratch/11-Instruction-Fine-Tuning-and-Evaluation/instructor.html) · [Concepts in plain English](llm-from-scratch/11-Instruction-Fine-Tuning-and-Evaluation/concepts.html) |
+| 12 BERT, Masked LM and Modern Architectures | [Lesson notes](llm-from-scratch/12-BERT-Masked-LM-and-Modern-Architectures/index.html) · [How I'd teach it](llm-from-scratch/12-BERT-Masked-LM-and-Modern-Architectures/instructor.html) · [Concepts in plain English](llm-from-scratch/12-BERT-Masked-LM-and-Modern-Architectures/concepts.html) |
+
 ## AI Engineering Dictionary
 
-[glossary/index.html](glossary/index.html): 296 terms across 8 categories (LLM basics, prompting, RAG and search, agents, multi-agent, evals and safety, production, frameworks and tools). Each entry has its meaning, where it's used, how it's used, why, alternatives and related terms, and links to the full concept card when there is one. It also has nine comparison tables and a quiz. Lesson glossaries link their terms to the dictionary.
+[glossary/index.html](glossary/index.html): 321 terms across 8 categories (LLM basics, prompting, RAG and search, agents, multi-agent, evals and safety, production, frameworks and tools). Each entry has its meaning, where it's used, how it's used, why, alternatives and related terms, and links to the full concept card when there is one. It also has nine comparison tables and a quiz. Lesson glossaries link their terms to the dictionary.
 
 To add or edit terms, change the matching `glossary/terms-*.js` file, then run `node glossary/build-term-index.js` to regenerate `glossary/term-index.js` (the list lesson pages use to link terms).
 
