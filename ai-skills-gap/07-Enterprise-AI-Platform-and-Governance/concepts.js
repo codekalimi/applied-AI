@@ -137,7 +137,7 @@ const P = {
   key: [["Circles", "the eight steps in order"]],
   draw: I => [
    ...["reqs", "scale", "arch", "data", "models", "evals", "safety", "ops+₹"].map((t, i) => { const x = i < 4 ? 75 + i * 150 : 75 + (7 - i) * 150, y = i < 4 ? 90 : 210; return [`<circle cx="${x}" cy="${y}" r="34" class="${i === 5 ? "f-orange" : "f-sky"}"/>`, I.text(x, y + 5, t, {size: 13, weight: 600})]; }),
-   I.arrow(525, 128, 525, 172, {curve: 0})
+   I.arrow(525, 128, 525, 172)
   ]}
 };
 window.CONCEPTS.forEach(c => { if (P[c.id]) c.picture = P[c.id]; });
