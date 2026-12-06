@@ -14,6 +14,7 @@ end-to-end-ai-engineering/ Course 3 (index.html, 00…06, _shared/ page engines)
 keerti-agentic-ai-system-design/ Course 4 (index.html, 01…10, _shared/ page engines)
 ai-evals/                  Course 5 (index.html, 01…10, _shared/ page engines)
 slm-engineering/           Course 6 (index.html, 01…08, _shared/ page engines)
+ai-skills-gap/             Course 7 (index.html, 01…10, _shared/ page engines)
 shared/                    concept-card styles, renderer and illustrations.js (analogy pictures) used by every concepts.html
 glossary/                  AI Engineering Dictionary: every term across courses (terms-*.js data, compare.js tables)
 ```
@@ -113,9 +114,28 @@ Course index: [slm-engineering/index.html](slm-engineering/index.html) · All co
 | 07 Inference Engineering | [Lesson notes](slm-engineering/07-Inference-Engineering/index.html) · [How I'd teach it](slm-engineering/07-Inference-Engineering/instructor.html) · [Concepts in plain English](slm-engineering/07-Inference-Engineering/concepts.html) |
 | 08 Cloud and Edge Deployment | [Lesson notes](slm-engineering/08-Cloud-and-Edge-Deployment/index.html) · [How I'd teach it](slm-engineering/08-Cloud-and-Edge-Deployment/instructor.html) · [Concepts in plain English](slm-engineering/08-Cloud-and-Edge-Deployment/concepts.html) |
 
+## Course 7 · AI Skills Gap (written for this site)
+
+An original course covering what Courses 1–6 don't teach in depth but senior AI interviews test, grouped by role: AI Engineer (02–05), AI Architect (06–07) and AI Infrastructure (08–10). Lesson 01 maps the roles and has a self-audit. Prices and hardware figures in the widgets are illustrative.
+
+Course index: [ai-skills-gap/index.html](ai-skills-gap/index.html) · All concepts in one page: [ai-skills-gap/concepts.html](ai-skills-gap/concepts.html)
+
+| Lesson | Pages |
+|---|---|
+| 01 Role Map and Gap Audit | [Lesson notes](ai-skills-gap/01-Role-Map-and-Gap-Audit/index.html) · [How I'd teach it](ai-skills-gap/01-Role-Map-and-Gap-Audit/instructor.html) · [Concepts in plain English](ai-skills-gap/01-Role-Map-and-Gap-Audit/concepts.html) |
+| 02 Python and LLM API Engineering | [Lesson notes](ai-skills-gap/02-Python-and-LLM-API-Engineering/index.html) · [How I'd teach it](ai-skills-gap/02-Python-and-LLM-API-Engineering/instructor.html) · [Concepts in plain English](ai-skills-gap/02-Python-and-LLM-API-Engineering/concepts.html) |
+| 03 Vector Search Internals | [Lesson notes](ai-skills-gap/03-Vector-Search-Internals/index.html) · [How I'd teach it](ai-skills-gap/03-Vector-Search-Internals/instructor.html) · [Concepts in plain English](ai-skills-gap/03-Vector-Search-Internals/concepts.html) |
+| 04 LLM Security and Guardrails | [Lesson notes](ai-skills-gap/04-LLM-Security-and-Guardrails/index.html) · [How I'd teach it](ai-skills-gap/04-LLM-Security-and-Guardrails/instructor.html) · [Concepts in plain English](ai-skills-gap/04-LLM-Security-and-Guardrails/concepts.html) |
+| 05 Multimodal and Voice AI | [Lesson notes](ai-skills-gap/05-Multimodal-and-Voice-AI/index.html) · [How I'd teach it](ai-skills-gap/05-Multimodal-and-Voice-AI/instructor.html) · [Concepts in plain English](ai-skills-gap/05-Multimodal-and-Voice-AI/concepts.html) |
+| 06 Architecture Decisions and Cost | [Lesson notes](ai-skills-gap/06-Architecture-Decisions-and-Cost/index.html) · [How I'd teach it](ai-skills-gap/06-Architecture-Decisions-and-Cost/instructor.html) · [Concepts in plain English](ai-skills-gap/06-Architecture-Decisions-and-Cost/concepts.html) |
+| 07 Enterprise AI Platform and Governance | [Lesson notes](ai-skills-gap/07-Enterprise-AI-Platform-and-Governance/index.html) · [How I'd teach it](ai-skills-gap/07-Enterprise-AI-Platform-and-Governance/instructor.html) · [Concepts in plain English](ai-skills-gap/07-Enterprise-AI-Platform-and-Governance/concepts.html) |
+| 08 GPU Fundamentals | [Lesson notes](ai-skills-gap/08-GPU-Fundamentals/index.html) · [How I'd teach it](ai-skills-gap/08-GPU-Fundamentals/instructor.html) · [Concepts in plain English](ai-skills-gap/08-GPU-Fundamentals/concepts.html) |
+| 09 Distributed Training | [Lesson notes](ai-skills-gap/09-Distributed-Training/index.html) · [How I'd teach it](ai-skills-gap/09-Distributed-Training/instructor.html) · [Concepts in plain English](ai-skills-gap/09-Distributed-Training/concepts.html) |
+| 10 Serving at Scale on Kubernetes | [Lesson notes](ai-skills-gap/10-Serving-at-Scale-on-Kubernetes/index.html) · [How I'd teach it](ai-skills-gap/10-Serving-at-Scale-on-Kubernetes/instructor.html) · [Concepts in plain English](ai-skills-gap/10-Serving-at-Scale-on-Kubernetes/concepts.html) |
+
 ## AI Engineering Dictionary
 
-[glossary/index.html](glossary/index.html): 261 terms across 8 categories (LLM basics, prompting, RAG and search, agents, multi-agent, evals and safety, production, frameworks and tools). Each entry has its meaning, where it's used, how it's used, why, alternatives and related terms, and links to the full concept card when there is one. It also has nine comparison tables and a quiz. Lesson glossaries link their terms to the dictionary.
+[glossary/index.html](glossary/index.html): 296 terms across 8 categories (LLM basics, prompting, RAG and search, agents, multi-agent, evals and safety, production, frameworks and tools). Each entry has its meaning, where it's used, how it's used, why, alternatives and related terms, and links to the full concept card when there is one. It also has nine comparison tables and a quiz. Lesson glossaries link their terms to the dictionary.
 
 To add or edit terms, change the matching `glossary/terms-*.js` file, then run `node glossary/build-term-index.js` to regenerate `glossary/term-index.js` (the list lesson pages use to link terms).
 

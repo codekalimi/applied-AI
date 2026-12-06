@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Skills Gap: Study Guides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, a course shelf
+   IDEA a course syllabus card: ten lessons in order, done ones clickable
+   PICTURE the lecture list itself, as numbered tiles
+   COLOUR sky #4fb3e8 band, white, ink #10223a, orange #ff7a1a for "ready"; night #0b1726
+   TYPE Outfit 600 + Inter
+   LAYOUT title band, then a grid of lecture tiles; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef6);--soft:light-dark(#4a5b70,#a9b8c8);--line:light-dark(#cfe0ee,#24405f);--panel:light-dark(#f7fafc,#0f1e33);--sky:light-dark(#4fb3e8,#123a5c);--skyink:light-dark(#0a2238,#e9f5fd);--orange:#ff7a1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--sky);color:var(--skyink)}
+header a{color:inherit;font-weight:600}
+h1,h2{font-family:Outfit,Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5vw,52px);max-width:18ch}
+header p{max-width:64ch;font-size:18px;margin:14px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.lesson{display:block;text-decoration:none;color:inherit;border:1.5px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--panel)}
+.lesson .n{font:600 15px Outfit,Inter,sans-serif;color:var(--soft)}
+.lesson h2{font-size:22px;margin:4px 0 8px}
+.lesson p{margin:0 0 10px;color:var(--soft);font-size:15px}
+.lesson.ready{border-color:var(--orange);background:var(--bg)}
+.lesson a{color:var(--ink);font-weight:600}
+.lesson a:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.status{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:light-dark(#e8eef4,#1a2c44);color:var(--soft)}
+.ready .status{background:light-dark(#ffe9d8,#3a2210);color:light-dark(#b34d00,#ffa463)}
+.links{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}
+footer{color:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <p style="margin:0 0 10px;display:flex;flex-wrap:wrap;gap:4px 20px"><a href="../index.html">← All courses</a><a href="concepts.html">All concepts in plain English →</a></p>
+ <h1>AI Skills Gap study guides</h1>
+ <p>An original course written for this site. It covers what Courses 1–6 don't teach in depth but senior AI interviews test: production LLM API engineering, vector search internals, LLM security, multimodal and voice, architecture and cost decisions, enterprise AI platforms and governance, GPU fundamentals, distributed training and serving at scale on Kubernetes. Lessons are grouped by role: <b>AI Engineer</b> (01–05), <b>AI Architect</b> (06–07) and <b>AI Infrastructure</b> (08–10). Each lesson has notes with interactive widgets, a "how I'd teach it" page with interview scripts and a build task, and concepts in plain English with an analogy and picture for each idea.</p>
+</div></header>
+
+<main class="band"><div class="wrap">
+ <div class="grid" id="lessons"></div>
+</div></main>
+
+<footer class="band" style="padding-top:0"><div class="wrap">Written from general industry practice, public documentation and specifications; not based on a recorded course. Prices and hardware figures in the widgets are illustrative examples: check current numbers before relying on them. Start with Lesson 01's self-audit to decide your order.</div></footer>
+
+<script>
+{
+const L = [
+ {n:'01', t:'Role Map and Gap Audit', r:'All roles', d:'What Applied AI, Architect and Infra roles do and how they are interviewed, what Courses 1–6 already cover, the T-shaped profile, a 15-skill self-audit, and turning gaps into proof.', dir:'01-Role-Map-and-Gap-Audit'},
+ {n:'02', t:'Python and LLM API Engineering', r:'AI Engineer', d:'Async Python with semaphores, structured outputs with Pydantic, streaming and TTFT, retries with backoff and jitter, rate limits and token buckets, caching layers, and a production FastAPI service.', dir:'02-Python-and-LLM-API-Engineering'},
+ {n:'03', t:'Vector Search Internals', r:'AI Engineer', d:'Similarity metrics, exact search, IVF, HNSW and its knobs, quantisation (int8, PQ, binary) with re-scoring, filtered search and tenancy, hybrid search, choosing and measuring a vector store.', dir:'03-Vector-Search-Internals'},
+ {n:'04', t:'LLM Security and Guardrails', r:'AI Engineer', d:'Why prompt injection can\'t be fully filtered, direct vs indirect injection, the lethal trifecta, the OWASP LLM Top 10, defence in depth, PII handling, securing agents and MCP tools, red-team evals.', dir:'04-LLM-Security-and-Guardrails'},
+ {n:'05', t:'Multimodal and Voice AI', r:'AI Engineer', d:'How VLMs turn images into tokens, document AI pipelines, multimodal RAG, ASR and WER, TTS, cascade vs speech-to-speech voice agents, the latency budget, barge-in and telephony, evaluation.', dir:'05-Multimodal-and-Voice-AI'},
+ {n:'06', t:'Architecture Decisions and Cost', r:'AI Architect', d:'Senior decisions and reversibility, the solution ladder (prompt, RAG, fine-tune), model selection on your evals, build vs buy, cost per successful task, API vs self-host break-even, NFRs and ADRs.', dir:'06-Architecture-Decisions-and-Cost'},
+ {n:'07', t:'Enterprise AI Platform and Governance', r:'AI Architect', d:'Reference architecture, the LLM gateway, multi-tenancy, shared platform services, governance with risk tiers, the EU AI Act and India\'s DPDP Act, and an eight-step AI system design framework.', dir:'07-Enterprise-AI-Platform-and-Governance'},
+ {n:'08', t:'GPU Fundamentals', r:'AI Infrastructure', d:'Inside a GPU, the memory hierarchy, reading spec sheets, the roofline model, number formats (BF16, FP8, INT4), kernels and FlashAttention, NVLink and InfiniBand, profiling and MFU.', dir:'08-GPU-Fundamentals'},
+ {n:'09', t:'Distributed Training', r:'AI Infrastructure', d:'Training memory (16 bytes per parameter), data parallelism and all-reduce, ZeRO and FSDP, tensor and pipeline parallelism, 3D parallelism, and running large jobs reliably.', dir:'09-Distributed-Training'},
+ {n:'10', t:'Serving at Scale on Kubernetes', r:'AI Infrastructure', d:'Inference engines, TTFT, TPOT and goodput, GPUs on Kubernetes, cold starts, autoscaling on queues and KV cache, prefix-aware routing and disaggregation, capacity planning, operations.', dir:'10-Serving-at-Scale-on-Kubernetes'}
+];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('lessons').innerHTML = L.map(l => `<div class="lesson ready"><span class="n">Lesson ${l.n} · ${esc(l.r)}</span><h2>${esc(l.t)}</h2><p>${esc(l.d)}</p><div class="links"><a href="${l.dir}/index.html">Lesson notes →</a><a href="${l.dir}/instructor.html">How I'd teach it →</a><a href="${l.dir}/concepts.html">Concepts in plain English →</a></div><p style="margin:10px 0 0"><span class="status">Ready</span></p></div>`).join('');
+}
+</script>
+</body>
+</html>

@@ -59,7 +59,17 @@ const LESSONS = {
   "slm-05": ["slm-engineering/05-RLHF-RLAIF-and-DPO", "Course 6 · Lesson 05"],
   "slm-06": ["slm-engineering/06-RAG-RAFT-and-Evals", "Course 6 · Lesson 06"],
   "slm-07": ["slm-engineering/07-Inference-Engineering", "Course 6 · Lesson 07"],
-  "slm-08": ["slm-engineering/08-Cloud-and-Edge-Deployment", "Course 6 · Lesson 08"]
+  "slm-08": ["slm-engineering/08-Cloud-and-Edge-Deployment", "Course 6 · Lesson 08"],
+  "gap-01": ["ai-skills-gap/01-Role-Map-and-Gap-Audit", "Course 7 · Lesson 01"],
+  "gap-02": ["ai-skills-gap/02-Python-and-LLM-API-Engineering", "Course 7 · Lesson 02"],
+  "gap-03": ["ai-skills-gap/03-Vector-Search-Internals", "Course 7 · Lesson 03"],
+  "gap-04": ["ai-skills-gap/04-LLM-Security-and-Guardrails", "Course 7 · Lesson 04"],
+  "gap-05": ["ai-skills-gap/05-Multimodal-and-Voice-AI", "Course 7 · Lesson 05"],
+  "gap-06": ["ai-skills-gap/06-Architecture-Decisions-and-Cost", "Course 7 · Lesson 06"],
+  "gap-07": ["ai-skills-gap/07-Enterprise-AI-Platform-and-Governance", "Course 7 · Lesson 07"],
+  "gap-08": ["ai-skills-gap/08-GPU-Fundamentals", "Course 7 · Lesson 08"],
+  "gap-09": ["ai-skills-gap/09-Distributed-Training", "Course 7 · Lesson 09"],
+  "gap-10": ["ai-skills-gap/10-Serving-at-Scale-on-Kubernetes", "Course 7 · Lesson 10"]
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<code>$1</code>");

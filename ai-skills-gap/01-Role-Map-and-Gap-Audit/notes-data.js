@@ -86,7 +86,7 @@ widgets: {
    el.querySelector("#aOut").innerHTML = roles.map((r, k) => `<div class="ctxrow"><span>${r}</span><div class="t"><i class="${k === pct.indexOf(Math.max(...pct)) ? "o" : ""}" style="width:${pct[k]}%"></i></div><span class="v">${pct[k]}%</span></div>`).join("");
    const best = pct.indexOf(Math.max(...pct));
    const gaps = SK.map((s, i) => [s, s[1][best] * (3 - v[i])]).filter(g => g[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
-   el.querySelector("#aGap").innerHTML = gaps.length ? `Closest role: <b>${roles[best]}</b>. Biggest gaps for it: ${gaps.map(g => `<b>${g[0][0]}</b> (lesson ${g[0][2]})`).join("; ")}.` : `You scored yourself 3 everywhere that matters for ${roles[best]}. Go and prove it with a project.`;
+   if (v.every((x, i) => i === 13 || x === 0)) { el.querySelector("#aGap").innerHTML = "Move the sliders to score yourself; your closest role and biggest gaps will appear here."; } else el.querySelector("#aGap").innerHTML = gaps.length ? `Closest role: <b>${roles[best]}</b>. Biggest gaps for it: ${gaps.map(g => `<b>${g[0][0]}</b> (lesson ${g[0][2]})`).join("; ")}.` : `You scored yourself 3 everywhere that matters for ${roles[best]}. Go and prove it with a project.`;
    const o = {}; v.forEach((x, i) => o[i] = x); try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
   };
   el.querySelectorAll("input").forEach(i => i.addEventListener("input", draw));
