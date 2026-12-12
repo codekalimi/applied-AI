@@ -16,6 +16,7 @@ ai-evals/                  Course 5 (index.html, 01…10, _shared/ page engines)
 slm-engineering/           Course 6 (index.html, 01…08, _shared/ page engines)
 ai-skills-gap/             Course 7 (index.html, 01…10, _shared/ page engines)
 llm-from-scratch/          Course 8 (index.html, 01…12, _shared/ page engines)
+ai-interview-bank/         Course 9 (index.html, all-questions.html, mock.html, 01…13 with bank-data.js, _shared/bank.js engine)
 shared/                    concept-card styles, renderer and illustrations.js (analogy pictures) used by every concepts.html
 glossary/                  AI Engineering Dictionary: every term across courses (terms-*.js data, compare.js tables)
 ```
@@ -154,6 +155,30 @@ Course index: [llm-from-scratch/index.html](llm-from-scratch/index.html) · All 
 | 10 Fine-Tuning for Classification | [Lesson notes](llm-from-scratch/10-Fine-Tuning-for-Classification/index.html) · [How I'd teach it](llm-from-scratch/10-Fine-Tuning-for-Classification/instructor.html) · [Concepts in plain English](llm-from-scratch/10-Fine-Tuning-for-Classification/concepts.html) |
 | 11 Instruction Fine-Tuning and Evaluation | [Lesson notes](llm-from-scratch/11-Instruction-Fine-Tuning-and-Evaluation/index.html) · [How I'd teach it](llm-from-scratch/11-Instruction-Fine-Tuning-and-Evaluation/instructor.html) · [Concepts in plain English](llm-from-scratch/11-Instruction-Fine-Tuning-and-Evaluation/concepts.html) |
 | 12 BERT, Masked LM and Modern Architectures | [Lesson notes](llm-from-scratch/12-BERT-Masked-LM-and-Modern-Architectures/index.html) · [How I'd teach it](llm-from-scratch/12-BERT-Masked-LM-and-Modern-Architectures/instructor.html) · [Concepts in plain English](llm-from-scratch/12-BERT-Masked-LM-and-Modern-Architectures/concepts.html) |
+
+## Course 9 · AI Interview Question Bank
+
+238 interview questions for Applied AI Engineer, AI Engineer and AI Architect roles, researched from 2026 candidate reports, company interview guides, prep collections and job postings (coding and behavioural rounds excluded). Each question has a 30-second answer, a full answer, numbers to quote, likely follow-ups with answers, a red-flag answer, role and level tags, “reported at” company tags where a public report exists, and links to the lessons in Courses 1–8 that teach it. Ratings are saved in the browser.
+
+Course index: [ai-interview-bank/index.html](ai-interview-bank/index.html) · Every question, searchable: [ai-interview-bank/all-questions.html](ai-interview-bank/all-questions.html) · Timed practice: [ai-interview-bank/mock.html](ai-interview-bank/mock.html)
+
+| Lesson | Page |
+|---|---|
+| 01 Interview Map and Project Deep Dive | [Questions](ai-interview-bank/01-Interview-Map-and-Project-Deep-Dive/index.html) |
+| 02 LLM Fundamentals | [Questions](ai-interview-bank/02-LLM-Fundamentals/index.html) |
+| 03 Prompting and Structured Output | [Questions](ai-interview-bank/03-Prompting-and-Structured-Output/index.html) |
+| 04 RAG: Retrieval and Indexing | [Questions](ai-interview-bank/04-RAG-Retrieval-and-Indexing/index.html) |
+| 05 RAG Quality: Grounding and Hallucination | [Questions](ai-interview-bank/05-RAG-Quality-Grounding-and-Hallucination/index.html) |
+| 06 Agents, Tools and MCP | [Questions](ai-interview-bank/06-Agents-Tools-and-MCP/index.html) |
+| 07 Evals and LLM Judges | [Questions](ai-interview-bank/07-Evals-and-LLM-Judges/index.html) |
+| 08 Fine-Tuning and Model Selection | [Questions](ai-interview-bank/08-Fine-Tuning-and-Model-Selection/index.html) |
+| 09 Inference, Serving and Cost | [Questions](ai-interview-bank/09-Inference-Serving-and-Cost/index.html) |
+| 10 Security, Privacy and Governance | [Questions](ai-interview-bank/10-Security-Privacy-and-Governance/index.html) |
+| 11 Production Operations and Debugging | [Questions](ai-interview-bank/11-Production-Operations-and-Debugging/index.html) |
+| 12 AI System Design Round | [Questions](ai-interview-bank/12-AI-System-Design-Round/index.html) |
+| 13 Architect Round: Strategy and Trade-offs | [Questions](ai-interview-bank/13-Architect-Round-Strategy-and-Trade-offs/index.html) |
+
+To add a question, append an object to the lesson's `bank-data.js` (fields: id, q, lvl, type, role, co, short, pts, nums, say, fu, bad, learn). `learn` codes map to lessons in `_shared/lessons.js`.
 
 ## AI Engineering Dictionary
 

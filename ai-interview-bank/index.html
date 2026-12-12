@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Interview Question Bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a senior engineer's interview notebook: direct, practical
+   IDEA a question bank you work through, with progress you can see
+   PICTURE lesson tiles with a progress bar each
+   COLOUR sky #4fb3e8 band, white, ink #10223a, orange #ff7a1a; night #0b1726
+   TYPE Outfit 600 + Inter
+   LAYOUT title band, how-to row, grid of lesson tiles; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef6);--soft:light-dark(#4a5b70,#a9b8c8);--line:light-dark(#cfe0ee,#24405f);--panel:light-dark(#f7fafc,#0f1e33);--sky:light-dark(#4fb3e8,#123a5c);--skyink:light-dark(#0a2238,#e9f5fd);--orange:#ff7a1a;--green:light-dark(#1d8a4e,#5fd394);--red:light-dark(#c62f2f,#ff7b7b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--sky);color:var(--skyink)}
+header a{color:inherit;font-weight:600}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5vw,52px);max-width:20ch}
+header p{max-width:68ch;font-size:18px;margin:14px 0 0}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-bottom:28px}
+.how div{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--panel)}
+.how h3{font-size:18px;margin-bottom:4px}
+.how p{margin:0;color:var(--soft);font-size:15px}
+.big{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 28px}
+.big a{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}
+.big a.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.lesson{display:block;text-decoration:none;color:inherit;border:1.5px solid var(--orange);border-radius:14px;padding:18px 20px;background:var(--bg)}
+.lesson:hover{background:var(--panel)}
+.lesson .n{font:600 15px Outfit,Inter,sans-serif;color:var(--soft)}
+.lesson h2{font-size:22px;margin:4px 0 8px}
+.lesson p{margin:0 0 10px;color:var(--soft);font-size:15px}
+.lesson:focus-visible,.big a:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.bar{display:flex;height:6px;border-radius:99px;overflow:hidden;background:light-dark(#e8eef4,#1a2c44);margin-top:6px}
+.bar i{display:block;height:100%}.bar .g{background:var(--green)}.bar .o{background:var(--orange)}.bar .r{background:var(--red)}
+.meta{font-size:13.5px;color:var(--soft)}
+footer{color:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <p style="margin:0 0 10px"><a href="../index.html">← All courses</a></p>
+ <h1>AI Interview Question Bank</h1>
+ <p>Interview questions for <b>Applied AI Engineer, AI Engineer and AI Architect</b> roles, gathered from what companies ask in 2026: frontier labs (OpenAI, Anthropic, Google DeepMind), big tech, AI startups, Indian product companies and AI labs (Flipkart, Meesho, Swiggy, Sarvam), consulting firms (Accenture, Deloitte) and cloud providers (AWS, Microsoft). Coding and behavioural rounds are left out. Every question has a 30-second answer, a full answer, numbers to quote, likely follow-ups, a red-flag answer and links back to the lessons in Courses 1–8 that teach it.</p>
+</div></header>
+
+<main class="band"><div class="wrap">
+ <div class="big"><a href="all-questions.html">Search all questions →</a><a class="ghost" href="mock.html">Start a mock round →</a></div>
+ <div class="how">
+  <div><h3>1 · Answer out loud</h3><p>Read the question, say your answer as if in the room, then open the card.</p></div>
+  <div><h3>2 · Rate yourself</h3><p>Got it, Shaky or Didn't know. Saved in this browser; the bars below fill as you go.</p></div>
+  <div><h3>3 · Drill the gaps</h3><p>The mock round can serve only your Shaky and Didn't-know questions, against a clock.</p></div>
+  <div><h3>4 · Fill the gap</h3><p>Each answer links to the lesson that teaches it in depth.</p></div>
+ </div>
+ <div class="grid" id="lessons"></div>
+</div></main>
+
+<footer class="band" style="padding-top:0"><div class="wrap">Questions come from public candidate reports, company interview guides, 2026 interview-prep collections and job postings; each lesson lists its sources. Company tags mean a question (or a close version) was reported publicly for that company, not that it will be asked. Answers are written for this course and checked against papers and official documentation where numbers are quoted.</div></footer>
+
+<script src="_shared/lessons.js"></script>
+<script>
+{
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let rated = {}; try { rated = JSON.parse(localStorage.getItem('aib-v1')) || {}; } catch (e) {}
+const box = document.getElementById('lessons');
+box.innerHTML = AIB_LESSONS.map(l => `<a class="lesson" href="${l.dir}/index.html" data-n="${l.n}"><span class="n">Lesson ${l.n}</span><h2>${esc(l.t)}</h2><p>${esc(l.d)}</p><span class="meta" id="m${l.n}"></span><div class="bar" id="b${l.n}"></div></a>`).join('');
+/* load each lesson's data to show counts and progress */
+window.BANKS = [];
+let left = AIB_LESSONS.length;
+AIB_LESSONS.forEach(l => { const s = document.createElement('script'); s.src = l.dir + '/bank-data.js'; s.onload = s.onerror = () => { if (--left === 0) paint(); }; document.body.appendChild(s); });
+function paint() {
+ BANKS.forEach(b => {
+  const n = b.qs.length, c = k => b.qs.filter(q => rated[q.id] === k).length, w = k => (100 * c(k) / n).toFixed(1) + '%';
+  document.getElementById('m' + b.n).textContent = `${n} questions · ${c(3)} got it · ${c(2)} shaky · ${c(1)} didn't know`;
+  document.getElementById('b' + b.n).innerHTML = `<i class="g" style="width:${w(3)}"></i><i class="o" style="width:${w(2)}"></i><i class="r" style="width:${w(1)}"></i>`;
+ });
+}
+}
+</script>
+</body>
+</html>
