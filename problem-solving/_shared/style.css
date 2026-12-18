@@ -582,3 +582,4 @@ details.fu p{margin:0;font-size:15px}
 .cheatcard p{margin:0 0 6px}
 .cheatgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
 @media print{.top,footer,.rate,.bigbtns,.vctl,.vin{display:none}.cheatcard{break-inside:avoid}.band{padding:8px 0}}
+.rub .seg{justify-self:start}

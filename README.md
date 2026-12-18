@@ -20,6 +20,7 @@ ai-interview-bank/         Course 9 (index.html, all-questions.html, mock.html, 
 system-design/             Course 10 (index.html, review.html, cheatsheet.html, 01…12 with lesson-data.js, _shared/sd.js engine)
 system-design-thinking/    Course 11 (index.html, review.html, pattern-map.html, 01…16 with lesson-data.js, _shared/sdt.js engine)
 problem-solving/           Course 12 (index.html, review.html, cheatsheet.html, 01…23 with lesson-data.js, _shared/ps.js + viz.js engines)
+behavioral/                Course 13 (index.html, review.html, cheatsheet.html, 01…21 with lesson-data.js, _shared/bh.js engine)
 shared/                    concept-card styles, renderer and illustrations.js (analogy pictures) used by every concepts.html
 glossary/                  AI Engineering Dictionary: every term across courses (terms-*.js data, compare.js tables)
 ```
@@ -270,6 +271,40 @@ Course index: [problem-solving/index.html](problem-solving/index.html) · Review
 Pattern lessons use the fields signals, disguise, brute, insight, viz, tpl, skel, variants, bugs, follow, ladder, cards; Part A and C lessons use big and sections (blocks include table, pairs, steps, code, viz, spot, mock, plan, errlog). Visualiser algorithms live in `_shared/viz.js`. Browser storage keys: `ps-v1` (ratings), `ps-notes`, `ps-plan`, `ps-errlog`, `ps-mocks`.
 
 To re-check every solution after editing (Node and Python 3, from `problem-solving/`): `node _tests/extract.js . _tests/all.json && python3 _tests/run_tests.py _tests/all.json && python3 _tests/tpl_tests.py`. Add test cases for a new problem in `_tests/tests.py`.
+
+## Course 13 · Behavioral Interviews for Senior Roles
+
+Written from scratch for this site. Part A (01–03): what behavioural rounds judge and how story scope sets your level, STAR-L structure with timings, and red flags vs senior signals. Part B (04–06): mine your career with guided prompts, choose about ten core stories with a live coverage grid, and write them in a story builder that checks for numbers, "I" vs "we", spoken length, a learning and theme tags. Part C (07–17): eleven question themes (ownership, conflict, failure, ambiguity, influence, prioritisation, mentoring, cross-team collaboration, customer impact, responsible AI and AI judgement, learning fast and career change), each with what's really tested, common wordings, the anatomy of a strong answer, the same story told weakly and strongly by a fictional engineer, follow-up probes, red flags, your own tagged stories and an answer timer. Part D (18–21): the questions everyone gets, company playbooks with an Amazon Leadership Principles map, a timed mock round (106 questions, follow-up probes, four-part self-score, saved history), and offer negotiation for Indian tech roles.
+
+🔒 Stories, notes and scores are stored only in the browser (`bh-stories`, `bh-notes`, `bh-mocks`, `bh-v1`), never in this repository; the story builder has Markdown export and JSON backup/restore. Notes on company processes describe published values and commonly reported formats; treat them as typical, not official.
+
+Course index: [behavioral/index.html](behavioral/index.html) · Story builder: [behavioral/06-Writing-and-Polishing-Stories/index.html](behavioral/06-Writing-and-Polishing-Stories/index.html) · Review: [behavioral/review.html](behavioral/review.html) · Cheat sheet: [behavioral/cheatsheet.html](behavioral/cheatsheet.html)
+
+| Lesson | Page |
+|---|---|
+| 01 What Behavioral Rounds Judge | [Lesson](behavioral/01-What-Behavioral-Rounds-Judge/index.html) |
+| 02 Structuring Answers STAR L | [Lesson](behavioral/02-Structuring-Answers-STAR-L/index.html) |
+| 03 Red Flags and Senior Signals | [Lesson](behavioral/03-Red-Flags-and-Senior-Signals/index.html) |
+| 04 Mining Your Career | [Lesson](behavioral/04-Mining-Your-Career/index.html) |
+| 05 Choosing Your Core Stories | [Lesson](behavioral/05-Choosing-Your-Core-Stories/index.html) |
+| 06 Writing and Polishing Stories | [Lesson](behavioral/06-Writing-and-Polishing-Stories/index.html) |
+| 07 Ownership and Leadership | [Lesson](behavioral/07-Ownership-and-Leadership/index.html) |
+| 08 Conflict and Disagreement | [Lesson](behavioral/08-Conflict-and-Disagreement/index.html) |
+| 09 Failure and Mistakes | [Lesson](behavioral/09-Failure-and-Mistakes/index.html) |
+| 10 Ambiguity and Judgement | [Lesson](behavioral/10-Ambiguity-and-Judgement/index.html) |
+| 11 Influence Without Authority | [Lesson](behavioral/11-Influence-Without-Authority/index.html) |
+| 12 Prioritisation Under Pressure | [Lesson](behavioral/12-Prioritisation-Under-Pressure/index.html) |
+| 13 Mentoring and Raising the Bar | [Lesson](behavioral/13-Mentoring-and-Raising-the-Bar/index.html) |
+| 14 Cross Team Collaboration | [Lesson](behavioral/14-Cross-Team-Collaboration/index.html) |
+| 15 Customer Focus and Impact | [Lesson](behavioral/15-Customer-Focus-and-Impact/index.html) |
+| 16 Responsible AI and AI Judgement | [Lesson](behavioral/16-Responsible-AI-and-AI-Judgement/index.html) |
+| 17 Learning Fast and Career Change | [Lesson](behavioral/17-Learning-Fast-and-Career-Change/index.html) |
+| 18 The Questions Everyone Gets | [Lesson](behavioral/18-The-Questions-Everyone-Gets/index.html) |
+| 19 Company Playbooks | [Lesson](behavioral/19-Company-Playbooks/index.html) |
+| 20 Mock Behavioral Round | [Lesson](behavioral/20-Mock-Behavioral-Round/index.html) |
+| 21 Negotiation and Offers | [Lesson](behavioral/21-Negotiation-and-Offers/index.html) |
+
+Theme lessons use the fields testing, wordings, anatomy, exampleIntro, example (weak, strong, diffs), probes, flags, cards; other lessons use sections with blocks (table, pairs, steps, grid, prompts, builder, coverage, timer, mystories, mock).
 
 ## AI Engineering Dictionary
 

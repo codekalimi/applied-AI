@@ -13,7 +13,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 let mem = load(K.rate, {}), notes = load(K.notes, {});
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date().toLocaleDateString('en-CA');   /* local YYYY-MM-DD (not UTC) */
 
 /* ---------- spaced repetition ---------- */
 function rate(id, r) {
@@ -205,7 +205,7 @@ function errBlock() {
 function wireErr(root) {
   const el = $('.errlog', root); if (!el) return;
   const STEPS = [3, 7, 21];
-  const due = e => e.stage >= STEPS.length ? null : new Date(new Date(e.last).getTime() + STEPS[e.stage] * DAY).toISOString().slice(0, 10);
+  const due = e => e.stage >= STEPS.length ? null : new Date(new Date(e.last + 'T12:00:00').getTime() + STEPS[e.stage] * DAY).toLocaleDateString('en-CA');
   const paint = () => {
     const E = load(K.err, []);
     const q = E.map((e, i) => [e, i]).filter(([e]) => due(e) && due(e) <= today());

@@ -1,0 +1,52 @@
+BH_DATA.push({
+n: "19",
+big: "Your stories stay the same; the emphasis changes. Learn what each company publicly says it values, map your stories to it, and use its vocabulary naturally.",
+lead: "Companies ask similar questions but listen for different things. This lesson summarises what companies publicly emphasise and what candidates commonly report about the format, plus a table mapping Amazon's published Leadership Principles to the themes in this course. Always check the company's own careers pages before your interview; processes change.",
+why: "Amazon-style loops can reject a technically strong candidate on Leadership Principles alone; Google-style loops weigh 'Googleyness and leadership' alongside coding and design. Tailoring emphasis, not inventing new stories, makes the same bank work everywhere.",
+an: {t: "Cooking the same dal for different families", s: "The same dal recipe suits different homes with small changes: less chilli for one family, more ghee for another, a tadka of garlic for a third. You don't learn a new dish for every house; you know what each family likes. Your stories are the dal; the company's values tell you how to season them."},
+sections: [
+ {id: "overview", nav: "Company overview", part: "Compare", h: "How companies commonly differ",
+  blocks: [{table: {cols: ["Company type", "What they publicly emphasise or candidates commonly report", "Lean your stories towards"], rows: [
+   ["Google-style", "A 'Googleyness and leadership' assessment alongside technical rounds: comfort with ambiguity, collaboration, humility, doing the right thing for users, leading without authority; a hiring committee reviews written feedback", "Ambiguity, influence, collaboration, user focus, learning from failure; humble 'I' with credit to others"],
+   ["Amazon-style", "Published Leadership Principles; nearly every interviewer is assigned principles to probe; deep follow-ups ('dive deep'); a 'bar raiser' interviewer from another team", "One story per principle with metrics, customer impact, ownership, backbone; be ready for 3–4 levels of 'why'"],
+   ["Microsoft-style", "Growth mindset, collaboration and customer focus are frequently cited; behavioural questions are often woven into technical rounds", "Learning from mistakes, collaboration across teams, customer outcomes"],
+   ["Meta-style", "Candidates report a dedicated behavioural round focused on conflict, growth, ambiguity and impact; moving fast", "Impact with numbers, speed with judgement, conflict handled directly"],
+   ["Indian product companies", "Hiring-manager and 'culture fit' rounds; ownership in fast-moving teams, handling scale and frugality, working with business teams", "Ownership, prioritisation under pressure, cross-team work, cost-awareness"],
+   ["Startups / AI labs", "Founders and leads look for builders who act with little structure, learn fast and care about the product", "Ambiguity, end-to-end ownership, learning fast, shipping and measuring"],
+   ["Consulting / services AI roles", "Client communication, stakeholder management, translating business problems, delivery under constraints", "Collaboration, influence, explaining AI to non-technical people, prioritisation"]]}},
+   {callout: {cls: "warn", t: "Check before each interview", s: "These are general patterns from public information and candidate reports. Read the company's careers page, published values or principles, and the recruiter's prep notes before each loop; ask your recruiter what the behavioural round focuses on."}}]},
+ {id: "amazon", nav: "Amazon principles map", part: "Map your stories", h: "Amazon's Leadership Principles mapped to this course",
+  lead: "Amazon publishes 16 Leadership Principles. For an Amazon-style loop, have at least one story per principle (several stories cover more than one).",
+  blocks: [{table: {cols: ["Leadership Principle", "Course theme to use", "Story should show"], rows: [
+   ["Customer Obsession", "15 Customer focus", "Started from the customer, measured their outcome"],
+   ["Ownership", "07 Ownership", "Acted beyond your role, long-term thinking"],
+   ["Invent and Simplify", "10 Ambiguity, 15 Customer", "A simpler or new solution others hadn't tried"],
+   ["Are Right, A Lot", "10 Ambiguity, 16 AI judgement", "Good judgement with incomplete data; sought diverse views"],
+   ["Learn and Be Curious", "17 Learning fast", "Learned something new and applied it"],
+   ["Hire and Develop the Best", "13 Mentoring", "Grew someone; hiring decisions"],
+   ["Insist on the Highest Standards", "13 Raising the bar, 16 AI judgement", "Refused to ship below a standard; raised the bar"],
+   ["Think Big", "11 Influence, 07 Ownership", "A bold direction you proposed and drove"],
+   ["Bias for Action", "10 Ambiguity, 12 Prioritisation", "Acted quickly on a reversible decision"],
+   ["Frugality", "12 Prioritisation", "Achieved more with less: cost, people, time"],
+   ["Earn Trust", "08 Conflict, 09 Failure", "Admitted a mistake; listened; candid feedback"],
+   ["Dive Deep", "09 Failure, 16 AI judgement", "Found a root cause in the data or details"],
+   ["Have Backbone; Disagree and Commit", "08 Conflict", "Disagreed respectfully, then committed"],
+   ["Deliver Results", "12 Prioritisation, 07 Ownership", "Delivered under constraints with numbers"],
+   ["Strive to be Earth's Best Employer", "13 Mentoring, 14 Collaboration", "Made the team's work environment better"],
+   ["Success and Scale Bring Broad Responsibility", "16 Responsible AI", "Considered wider impact on users and society"]]}}]},
+ {id: "google", nav: "Google-style tips", part: "Tailor", h: "Tips for Google-style 'Googleyness and leadership' rounds",
+  blocks: [{list: ["Expect both past-behaviour and situational questions ('What would you do if…?'). For situational ones, reason out loud and then anchor with a real example.", "Ambiguity and collaboration come up often: prepare at least two stories for each.", "Show humility and credit others while still being specific about your part.", "Leadership doesn't require a manager title: influence, mentoring and setting technical direction all count.", "Doing the right thing for users (privacy, safety, quality) is valued: your responsible-AI story fits here."]},
+   {say: "For a situational question like 'What would you do if your team disagreed with your design?', I'd say how I'd approach it, then add: 'That actually happened last year on our feature-store proposal…', and tell the real story briefly."}]},
+ {id: "prep", nav: "Per-company prep", part: "Before each loop", h: "Per-company prep note (private)",
+  blocks: [{prompts: [
+   {id: "co-1", q: "Company name, role, and the values or principles they publish.", hint: "Copy the key words from their careers site."},
+   {id: "co-2", q: "Which of my stories map to each value? Any gaps?", hint: "Use your coverage grid in Lesson 05."},
+   {id: "co-3", q: "What do I know about their AI products and recent work?", hint: "Product use, engineering blog, talks, news."},
+   {id: "co-4", q: "My 'why this company' in three bullet points.", hint: "Specific, tied to your experience."}]}]}
+],
+cards: [
+ {id: "c-19-1", q: "What changes between companies: the stories or the emphasis?", a: "The emphasis. Keep the same story bank; lean into the values each company publishes and use their vocabulary naturally."},
+ {id: "c-19-2", q: "What's distinctive about Amazon-style behavioural loops?", a: "Published Leadership Principles assigned to interviewers, deep 'why' follow-ups, and a bar-raiser interviewer; prepare one story per principle with metrics."},
+ {id: "c-19-3", q: "How do you answer a situational ('what would you do') question well?", a: "Reason through your approach out loud, then anchor it with a brief real example from your experience."},
+ {id: "c-19-4", q: "What should you always do before a specific company's loop?", a: "Read their careers page and published values, ask the recruiter what the behavioural round focuses on, and map your stories to their values."}]
+});
