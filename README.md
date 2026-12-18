@@ -17,6 +17,7 @@ slm-engineering/           Course 6 (index.html, 01…08, _shared/ page engines)
 ai-skills-gap/             Course 7 (index.html, 01…10, _shared/ page engines)
 llm-from-scratch/          Course 8 (index.html, 01…12, _shared/ page engines)
 ai-interview-bank/         Course 9 (index.html, all-questions.html, mock.html, 01…13 with bank-data.js, _shared/bank.js engine)
+system-design/             Course 10 (index.html, review.html, cheatsheet.html, 01…12 with lesson-data.js, _shared/sd.js engine)
 shared/                    concept-card styles, renderer and illustrations.js (analogy pictures) used by every concepts.html
 glossary/                  AI Engineering Dictionary: every term across courses (terms-*.js data, compare.js tables)
 ```
@@ -179,6 +180,29 @@ Course index: [ai-interview-bank/index.html](ai-interview-bank/index.html) · Ev
 | 13 Architect Round: Strategy and Trade-offs | [Questions](ai-interview-bank/13-Architect-Round-Strategy-and-Trade-offs/index.html) |
 
 To add a question, append an object to the lesson's `bank-data.js` (fields: id, q, lvl, type, role, co, short, pts, nums, say, fu, bad, learn). `learn` codes map to lessons in `_shared/lessons.js`.
+
+## Course 10 · System Design Concepts
+
+75 backend system design concepts in 12 lessons, written for the interview round and built for recall. Each concept has an everyday Indian analogy with a "story → system" table, the answer to say out loud (30–45 seconds), when to use it and when to avoid it, numbers to quote, follow-ups with answers, a red-flag answer, the design questions it shows up in, and a self-rating. A running story, DabbaGo (a made-up tiffin-delivery app), opens each lesson. Facts and numbers are checked against the Hello Interview "System Design in a Hurry" material, official documentation and *Designing Data-Intensive Applications*; hardware numbers are typical 2025 values.
+
+Course index: [system-design/index.html](system-design/index.html) · Spaced-repetition review (1, 3, 7, 14, 30 days): [system-design/review.html](system-design/review.html) · One-page cheat sheet: [system-design/cheatsheet.html](system-design/cheatsheet.html)
+
+| Lesson | Page |
+|---|---|
+| 01 Interview Framework and Numbers | [Concepts](system-design/01-Interview-Framework-and-Numbers/index.html) |
+| 02 Networking and APIs | [Concepts](system-design/02-Networking-and-APIs/index.html) |
+| 03 Databases and Indexing | [Concepts](system-design/03-Databases-and-Indexing/index.html) |
+| 04 Replication Sharding and Consistent Hashing | [Concepts](system-design/04-Replication-Sharding-and-Consistent-Hashing/index.html) |
+| 05 Caching | [Concepts](system-design/05-Caching/index.html) |
+| 06 Consistency and Coordination | [Concepts](system-design/06-Consistency-and-Coordination/index.html) |
+| 07 Queues Streams and Async Work | [Concepts](system-design/07-Queues-Streams-and-Async-Work/index.html) |
+| 08 Interview Patterns | [Concepts](system-design/08-Interview-Patterns/index.html) |
+| 09 Reliability and Resilience | [Concepts](system-design/09-Reliability-and-Resilience/index.html) |
+| 10 Big Data Tricks and Stream Processing | [Concepts](system-design/10-Big-Data-Tricks-and-Stream-Processing/index.html) |
+| 11 Choosing the Right Database and Tool | [Concepts](system-design/11-Choosing-the-Right-Database-and-Tool/index.html) |
+| 12 Observability Security and Deployment | [Concepts](system-design/12-Observability-Security-and-Deployment/index.html) |
+
+To add a concept, append an object to the lesson's `lesson-data.js` (fields: id, name, hook, an {t, s}, map, flow, say, use, avoid, nums, fu, bad, used, test). Ratings are saved in the browser under `sdc-v1`.
 
 ## AI Engineering Dictionary
 

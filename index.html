@@ -83,7 +83,11 @@ const COURSES = [
  {folder: "ai-interview-bank", n: "Course 9", title: "AI Interview Question Bank", by: "Researched from 2026 interview reports", count: "13 lessons · 238 questions",
   d: "Interview questions for Applied AI Engineer, AI Engineer and AI Architect roles (no coding or behavioural rounds), drawn from what frontier labs, big tech, AI startups, Indian product companies, consulting firms and cloud providers ask. Each has a 30-second answer, a full answer, numbers to quote, follow-ups, a red-flag answer and links to the lessons that teach it. Search and filter by role, level and company, rate yourself, and drill gaps in a timed mock round.",
   tags: ["RAG", "Agents and MCP", "Evals", "Serving maths", "System design", "Architect round"],
-  second: ["mock.html", "Mock round →"]}
+  second: ["mock.html", "Mock round →"]},
+ {folder: "system-design", n: "Course 10", title: "System Design Concepts", by: "Written for this site, checked against Hello Interview and DDIA", count: "12 lessons · 75 concepts",
+  d: "Backend system design concepts for the interview round, built to be remembered. Each concept starts with an everyday Indian analogy, then the answer to say out loud, when to use it and when not, numbers to quote, follow-ups and the red-flag answer. One running story (DabbaGo, a tiffin app growing from one Pune kitchen to all of India) ties the lessons together. Rate yourself and the Review page brings cards back after 1, 3, 7, 14 and 30 days; a one-page cheat sheet covers everything.",
+  tags: ["Networking and APIs", "Databases and sharding", "Caching", "Consistency", "Queues and Kafka", "Patterns", "Reliability"],
+  second: ["review.html", "Review today →"]}
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById("courses").innerHTML = COURSES.map(c => `<div class="course"><span class="n">${esc(c.n)} · ${esc(c.by)} · ${esc(c.count)}</span><h2>${esc(c.title)}</h2><p>${esc(c.d)}</p><div>${c.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div><div class="opens"><a class="open" href="${c.folder}/index.html">Open the course →</a><a class="open" href="${c.folder}/${c.second ? c.second[0] : "concepts.html"}">${c.second ? esc(c.second[1]) : "Concepts in plain English →"}</a></div></div>`).join("")
