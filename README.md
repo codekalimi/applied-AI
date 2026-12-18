@@ -21,6 +21,7 @@ system-design/             Course 10 (index.html, review.html, cheatsheet.html, 
 system-design-thinking/    Course 11 (index.html, review.html, pattern-map.html, 01…16 with lesson-data.js, _shared/sdt.js engine)
 problem-solving/           Course 12 (index.html, review.html, cheatsheet.html, 01…23 with lesson-data.js, _shared/ps.js + viz.js engines)
 behavioral/                Course 13 (index.html, review.html, cheatsheet.html, 01…21 with lesson-data.js, _shared/bh.js engine)
+projects/                  Course 14 (index.html, portfolio.html, 01…16 with lesson-data.js, _shared/pj.js engine)
 shared/                    concept-card styles, renderer and illustrations.js (analogy pictures) used by every concepts.html
 glossary/                  AI Engineering Dictionary: every term across courses (terms-*.js data, compare.js tables)
 ```
@@ -305,6 +306,33 @@ Course index: [behavioral/index.html](behavioral/index.html) · Story builder: [
 | 21 Negotiation and Offers | [Lesson](behavioral/21-Negotiation-and-Offers/index.html) |
 
 Theme lessons use the fields testing, wordings, anatomy, exampleIntro, example (weak, strong, diffs), probes, flags, cards; other lessons use sections with blocks (table, pairs, steps, grid, prompts, builder, coverage, timer, mystories, mock).
+
+## Course 14 · Projects That Get Offers
+
+Written from scratch for this site. Part A (01–03): what side projects do for senior offers, a signal map for ten target companies (Google, Databricks, Stripe, NVIDIA, Snowflake, Rubrik, Atlassian, Confluent, Microsoft, Rippling), and the production-grade bar (tests, CI, evals, observability, load tests, failure drills, docs). Part B (04–12): four flagship projects, each with a spec lesson (problem, users, scope, data, architecture, key decisions, company angles) and a build lesson (ten milestones with done-when criteria and numbers to record, failure drills, a 2-minute pitch and deep-dive questions): P1 permission-aware RAG assistant, P2 LLM gateway with idempotency and load tests, P3 Kafka + Flink streaming anomaly pipeline with exactly-once results, P4 agentic optimisation copilot with approvals and pass^k evals, plus a GPU inference benchmark add-on. Part C (13–16): documents that sell a project, resume bullets and online presence, talking about projects in interviews, and a 24-week timeline.
+
+Content pages only (no browser storage). The projects themselves are built by hand in separate repositories under `~/Desktop/Projects`, each with a CLAUDE.md that carries the milestones, drills and numbers from this course. Company notes describe publicly visible products and commonly reported interview patterns.
+
+Course index: [projects/index.html](projects/index.html) · Portfolio summary: [projects/portfolio.html](projects/portfolio.html)
+
+| Lesson | Page |
+|---|---|
+| 01 What Projects Do for Senior Offers | [Lesson](projects/01-What-Projects-Do-for-Senior-Offers/index.html) |
+| 02 Company Signal Map | [Lesson](projects/02-Company-Signal-Map/index.html) |
+| 03 The Production Grade Bar | [Lesson](projects/03-The-Production-Grade-Bar/index.html) |
+| 04 P1 RAG Assistant Spec | [Lesson](projects/04-P1-RAG-Assistant-Spec/index.html) |
+| 05 P1 RAG Assistant Build | [Lesson](projects/05-P1-RAG-Assistant-Build/index.html) |
+| 06 P2 LLM Gateway Spec | [Lesson](projects/06-P2-LLM-Gateway-Spec/index.html) |
+| 07 P2 LLM Gateway Build | [Lesson](projects/07-P2-LLM-Gateway-Build/index.html) |
+| 08 P3 Streaming Anomaly Pipeline Spec | [Lesson](projects/08-P3-Streaming-Anomaly-Pipeline-Spec/index.html) |
+| 09 P3 Streaming Anomaly Pipeline Build | [Lesson](projects/09-P3-Streaming-Anomaly-Pipeline-Build/index.html) |
+| 10 P4 Agentic Optimisation Copilot Spec | [Lesson](projects/10-P4-Agentic-Optimisation-Copilot-Spec/index.html) |
+| 11 P4 Agentic Optimisation Copilot Build | [Lesson](projects/11-P4-Agentic-Optimisation-Copilot-Build/index.html) |
+| 12 Add on GPU Inference Benchmark | [Lesson](projects/12-Add-on-GPU-Inference-Benchmark/index.html) |
+| 13 Docs That Sell the Project | [Lesson](projects/13-Docs-That-Sell-the-Project/index.html) |
+| 14 Resume Bullets and Online Presence | [Lesson](projects/14-Resume-Bullets-and-Online-Presence/index.html) |
+| 15 Talking About Projects in Interviews | [Lesson](projects/15-Talking-About-Projects-in-Interviews/index.html) |
+| 16 The Project Timeline | [Lesson](projects/16-The-Project-Timeline/index.html) |
 
 ## AI Engineering Dictionary
 
