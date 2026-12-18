@@ -1,0 +1,52 @@
+SDT_DATA.push({
+n: "01",
+big: "Name the bottleneck first. The pattern, the trade-off and the deep dive all follow from it.",
+lead: "Senior engineers don't know more boxes; they run a better loop in their heads. Clarify, put numbers on it, find the one thing that will break first, match it to a known pattern, compare two options, commit to one, say how it could fail, and revisit. This lesson is that loop, slowly.",
+story: "Two engineers are asked to design DabbaGo's 'reorder your usual tiffin' feature. One starts drawing Kafka, Redis and microservices in the first two minutes. The other asks three questions, does one line of maths, says \"the only hard part is the lunch-time spike on the menu read\", and finishes with a simple design and one well-argued deep dive. Guess who the panel calls senior.",
+an: {t: "A good family doctor", s: "A good doctor doesn't prescribe the moment you walk in. They ask about symptoms (requirements), take your temperature and BP (numbers), find the real cause rather than every symptom (the bottleneck), match it to a known illness (pattern), think about two treatments and their side effects (trade-offs), choose one and tell you clearly why (point of view), tell you what warning signs to watch for (failure modes), and ask you to come back in a week (revisit). A doctor who prescribes ten medicines 'just in case' is not a better doctor."},
+sections: [
+ {id: "loop", nav: "The loop", part: "The core idea", h: "The thinking loop, in eight steps",
+  lead: "Run this loop for the whole design at the start, and again, smaller, for every deep dive. Saying the steps out loud is what makes your thinking visible to the interviewer.",
+  two: [[{steps: [["Clarify", "Who uses it, the top 3 features, what's out of scope."], ["Quantify", "Users, requests per second at peak, data size, read:write ratio, latency target. Only the numbers that change a decision."], ["Find the bottleneck", "Which request is hottest? What must be exactly correct? What's big? What's slow or external?"], ["Match a pattern", "Read-heavy? Fan-out? Contention? Long task? Name it."], ["Compare two options", "Never only one. Say what each costs."], ["Decide, with a point of view", "\"Given X, I'd pick A.\""], ["Name the risk", "How it fails and how you'd know (a metric or alert)."], ["Revisit", "When a new requirement or number appears, rerun the loop for that part."]]}],
+       [{analogy: {t: "Why a loop and not a checklist", s: "A checklist is followed once, top to bottom. A loop is rerun whenever something changes, like a cook tasting the dal after every spice instead of adding all spices at once. When the interviewer says 'now make it work for 10× users', you don't start over; you rerun the loop for the part that changed."}},
+        {say: "Before I draw anything, let me confirm the core features and the scale. … So the hot path is the menu read at lunch, about 5,000 reads a second, and the part that must be exactly correct is stock for limited tiffins. I'll start with a simple design that handles both, then go deep on those two. For the stock, I see two options…"}]]},
+ {id: "bottleneck", nav: "Find the bottleneck", part: "Step 3 in detail", h: "Find the bottleneck before choosing anything",
+  lead: "Every pattern in Part B exists to relieve one kind of pressure. If you name the pressure first, the pattern almost picks itself.",
+  blocks: [{table: {cols: ["Pressure", "How it shows up", "Pattern family (Part B)"], rows: [
+   ["Too many reads of the same data", "DB CPU high, same queries repeated", "Read-heavy: cache, replicas, precompute (L05)"],
+   ["Too many writes / events", "Write latency rises, disk I/O saturated, lock waits", "Write-heavy: batch, buffer, partition, LSM (L06)"],
+   ["One event, many receivers", "One post → millions of feed updates or notifications", "Fan-out: push, pull, hybrid (L07)"],
+   ["Users need updates now", "Polling load, stale screens", "Real-time push (L08)"],
+   ["Many users, one item", "Double bookings, lock timeouts", "Contention and reservations (L09)"],
+   ["Work takes seconds to hours", "Request timeouts, failures mid-way", "Async workflows: queue, saga (L10)"],
+   ["Huge files", "App servers busy streaming bytes, timeouts on upload", "Large objects: presigned, chunked, CDN (L11)"],
+   ["\"Find\" by text or location", "LIKE queries, full scans", "Search, proximity, ranking (L12)"],
+   ["Counting at huge scale", "Hot counters, GROUP BY over billions", "Counting and aggregation (L13)"],
+   ["Something will fail", "Cascades, region outages", "Resilience as architecture (L14)"]]}},
+   {tree: {start: "a", nodes: {
+     a: {q: "What hurts first as DabbaGo grows?", o: [["The same data is read again and again", "=read"], ["Writes or events arrive faster than we can store them", "=write"], ["Many users fight over the same item", "=contention"], ["Users wait on slow work (minutes)", "b"], ["Users must see changes instantly", "c"]]},
+     b: {q: "Is the slow work one step, or several steps across services?", o: [["One heavy step (a report, a video)", "=longtask"], ["Several steps that must all succeed or be undone", "=saga"]]},
+     c: {q: "Does one change go to many people?", o: [["Yes: one post or event, thousands of receivers", "=fanout"], ["No: mostly one-to-one or one room", "=push"]]}},
+    results: {read: {t: "Read-heavy pattern (Lesson 05)", d: "Indexes → cache-aside → replicas → precomputed read models → CDN."}, write: {t: "Write-heavy pattern (Lesson 06)", d: "Batch, buffer, partition, append-only storage."}, contention: {t: "Contention and reservations (Lesson 09)", d: "Atomic conditional updates, holds with expiry, waiting rooms."}, longtask: {t: "Long-running task (Lesson 10)", d: "202 + job ID, queue, workers, status polling or push."}, saga: {t: "Saga / workflow (Lesson 10)", d: "Local steps with compensations, run by events or a durable workflow engine."}, fanout: {t: "Fan-out (Lesson 07)", d: "Push for normal senders, pull for celebrities, merge at read."}, push: {t: "Real-time push (Lesson 08)", d: "Polling → SSE → WebSocket, with pub/sub routing to the right connection server."}}}, id: "bt"}]},
+ {id: "state", nav: "Requests and state", part: "Step 4 in practice", h: "Think in requests and state changes",
+  lead: "The clearest designs are narrated one request at a time: what comes in, which components it touches, and exactly what state changes where. When you can't say what state changes, the design isn't finished.",
+  two: [[{html: "<h3 style=\"margin-top:0\">DabbaGo: 'Place order', narrated</h3>"}, {steps: [["Client → API", "POST /orders with dish, quantity, idempotency key. User ID comes from the token."], ["Validate", "Dish exists, kitchen open (cached menu is fine here)."], ["Reserve stock", "One atomic conditional update on the primary: stock = stock − 1 where stock > 0. State change: dish stock."], ["Create order", "Same transaction: insert order (status 'pending') and an outbox row 'OrderPlaced'. State change: orders, outbox."], ["Respond", "201 with order ID in about 30 ms."], ["After commit", "Relay publishes OrderPlaced → kitchen, rider assignment, SMS consume it. Their state changes happen asynchronously."]]}],
+       [{grid: [["What the interviewer hears", "That you know which step must be exactly correct (stock), which can be cached (menu), what is synchronous and what's async, and where each piece of state lives.", "good"], ["What a weak answer sounds like", "\"The request goes to the order service, which talks to the database and Kafka.\" No state, no order of operations, no correctness.", "bad"]], cols: 1}]]},
+ {id: "senior", nav: "Senior vs mid", part: "Calibrate yourself", h: "What senior thinking sounds like",
+  blocks: [{table: {cols: ["Moment", "Mid-level", "Senior"], rows: [
+   ["Requirements", "Lists 10 features", "Picks 3, says what's out of scope and why"],
+   ["Numbers", "Calculates everything, uses none of it", "Computes one or two numbers that decide something"],
+   ["First design", "Adds caches, queues and shards straight away", "Simple and complete first; notes where it will break"],
+   ["Choosing", "\"We'll use Kafka\"", "\"Kafka or SQS? Here we need replay and several consumers, so Kafka.\""],
+   ["Deep dives", "Waits to be asked", "Leads them, starting with the riskiest part"],
+   ["Failure", "Happy path only", "Names failure modes and how they'd be detected"],
+   ["Pushback", "Abandons the choice or argues", "Re-examines with the new fact; keeps or changes the decision with a reason"]]}},
+   {say: "If I had to name the one thing that makes this hard, it's X. Everything else is fairly standard, so I'll keep it simple and spend our deep-dive time there."}]}
+],
+cards: [
+ {id: "c-01-loop", q: "Say the eight steps of the thinking loop.", a: "Clarify → quantify → find the bottleneck → match a pattern → compare two options → decide with a point of view → name the risk and how you'd detect it → revisit when something changes."},
+ {id: "c-01-bottleneck", q: "Four questions that find the bottleneck fast?", a: "Which request is hottest? Is it read- or write-heavy? What must be exactly correct? What is big or slow (files, external calls, long jobs)?"},
+ {id: "c-01-state", q: "Why narrate 'what state changes where' for each request?", a: "It proves the design actually works end to end, exposes which steps must be atomic or exact, and separates the synchronous path from async work. If you can't say it, the design has gaps."},
+ {id: "c-01-two", q: "Why always compare at least two options before deciding?", a: "A single option sounds memorised; two options with costs shows judgement, and gives the interviewer a natural place to add a constraint and see whether you adapt."}],
+links: ["framework", "requirements", "estimation", "one-machine"]
+});

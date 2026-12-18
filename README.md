@@ -18,6 +18,7 @@ ai-skills-gap/             Course 7 (index.html, 01…10, _shared/ page engines)
 llm-from-scratch/          Course 8 (index.html, 01…12, _shared/ page engines)
 ai-interview-bank/         Course 9 (index.html, all-questions.html, mock.html, 01…13 with bank-data.js, _shared/bank.js engine)
 system-design/             Course 10 (index.html, review.html, cheatsheet.html, 01…12 with lesson-data.js, _shared/sd.js engine)
+system-design-thinking/    Course 11 (index.html, review.html, pattern-map.html, 01…16 with lesson-data.js, _shared/sdt.js engine)
 shared/                    concept-card styles, renderer and illustrations.js (analogy pictures) used by every concepts.html
 glossary/                  AI Engineering Dictionary: every term across courses (terms-*.js data, compare.js tables)
 ```
@@ -203,6 +204,33 @@ Course index: [system-design/index.html](system-design/index.html) · Spaced-rep
 | 12 Observability Security and Deployment | [Concepts](system-design/12-Observability-Security-and-Deployment/index.html) |
 
 To add a concept, append an object to the lesson's `lesson-data.js` (fields: id, name, hook, an {t, s}, map, flow, say, use, avoid, nums, fu, bad, used, test). Ratings are saved in the browser under `sdc-v1`.
+
+## Course 11 · System Design Thinking and Patterns
+
+Builds on Course 10: how to think through a design rather than what the parts are. Part A (01–04) is the thinking process: the thinking loop, spotting patterns from the words in a question, trade-offs and holding a point of view under pushback, and evolving a design with a trigger for every component. Part B (05–14) takes ten patterns through the same path: the signal, the naive first try and why it breaks, the evolution step by step with triggers, a clickable decision tree that picks the variant, a point of view ("my default is X; I switch when Y"), where it shows up, how it fails and what interviewers push on. Part C (15–16) covers anti-patterns and ten timed drills with saved notes and worked answers. Recall cards link back to Course 10's concept cards and come back on a spaced-repetition review page.
+
+Course index: [system-design-thinking/index.html](system-design-thinking/index.html) · Review: [system-design-thinking/review.html](system-design-thinking/review.html) · Every pattern on one page: [system-design-thinking/pattern-map.html](system-design-thinking/pattern-map.html)
+
+| Lesson | Page |
+|---|---|
+| 01 The Thinking Loop | [Lesson](system-design-thinking/01-The-Thinking-Loop/index.html) |
+| 02 Spotting Patterns in the Question | [Lesson](system-design-thinking/02-Spotting-Patterns-in-the-Question/index.html) |
+| 03 Trade offs and Having a Point of View | [Lesson](system-design-thinking/03-Trade-offs-and-Having-a-Point-of-View/index.html) |
+| 04 Evolving a Design Step by Step | [Lesson](system-design-thinking/04-Evolving-a-Design-Step-by-Step/index.html) |
+| 05 Read Heavy Systems | [Lesson](system-design-thinking/05-Read-Heavy-Systems/index.html) |
+| 06 Write Heavy Systems and Ingestion | [Lesson](system-design-thinking/06-Write-Heavy-Systems-and-Ingestion/index.html) |
+| 07 Fan out | [Lesson](system-design-thinking/07-Fan-out/index.html) |
+| 08 Real time Push | [Lesson](system-design-thinking/08-Real-time-Push/index.html) |
+| 09 Contention and Reservations | [Lesson](system-design-thinking/09-Contention-and-Reservations/index.html) |
+| 10 Async Workflows | [Lesson](system-design-thinking/10-Async-Workflows/index.html) |
+| 11 Large Objects and Files | [Lesson](system-design-thinking/11-Large-Objects-and-Files/index.html) |
+| 12 Search Proximity and Ranking | [Lesson](system-design-thinking/12-Search-Proximity-and-Ranking/index.html) |
+| 13 Counting and Aggregation at Scale | [Lesson](system-design-thinking/13-Counting-and-Aggregation-at-Scale/index.html) |
+| 14 Resilience as Architecture | [Lesson](system-design-thinking/14-Resilience-as-Architecture/index.html) |
+| 15 Anti patterns | [Lesson](system-design-thinking/15-Anti-patterns/index.html) |
+| 16 Pattern Drills | [Lesson](system-design-thinking/16-Pattern-Drills/index.html) |
+
+Pattern lessons use the fields signals, notsig, naive, evo, tree, pov, seen, fails, push, cards, links; Part A and C lessons use big and sections (blocks: html, say, analogy, table, pairs, steps, grid, flow, list, tree). Ratings are saved under `sdt-v1` and drill notes under `sdt-notes`.
 
 ## AI Engineering Dictionary
 
