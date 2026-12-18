@@ -1,0 +1,52 @@
+PS_DATA.push({
+n: "04",
+big: "Read the constraints first: n tells you which complexities are allowed, and that shortlist tells you which patterns to try.",
+lead: "Input sizes in a problem aren't decoration. A computer does roughly tens of millions of simple Python operations per second, so n = 10⁵ rules out O(n²) and points you to O(n log n) or O(n), while n = 20 invites exponential search. This lesson turns that into a lookup table, and teaches Big-O you can derive instead of guess.",
+why: "Stating the right complexity, and using constraints to justify your approach, is part of the 'algorithms' score. It also saves time: if n ≤ 20, you don't waste minutes hunting for an O(n) trick.",
+an: {t: "Planning a trip by distance", s: "If the destination is 2 km away, you walk. 200 km, you take a train. 2,000 km, you fly. You don't need to know the exact route to rule out walking to Delhi. Input size works the same way: before you design anything, it tells you which kinds of algorithm could possibly arrive in time."},
+cheat: {t: "Constraints → target complexity (Lesson 04)", table: {cols: ["n up to", "Target", "Typical patterns"], rows: [["≈ 10–12", "O(n!) or O(n · 2ⁿ)", "permutations, backtracking"], ["≈ 20–25", "O(2ⁿ)", "subsets, bitmask search, meet in the middle (n ≈ 40)"], ["≈ 100–500", "O(n³)", "interval DP, Floyd–Warshall"], ["≈ 10³–5·10³", "O(n²)", "2-D DP, all pairs"], ["≈ 10⁵–10⁶", "O(n log n) or O(n)", "sorting, heaps, binary search, two pointers, windows, hashing"], ["≈ 10⁹ and more", "O(log n) or O(1)", "binary search on the answer, maths"]]}},
+sections: [
+ {id: "table", nav: "The size table", part: "The lookup table", h: "Input size → allowed complexity → patterns to try",
+  lead: "Rule of thumb for Python: about 10⁷ simple operations per second, and interview problems expect well under a second. Faster languages allow roughly ten times more, but the shortlist is the same.",
+  blocks: [{table: {cols: ["n up to", "Maximum complexity", "Patterns to think of first"], rows: [
+   ["≈ 10–12", "O(n!) and O(n · 2ⁿ)", "Permutations, backtracking with pruning"],
+   ["≈ 20–25", "O(2ⁿ)", "Subsets, bitmask DP, backtracking"],
+   ["≈ 40", "O(2^(n/2))", "Meet in the middle"],
+   ["≈ 100–500", "O(n³)", "Interval DP, triple loops, Floyd–Warshall"],
+   ["≈ 1,000–5,000", "O(n²)", "2-D DP, all pairs, two strings"],
+   ["≈ 10⁵–10⁶", "O(n log n) or O(n)", "Sorting, heaps, binary search, two pointers, sliding window, hashing, prefix sums, BFS/DFS on the input graph"],
+   ["≈ 10⁹ or more (values, not lengths)", "O(log n) or O(1)", "Binary search on the answer, maths, fast power"]]}},
+   {callout: {t: "Ask about n if it's not given", s: "\"How large can the input get?\" is a great clarifying question. If the interviewer says 'assume it's large', aim for O(n log n) or better."}}]},
+ {id: "bigo", nav: "Big-O rules", part: "Derive, don't guess", h: "Big-O without guessing: the rules",
+  blocks: [{table: {cols: ["Code shape", "Cost", "Why"], rows: [
+   ["A loop over n items doing O(1) work", "O(n)", "n iterations × constant work"],
+   ["Two nested loops over n", "O(n²)", "n × n pairs"],
+   ["A loop where i doubles or n halves", "O(log n)", "You can halve n only log₂ n times (≈ 30 for 10⁹)"],
+   ["Sorting", "O(n log n)", "Comparison sorts can't do better in general"],
+   ["Loop with an inner while that only moves forward (two pointers, windows, monotonic stack)", "O(n) total", "Amortised: each element enters and leaves once, so the inner loop totals n"],
+   ["Recursion with b branches and depth d", "O(b^d) calls", "Subsets: 2ⁿ; permutations: n!"],
+   ["Memoised recursion", "O(states × work per state)", "Each state computed once"],
+   ["Hash map insert/lookup", "O(1) average", "O(n) worst case with heavy collisions"],
+   ["Heap push/pop", "O(log k)", "k = heap size"],
+   ["BFS/DFS on a graph", "O(V + E)", "Each node and edge handled a constant number of times"]]}}]},
+ {id: "space", nav: "Space and hidden costs", part: "Often forgotten", h: "Space complexity and hidden costs",
+  two: [[{list: ["Recursion uses stack space: O(depth). A recursive DFS on a 10⁵-node chain uses O(10⁵) stack (and breaks Python's default limit of about 1,000).", "Output space is usually stated separately: 'O(1) extra space besides the output'.", "Slicing (a[i:j]) and string concatenation in a loop create copies: s += ch in a loop can become O(n²).", "list.pop(0) and list.insert(0, x) are O(n); use collections.deque for queues.", "x in list is O(n); x in set/dict is O(1) average.", "sorted() creates a copy (O(n) space); list.sort() sorts in place."]}],
+        [{code: "# hidden O(n^2): repeated string concatenation and list.pop(0)\ndef join_slow(parts):\n    s = ''\n    for p in parts:\n        s += p              # may copy the whole string each time\n    return s\n\ndef join_fast(parts):\n    return ''.join(parts)   # one pass\n\nfrom collections import deque\nq = deque([1, 2, 3])\nq.popleft()                 # O(1), unlike list.pop(0)", title: "Hidden costs in Python"}]]},
+ {id: "estimate", nav: "Estimate it", part: "Practise", h: "Estimate the complexity",
+  lead: "Say the answer and the reason, then open it.",
+  blocks: [{pairs: [
+   ["for i in range(n): for j in range(i, n): … (constant work)", "O(n²): about n²/2 iterations; constants are dropped."],
+   ["while n > 1: n //= 2", "O(log n): n halves each time."],
+   ["Sort, then a single two-pointer pass", "O(n log n): sorting dominates the O(n) pass."],
+   ["For each of n items, binary search in a sorted array of m items", "O(n log m)."],
+   ["Recursive fib(n) without memo; with memo", "Without: about O(1.6ⁿ) calls (exponential). With memo: O(n)."],
+   ["Sliding window where the inner while moves L forward", "O(n) total: L and R each move at most n times."],
+   ["BFS on an R × C grid", "O(R × C): each cell is a node with at most 4 edges."],
+   ["Generating all subsets of n items and copying each", "O(n · 2ⁿ): 2ⁿ subsets, each up to n long."]]}]}
+],
+cards: [
+ {id: "c-04-1", q: "n ≤ 10⁵: which complexities are allowed and which patterns come to mind?", a: "O(n log n) or O(n): sorting, heaps, binary search, two pointers, sliding window, hashing, prefix sums, BFS/DFS."},
+ {id: "c-04-2", q: "n ≤ 20: what does that suggest?", a: "Exponential search is fine: subsets / bitmasks / backtracking (2ⁿ ≈ 10⁶)."},
+ {id: "c-04-3", q: "Why is a sliding window O(n) despite a nested while?", a: "Amortised: L and R each only move forward, at most n times each, so total work is O(n)."},
+ {id: "c-04-4", q: "Three hidden O(n) operations in Python that can make code O(n²).", a: "list.pop(0) / insert(0, x), 'x in list', and string += in a loop (also slicing copies)."}]
+});

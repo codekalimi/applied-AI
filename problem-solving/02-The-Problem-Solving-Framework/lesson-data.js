@@ -1,0 +1,50 @@
+PS_DATA.push({
+n: "02",
+big: "Never start with code. Start with examples and a brute force: the better solution is usually hiding in what the brute force wastes.",
+lead: "One process for every problem, so you never freeze: clarify, examples, brute force, find the waste, optimise, plan, code, dry-run, complexity. Each step has a sentence to say out loud. Practise it until it's automatic, because under pressure you fall back to habits.",
+why: "Interviewers can tell within minutes whether a candidate has a process. Following one keeps you moving when you don't know the answer yet, produces natural talking points, and makes hints easy to give and take.",
+an: {t: "A doctor's consultation", s: "A good doctor doesn't prescribe the moment you sit down. They ask questions (clarify), examine you (examples), consider the obvious explanation first (brute force), look for what doesn't fit (find the waste), decide on treatment (optimise), explain the plan (plan), give the prescription (code), check you understood the dosage (dry-run), and mention side effects (complexity). Skipping steps is how mistakes happen."},
+cheat: {t: "The framework (Lesson 02)", steps: [["Clarify", "input size and ranges, duplicates, negatives, empty input, output format"], ["Examples", "one normal, one edge case; solve them by hand"], ["Brute force", "say it and its complexity"], ["Find the waste", "what does it recompute or re-scan?"], ["Optimise", "pick the pattern that removes the waste; agree before coding"], ["Plan", "3–6 bullet steps or function names"], ["Code", "clean, small helpers, talk while writing"], ["Dry-run", "trace your example line by line; then edge cases"], ["Complexity", "time and space, and why"]]},
+sections: [
+ {id: "steps", nav: "The 9 steps", part: "The process", h: "The nine steps, with what to say",
+  blocks: [{table: {cols: ["Step", "What you do", "Say something like"], rows: [
+   ["1 · Clarify", "Ask about size, ranges, duplicates, negatives, empty input, sorted or not, output format", "\"How large can n be? Can values be negative? Should I return indices or values?\""],
+   ["2 · Examples", "Write one normal and one tricky example; solve them by hand", "\"For [2, 7, 11, 15] and 9 the answer is [0, 1]. Edge case: no valid pair, I'll return an empty list.\""],
+   ["3 · Brute force", "State the simplest correct method and its cost", "\"Check every pair: O(n²) time, O(1) space. Correct but slow for 10⁵.\""],
+   ["4 · Find the waste", "Ask what the brute force repeats or ignores", "\"For each number, the inner loop searches for its partner, but we've already passed it.\""],
+   ["5 · Optimise", "Choose a pattern that removes the waste; check it on the example", "\"If I remember values in a hash map, each lookup is O(1): one pass.\""],
+   ["6 · Plan", "Agree the approach; list the steps", "\"Shall I code this? Steps: loop with index, compute need, check map, store.\""],
+   ["7 · Code", "Write clean code, narrating briefly", "\"This map stores value to index; I check before storing so a number can't pair with itself.\""],
+   ["8 · Dry-run", "Trace the example through the code; then edge cases", "\"i = 0: need 7, map empty, store 2. i = 1: need 2, found at 0, return [0, 1].\""],
+   ["9 · Complexity", "Time and space, with the reason", "\"One pass with O(1) map operations: O(n) time, O(n) space for the map.\""]]}}]},
+ {id: "worked", nav: "Worked example", part: "Watch it once", h: "A worked example, start to finish",
+  lead: "Problem: given an array of positive integers and a number k, return the length of the longest contiguous subarray whose sum is at most k.",
+  blocks: [{steps: [
+   ["Clarify", "Values are positive (important!). n up to 10⁵. Return 0 if no element fits. Subarray means contiguous."],
+   ["Examples", "[3, 1, 2, 1], k = 4 → [1, 2, 1] has sum 4, length 3. [5], k = 4 → 0."],
+   ["Brute force", "Every start, extend to every end, keep a running sum: O(n²). Too slow for 10⁵."],
+   ["Find the waste", "When a window's sum exceeds k, every longer window with the same start also exceeds k (positives only), yet brute force keeps extending. And neighbouring windows overlap almost completely."],
+   ["Optimise", "Sliding window: grow R, and while the sum > k, shrink from L. Positive values make 'too big' monotonic, so the window is valid after shrinking."],
+   ["Plan", "L = 0, total = 0, best = 0; for each R add a[R]; while total > k subtract a[L], L += 1; best = max(best, R − L + 1)."],
+   ["Code", "See below."],
+   ["Dry-run", "[3,1,2,1], k=4: R0 total 3 best 1; R1 total 4 best 2; R2 total 6 > 4 → drop 3 → total 3, L=1, best 2; R3 total 4, best 3. ✓"],
+   ["Complexity", "Each index enters and leaves the window once: O(n) time, O(1) space."]]},
+   {code: "def longest_subarray_at_most_k(nums, k):\n    L = 0\n    total = 0\n    best = 0\n    for R, x in enumerate(nums):\n        total += x\n        while total > k:          # positives only: shrinking always helps\n            total -= nums[L]\n            L += 1\n        best = max(best, R - L + 1)\n    return best", title: "Final code"}]},
+ {id: "examples", nav: "Good examples", part: "Underrated step", h: "How to write examples that actually help",
+  two: [[{p: "Examples aren't a formality: solving them by hand is often where the idea appears, and they become your test cases later. A good set has:"},
+         {list: ["A normal case big enough to show the pattern (5–8 elements)", "An edge case: empty, one element, all equal, already sorted, reverse sorted", "A case that breaks a tempting wrong idea (e.g. negatives for a sliding window)", "The expected output written down before you code"]}],
+        [{callout: {t: "Solve your example by hand, slowly", s: "Watch what YOU do. If you instinctively skip some pairs, ask why: that skipping is the optimisation. If you keep a running total in your head, that's a prefix sum. Your hands often know the algorithm before your head does."}}]]},
+ {id: "pitfalls", nav: "Pitfalls", part: "Avoid these", h: "How people break the framework under pressure",
+  blocks: [{table: {cols: ["Pitfall", "Why it hurts", "Instead"], rows: [
+   ["Coding the first idea immediately", "You commit to a wrong or slow approach and run out of time", "Say the approach and its complexity, get a nod, then code"],
+   ["Skipping brute force because it's 'obvious'", "You lose the easiest points and the path to optimising", "Say it in one sentence with its Big-O"],
+   ["Optimising silently", "The interviewer can't follow or help", "Think out loud, even half-formed ideas"],
+   ["Testing by re-reading", "Your eyes see what you meant to write", "Trace values line by line in a small table"],
+   ["Ignoring constraints", "You pick O(n²) when n = 10⁵, or over-engineer for n = 20", "Let the constraint set the target (Lesson 04)"]]}}]}
+],
+cards: [
+ {id: "c-02-1", q: "Say the nine steps of the framework in order.", a: "Clarify → examples → brute force → find the waste → optimise → plan → code → dry-run → complexity."},
+ {id: "c-02-2", q: "Why always state the brute force?", a: "It proves you understand the problem, banks an answer, gives a complexity to beat, and its waste usually points to the optimisation."},
+ {id: "c-02-3", q: "What makes a good set of examples?", a: "A normal case, an edge case (empty / single / duplicates / sorted), a case that breaks a tempting wrong idea, and expected outputs written down."},
+ {id: "c-02-4", q: "How do you test code you can't run?", a: "Trace your example line by line, tracking variables in a small table; then walk through edge cases; then state complexity."}]
+});

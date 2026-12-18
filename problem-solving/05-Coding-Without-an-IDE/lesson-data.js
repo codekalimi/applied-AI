@@ -1,0 +1,40 @@
+PS_DATA.push({
+n: "05",
+big: "Write code a reviewer can read in one pass, then be your own compiler: trace it line by line on a small example before anyone else does.",
+lead: "In many interviews you write in a shared doc: no autocomplete, no running, no debugger. That changes how you write. Small helpers with clear names, a fixed edge-case checklist, the Python tools you know cold, and a disciplined dry-run will catch most bugs before the interviewer sees them.",
+why: "'Coding' is a quarter of the score. Interviewers notice readable structure, correct use of the language, and especially whether you find and fix your own bugs. A bug you find yourself during the dry-run barely costs anything; one the interviewer points out does.",
+an: {t: "Writing a cheque", s: "Nobody 'runs' a cheque to see if it works. You write it carefully, in a fixed order (date, name, amount in words, amount in figures, signature), then you read it back once before handing it over, checking that the words match the figures. Coding in a doc is the same: a fixed structure, then a deliberate check."},
+sections: [
+ {id: "structure", nav: "Structure", part: "Write it readable", h: "Structure that reads well without running",
+  two: [[{list: ["Write the function signature and a one-line comment of what it returns first.", "Handle trivial edge cases at the top (empty input) with an early return.", "Name things by meaning: seen, left, right, best, window_sum, not a, b, tmp.", "Pull repeated or fiddly logic into a small helper (in_bounds(r, c), neighbours(node)).", "Keep one idea per line; avoid clever one-liners you can't trace.", "Leave a comment at each non-obvious step, especially the invariant."]}],
+        [{code: "def longest_ones(nums, k):\n    \"\"\"Length of the longest run of 1s after flipping at most k zeros.\"\"\"\n    if not nums:\n        return 0\n    left = 0\n    zeros_in_window = 0\n    best = 0\n    for right, value in enumerate(nums):\n        if value == 0:\n            zeros_in_window += 1\n        while zeros_in_window > k:          # restore: at most k zeros\n            if nums[left] == 0:\n                zeros_in_window -= 1\n            left += 1\n        best = max(best, right - left + 1)\n    return best", title: "Readable without running"}]]},
+ {id: "toolkit", nav: "Python toolkit", part: "Know these cold", h: "The Python toolkit to know without looking anything up",
+  blocks: [{table: {cols: ["Need", "Use", "Note"], rows: [
+   ["Index + value", "for i, x in enumerate(a)", "Avoids range(len(a)) noise"],
+   ["Counting", "collections.Counter(a) or dict.get(x, 0) + 1", "Counter(a).most_common(k)"],
+   ["Default lists / counts", "collections.defaultdict(list)", "No 'if key not in d' boilerplate"],
+   ["Queue (BFS)", "collections.deque: append, popleft", "list.pop(0) is O(n)"],
+   ["Min-heap", "heapq.heappush / heappop / heapify", "Max-heap: push −x"],
+   ["Binary search", "bisect.bisect_left(a, x) / bisect_right", "First index ≥ x / > x"],
+   ["Sort by key", "a.sort(key=lambda p: (p[1], -p[0]))", "Tuples sort element by element"],
+   ["Infinity", "float('inf'), float('-inf')", "Initial values for min/max"],
+   ["2-D grid", "[[0] * C for _ in range(R)]", "Never [[0] * C] * R (rows are shared!)"],
+   ["Memoisation", "@functools.lru_cache(maxsize=None)", "Arguments must be hashable (tuples, not lists)"],
+   ["Characters", "ord(ch) - ord('a'), chr(97 + i)", "Counting arrays of 26"],
+   ["Swap", "a[i], a[j] = a[j], a[i]", "No temp variable needed"]]}}]},
+ {id: "gotchas", nav: "Gotchas", part: "Bugs Python hides", h: "Python gotchas that show up in interviews",
+  two: [[{code: "# 1. shared rows: all rows are the SAME list\ngrid = [[0] * 3] * 2\ngrid[0][0] = 1               # grid is now [[1, 0, 0], [1, 0, 0]]\ngrid = [[0] * 3 for _ in range(2)]   # correct\n\n# 2. mutable default argument is shared between calls\ndef add(x, acc=None):\n    if acc is None:\n        acc = []\n    acc.append(x)\n    return acc\n\n# 3. floor division vs truncation for negatives\nprint(-7 // 2)       # -4 (floor)\nprint(int(-7 / 2))   # -3 (toward zero)\n\n# 4. appending a list you keep mutating (backtracking)\nres, path = [], [1, 2]\nres.append(path[:])  # copy, not path itself", title: "Four classic gotchas"}],
+        [{list: ["Recursion limit is about 1,000 by default: deep DFS on a long chain fails; use an explicit stack.", "Modifying a list while iterating over it skips elements; iterate over a copy or build a new list.", "is vs ==: use == for values, is only for None or identity (like comparing nodes).", "Dict ordering is insertion order (Python 3.7+), but don't rely on set ordering.", "Integers don't overflow in Python, but say so if the interviewer's language would (e.g. mid = lo + (hi − lo) // 2 in Java)."]}]]},
+ {id: "edge", nav: "Edge cases", part: "Checklist", h: "The edge-case checklist (say it before you finish)",
+  blocks: [{grid: [["Empty and tiny", "Empty input, one element, two elements."], ["Duplicates", "All equal, many duplicates, duplicate answers."], ["Order", "Already sorted, reverse sorted, alternating."], ["Signs and zero", "Negatives, zero, mixed; zero as a divisor or product."], ["Boundaries", "First/last index, k = 0, k = n, target at the ends."], ["Size limits", "Maximum n (performance), huge values (overflow in other languages)."]], cols: 3}]},
+ {id: "dryrun", nav: "Dry-run", part: "Be your own compiler", h: "How to dry-run code you can't execute",
+  two: [[{steps: [["Pick a small example", "4–6 elements that exercise the main branch, ideally the one you solved by hand."], ["Make a trace table", "One column per variable that changes (i, left, window, best…)."], ["Execute line by line", "Update the table exactly as the code says, not as you intended."], ["Check the return", "Does it match the expected output you wrote down at the start?"], ["Run one edge case", "Empty input or a single element, through the early returns and loops."], ["Read for off-by-ones", "Every < vs <=, every range end, every i ± 1."]]}],
+        [{html: "<h3 style=\"margin-top:0\">Trace table for longest_ones([1, 0, 0, 1], k = 1)</h3>"}, {table: {cols: ["right", "value", "zeros", "left", "best"], rows: [["0", "1", "0", "0", "1"], ["1", "0", "1", "0", "2"], ["2", "0", "2 → 1", "0 → 2", "2"], ["3", "1", "1", "2", "2"]]}},
+         {say: "Let me trace this. right = 2 is the second zero, so zeros becomes 2, more than k, so left moves past index 1, which was a zero: zeros back to 1, left = 2. Best stays 2. Final answer 2, which matches my hand answer: with one flip, the longest run of 1s is 2."}]]}
+],
+cards: [
+ {id: "c-05-1", q: "Why does [[0] * C] * R break grids?", a: "It repeats a reference to the same row list R times, so changing one row changes all. Use [[0] * C for _ in range(R)]."},
+ {id: "c-05-2", q: "What are the steps of a dry-run?", a: "Small example → trace table of changing variables → execute line by line as written → compare with the expected output → run an edge case → scan for off-by-ones."},
+ {id: "c-05-3", q: "Name six items from the edge-case checklist.", a: "Empty, one element, duplicates/all equal, sorted/reverse sorted, negatives/zero, boundaries (first/last, k = 0 or n), and maximum size."},
+ {id: "c-05-4", q: "Which Python structures should you reach for: queue, heap, counting, sorted insertion point?", a: "collections.deque, heapq, collections.Counter / defaultdict, bisect.bisect_left."}]
+});

@@ -19,6 +19,7 @@ llm-from-scratch/          Course 8 (index.html, 01…12, _shared/ page engines)
 ai-interview-bank/         Course 9 (index.html, all-questions.html, mock.html, 01…13 with bank-data.js, _shared/bank.js engine)
 system-design/             Course 10 (index.html, review.html, cheatsheet.html, 01…12 with lesson-data.js, _shared/sd.js engine)
 system-design-thinking/    Course 11 (index.html, review.html, pattern-map.html, 01…16 with lesson-data.js, _shared/sdt.js engine)
+problem-solving/           Course 12 (index.html, review.html, cheatsheet.html, 01…23 with lesson-data.js, _shared/ps.js + viz.js engines)
 shared/                    concept-card styles, renderer and illustrations.js (analogy pictures) used by every concepts.html
 glossary/                  AI Engineering Dictionary: every term across courses (terms-*.js data, compare.js tables)
 ```
@@ -231,6 +232,44 @@ Course index: [system-design-thinking/index.html](system-design-thinking/index.h
 | 16 Pattern Drills | [Lesson](system-design-thinking/16-Pattern-Drills/index.html) |
 
 Pattern lessons use the fields signals, notsig, naive, evo, tree, pov, seen, fails, push, cards, links; Part A and C lessons use big and sections (blocks: html, say, analogy, table, pairs, steps, grid, flow, list, tree). Ratings are saved under `sdt-v1` and drill notes under `sdt-notes`.
+
+## Course 12 · Problem Solving the Google Way
+
+Coding-round problem solving, written from scratch for this site (no course material reused). Part A (01–05): what a Google-style coding round scores, a 9-step framework with what to say at each step, ten thinking tools for when you're stuck, constraints → target complexity, and coding without an IDE (Python toolkit, gotchas, dry-runs). Part B (06–19): fourteen patterns, each taught as signal → brute force and its waste → the insight and invariant → step-through visualisers you can run on your own inputs → a Python template to type by hand → variants, bugs and follow-ups → a practice ladder of well-known LeetCode problems with a hint ladder (hint 1 → hint 2 → approach → solution). Part C (20–23): a 30-question spot-the-pattern quiz with shuffled options, follow-up drills, a 45-minute mock round with phase guidance, scoring and history, and a 10-week plan with a tracker and an error log that schedules re-solves.
+
+All 141 ladder solutions were run against 495 test cases, and every template and brute-force snippet was executed on sample inputs. Interview-format notes describe what candidates commonly report; treat them as typical, not official.
+
+Course index: [problem-solving/index.html](problem-solving/index.html) · Review (re-solve queue + cards): [problem-solving/review.html](problem-solving/review.html) · Cheat sheet: [problem-solving/cheatsheet.html](problem-solving/cheatsheet.html) · The plan: [problem-solving/23-The-10-Week-Plan/index.html](problem-solving/23-The-10-Week-Plan/index.html)
+
+| Lesson | Page |
+|---|---|
+| 01 Inside a Google Style Coding Round | [Lesson](problem-solving/01-Inside-a-Google-Style-Coding-Round/index.html) |
+| 02 The Problem Solving Framework | [Lesson](problem-solving/02-The-Problem-Solving-Framework/index.html) |
+| 03 Thinking Tools When Stuck | [Lesson](problem-solving/03-Thinking-Tools-When-Stuck/index.html) |
+| 04 Constraints and Complexity | [Lesson](problem-solving/04-Constraints-and-Complexity/index.html) |
+| 05 Coding Without an IDE | [Lesson](problem-solving/05-Coding-Without-an-IDE/index.html) |
+| 06 Hashing and Prefix Sums | [Lesson](problem-solving/06-Hashing-and-Prefix-Sums/index.html) |
+| 07 Two Pointers | [Lesson](problem-solving/07-Two-Pointers/index.html) |
+| 08 Sliding Window | [Lesson](problem-solving/08-Sliding-Window/index.html) |
+| 09 Binary Search | [Lesson](problem-solving/09-Binary-Search/index.html) |
+| 10 Stacks and Monotonic Stacks | [Lesson](problem-solving/10-Stacks-and-Monotonic-Stacks/index.html) |
+| 11 Linked Lists | [Lesson](problem-solving/11-Linked-Lists/index.html) |
+| 12 Trees | [Lesson](problem-solving/12-Trees/index.html) |
+| 13 Heaps and Top K | [Lesson](problem-solving/13-Heaps-and-Top-K/index.html) |
+| 14 Intervals and Greedy | [Lesson](problem-solving/14-Intervals-and-Greedy/index.html) |
+| 15 Graphs | [Lesson](problem-solving/15-Graphs/index.html) |
+| 16 Backtracking | [Lesson](problem-solving/16-Backtracking/index.html) |
+| 17 Dynamic Programming 1 | [Lesson](problem-solving/17-Dynamic-Programming-1/index.html) |
+| 18 Dynamic Programming 2 | [Lesson](problem-solving/18-Dynamic-Programming-2/index.html) |
+| 19 Tries Bits and Math | [Lesson](problem-solving/19-Tries-Bits-and-Math/index.html) |
+| 20 Spot the Pattern | [Lesson](problem-solving/20-Spot-the-Pattern/index.html) |
+| 21 Follow up Drills | [Lesson](problem-solving/21-Follow-up-Drills/index.html) |
+| 22 Mock Rounds | [Lesson](problem-solving/22-Mock-Rounds/index.html) |
+| 23 The 10 Week Plan | [Lesson](problem-solving/23-The-10-Week-Plan/index.html) |
+
+Pattern lessons use the fields signals, disguise, brute, insight, viz, tpl, skel, variants, bugs, follow, ladder, cards; Part A and C lessons use big and sections (blocks include table, pairs, steps, code, viz, spot, mock, plan, errlog). Visualiser algorithms live in `_shared/viz.js`. Browser storage keys: `ps-v1` (ratings), `ps-notes`, `ps-plan`, `ps-errlog`, `ps-mocks`.
+
+To re-check every solution after editing (Node and Python 3, from `problem-solving/`): `node _tests/extract.js . _tests/all.json && python3 _tests/run_tests.py _tests/all.json && python3 _tests/tpl_tests.py`. Add test cases for a new problem in `_tests/tests.py`.
 
 ## AI Engineering Dictionary
 
