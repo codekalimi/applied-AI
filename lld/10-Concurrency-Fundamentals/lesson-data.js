@@ -1,0 +1,53 @@
+LC_DATA.push({
+n: "10",
+big: "Shared mutable state + more than one thread = protect every read-modify-write with a lock, or don't share. Then make sure locks are always taken in the same order.",
+lead: "Concurrency rounds test whether your code stays correct when threads interleave in the worst possible way. This lesson gives you the mental model (races, critical sections, deadlocks), Python's toolkit (threads, processes, asyncio, the GIL, Lock, RLock, Condition, Semaphore, Event, queue.Queue, executors), and a mapping to Java, Go and C++ for interviews in other languages.",
+why: "Databricks-style interviews are commonly reported to include multithreading questions, and every senior design discussion eventually asks 'what if two requests do this at the same time?'. Clear vocabulary and the right primitive are most of the answer.",
+an: {t: "One bathroom, a big family, and a key", s: "A big family shares one bathroom (shared state). Without a rule, two people barge in at once (race condition). The fix is a key on a hook: take it before entering, return it after (lock). If two people each hold one of two keys the other needs (bathroom key and geyser key), both wait forever (deadlock); the family rule 'always take the bathroom key first' prevents it (lock ordering)."},
+sections: [
+ {id: "model", nav: "Mental model", part: "Concepts", h: "The mental model",
+  blocks: [{table: {cols: ["Term", "Meaning", "Example"], rows: [
+   ["Race condition", "The result depends on thread timing", "Two threads read count = 5, both write 6"],
+   ["Critical section", "Code that must not run in two threads at once", "Read balance, check, write balance"],
+   ["Atomic", "Happens as one indivisible step", "A single lock-protected update"],
+   ["Deadlock", "Threads wait for each other forever", "A holds L1 wants L2; B holds L2 wants L1"],
+   ["Starvation", "A thread never gets to run", "Readers keep a read-write lock busy so a writer never gets in"],
+   ["Thread-safe", "Correct under any interleaving", "queue.Queue, a dict guarded by a lock"]]}}]},
+ {id: "race", nav: "Race and lock", part: "In code", h: "A race, and the lock that fixes it",
+  two: [[{code: "import threading, time\n\nclass UnsafeCounter:\n    def __init__(self):\n        self.value = 0\n    def increment(self):\n        current = self.value       # read\n        time.sleep(0)              # yield: lets another thread run here\n        self.value = current + 1   # write (may overwrite someone else's increment)\n\nclass SafeCounter:\n    def __init__(self):\n        self.value = 0\n        self._lock = threading.Lock()\n    def increment(self):\n        with self._lock:           # the whole read-modify-write is one critical section\n            current = self.value\n            time.sleep(0)\n            self.value = current + 1\n\ndef hammer(counter, threads=8, per_thread=200):\n    def work():\n        for _ in range(per_thread):\n            counter.increment()\n    ts = [threading.Thread(target=work) for _ in range(threads)]\n    for t in ts: t.start()\n    for t in ts: t.join()\n    return counter.value", title: "Unsafe vs safe counter",
+          check: "assert hammer(SafeCounter()) == 1600\nprint('unsafe result (usually < 1600):', hammer(UnsafeCounter()))"}],
+        [{callout: {t: "The GIL doesn't make your code thread-safe", s: "CPython's Global Interpreter Lock lets only one thread run Python bytecode at a time, but a thread can be switched out between any two bytecodes, so 'read, then write' can still interleave. Always lock read-modify-write on shared state. (Python 3.13 also offers an experimental build without the GIL, which makes this even more important.)"}},
+         {callout: {cls: "warn", t: "Say it in the interview", s: "\"This is a read-modify-write on shared state, so I'll put it in a critical section with a lock. I'll keep the section small and never call out to slow I/O while holding it.\""}}]]},
+ {id: "toolkit", nav: "Toolkit", part: "Primitives", h: "Python's concurrency toolkit",
+  blocks: [{table: {cols: ["Primitive", "Use it for", "Remember"], rows: [
+   ["threading.Lock", "Mutual exclusion around a critical section", "Use 'with lock:' so it's released on exceptions"],
+   ["threading.RLock", "A lock the same thread may take again (re-entrant)", "Handy when a locked method calls another locked method"],
+   ["threading.Condition", "Wait until a condition becomes true (queue not empty)", "Always wait in a while loop: wake-ups can be spurious"],
+   ["threading.Semaphore", "Limit how many threads do something at once", "Semaphore(3) = at most 3 inside"],
+   ["threading.Event", "One-time signal: 'ready', 'stop'", "set(), wait(), is_set()"],
+   ["queue.Queue", "Thread-safe producer/consumer handoff", "Bounded with maxsize; put/get block"],
+   ["ThreadPoolExecutor", "Many I/O-bound tasks (network, disk)", "Threads release the GIL while waiting on I/O"],
+   ["ProcessPoolExecutor", "CPU-bound work in parallel", "Separate processes, so data must be picklable"],
+   ["asyncio", "Thousands of concurrent I/O tasks in one thread", "Cooperative: never block the event loop with slow sync calls"]]}},
+   {code: "import threading, queue\nfrom concurrent.futures import ThreadPoolExecutor\n\n# Condition: wait for a value to be ready\nclass Box:\n    def __init__(self):\n        self._cv = threading.Condition()\n        self._value = None\n    def put(self, v):\n        with self._cv:\n            self._value = v\n            self._cv.notify_all()\n    def take(self, timeout=2):\n        with self._cv:\n            while self._value is None:               # loop: re-check after every wake-up\n                if not self._cv.wait(timeout):\n                    raise TimeoutError\n            v, self._value = self._value, None\n            return v\n\n# Semaphore: at most 2 workers in the section at once\nslots = threading.Semaphore(2)\ninside, peak = [0], [0]\nguard = threading.Lock()\ndef limited():\n    with slots:\n        with guard:\n            inside[0] += 1; peak[0] = max(peak[0], inside[0])\n        threading.Event().wait(0.01)\n        with guard:\n            inside[0] -= 1\n\n# Queue + pool: producer/consumer without writing a single lock\ndef square_all(nums):\n    q, out = queue.Queue(), []\n    for n in nums: q.put(n)\n    lock = threading.Lock()\n    def worker():\n        while True:\n            try:\n                n = q.get_nowait()\n            except queue.Empty:\n                return\n            with lock:\n                out.append(n * n)\n    with ThreadPoolExecutor(4) as ex:\n        for _ in range(4): ex.submit(worker)\n    return sorted(out)", title: "Condition, Semaphore, Queue and a pool",
+    check: "b = Box(); threading.Timer(0.05, lambda: b.put(42)).start(); assert b.take() == 42\nts = [threading.Thread(target=limited) for _ in range(8)]\nfor t in ts: t.start()\nfor t in ts: t.join()\nassert peak[0] <= 2\nassert square_all(range(10)) == [n * n for n in range(10)]"}]},
+ {id: "deadlock", nav: "Deadlocks", part: "Avoid", h: "Deadlocks and how to prevent them",
+  two: [[{list: ["Four conditions together cause deadlock: mutual exclusion, hold-and-wait, no preemption, circular wait. Break any one.", "Most practical fix: a global lock order. Always acquire locks in the same order (e.g. by account id).", "Use timeouts on acquire to detect and back off.", "Keep critical sections small; never call unknown code or slow I/O while holding a lock.", "Prefer higher-level tools (queues, executors) that hide locks."]}],
+        [{code: "import threading\n\nclass Account:\n    def __init__(self, acc_id, balance):\n        self.id, self.balance = acc_id, balance\n        self.lock = threading.Lock()\n\ndef transfer(a, b, amount):\n    first, second = (a, b) if a.id < b.id else (b, a)   # global order prevents deadlock\n    with first.lock:\n        with second.lock:\n            if a.balance < amount:\n                return False\n            a.balance -= amount\n            b.balance += amount\n            return True", title: "Lock ordering in a bank transfer",
+          check: "x, y = Account(1, 1000), Account(2, 1000)\ndef many(a, b):\n    for _ in range(500): transfer(a, b, 1)\nt1 = threading.Thread(target=many, args=(x, y)); t2 = threading.Thread(target=many, args=(y, x))\nt1.start(); t2.start(); t1.join(5); t2.join(5)\nassert not t1.is_alive() and not t2.is_alive(), 'deadlock'\nassert x.balance + y.balance == 2000"}]]},
+ {id: "langs", nav: "Other languages", part: "Interviewing in Java, Go or C++", h: "The same ideas in Java, Go and C++",
+  blocks: [{table: {cols: ["Concept", "Python", "Java", "Go", "C++"], rows: [
+   ["Mutex", "threading.Lock", "synchronized / ReentrantLock", "sync.Mutex", "std::mutex + std::lock_guard"],
+   ["Condition wait", "threading.Condition", "Object.wait/notify, Condition", "sync.Cond (or channels)", "std::condition_variable"],
+   ["Semaphore", "threading.Semaphore", "java.util.concurrent.Semaphore", "buffered channel / x/sync/semaphore", "std::counting_semaphore (C++20)"],
+   ["Thread-safe queue", "queue.Queue", "BlockingQueue", "channels", "mutex + condition_variable"],
+   ["Thread pool", "ThreadPoolExecutor", "ExecutorService", "goroutines + WaitGroup", "std::async / custom pool"],
+   ["Atomic counter", "lock (no portable atomics)", "AtomicInteger", "sync/atomic", "std::atomic"],
+   ["Read-write lock", "build it (Lesson 11)", "ReentrantReadWriteLock", "sync.RWMutex", "std::shared_mutex"]]}}]}
+],
+cards: [
+ {id: "c-10-1", q: "Does the GIL make Python code thread-safe?", a: "No. Threads can switch between bytecodes, so read-modify-write on shared state can interleave; you still need locks."},
+ {id: "c-10-2", q: "Why wait on a Condition inside a while loop?", a: "Wake-ups can be spurious or another thread may consume the state first; re-check the condition after every wake-up."},
+ {id: "c-10-3", q: "The most practical deadlock prevention?", a: "A global lock ordering (always acquire in the same order), plus small critical sections and acquire timeouts."},
+ {id: "c-10-4", q: "Threads, processes or asyncio for: many HTTP calls, CPU-heavy image processing, 10,000 open sockets?", a: "Threads (I/O-bound); processes (CPU-bound, bypass the GIL); asyncio (very many concurrent I/O tasks in one thread)."}]
+});

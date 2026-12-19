@@ -22,6 +22,7 @@ system-design-thinking/    Course 11 (index.html, review.html, pattern-map.html,
 problem-solving/           Course 12 (index.html, review.html, cheatsheet.html, 01…23 with lesson-data.js, _shared/ps.js + viz.js engines)
 behavioral/                Course 13 (index.html, review.html, cheatsheet.html, 01…21 with lesson-data.js, _shared/bh.js engine)
 projects/                  Course 14 (index.html, portfolio.html, 01…16 with lesson-data.js, _shared/pj.js engine)
+lld/                       Course 15 (index.html, prompt-bank.html, 01…14 with lesson-data.js, _shared/lc.js engine, _tests/ harness)
 shared/                    concept-card styles, renderer and illustrations.js (analogy pictures) used by every concepts.html
 glossary/                  AI Engineering Dictionary: every term across courses (terms-*.js data, compare.js tables)
 ```
@@ -333,6 +334,31 @@ Course index: [projects/index.html](projects/index.html) · Portfolio summary: [
 | 14 Resume Bullets and Online Presence | [Lesson](projects/14-Resume-Bullets-and-Online-Presence/index.html) |
 | 15 Talking About Projects in Interviews | [Lesson](projects/15-Talking-About-Projects-in-Interviews/index.html) |
 | 16 The Project Timeline | [Lesson](projects/16-The-Project-Timeline/index.html) |
+
+## Course 15 · Low-Level Design, Concurrency and Practical Coding
+
+Written from scratch for this site. Part A (01–04): what LLD, concurrency and practical rounds test, OOP and SOLID in Python, eight design patterns with runnable examples, and a 45-minute LLD method worked on a parking lot. Part B (05–09): a cache with pluggable LRU/LFU eviction and TTL, a rate limiter with three algorithms, a key-value store with nested transactions, an expense-sharing ledger with exact paise rounding and settle-up, and a vending machine with the State pattern. Part C (10–12): concurrency fundamentals (races, the GIL, Lock, Condition, Semaphore, Event, queues, executors, deadlocks, Java/Go/C++ equivalents), six classic problems (blocking queue, ordering, FooBar, read-write lock, dining philosophers, parallel crawler), and thread-safe designs (locked and striped caches, a token bucket, a dependency-aware task scheduler with retries). Part D (13–14): practical coding rounds (staged payments ledger, paginated API client with retries, bug hunt) and a 25-prompt bank with a two-week plan.
+
+Every exercise has hints, a reference solution and the tests it passes; multi-threaded tests run in separate processes with timeouts so deadlocks fail. To re-run everything (from `lld/`): `node _tests/extract.js . _tests/all.json && python3 _tests/run.py _tests/all.json`. Content pages only (no browser storage).
+
+Course index: [lld/index.html](lld/index.html) · Prompt bank: [lld/prompt-bank.html](lld/prompt-bank.html)
+
+| Lesson | Page |
+|---|---|
+| 01 What LLD and Practical Rounds Test | [Lesson](lld/01-What-LLD-and-Practical-Rounds-Test/index.html) |
+| 02 OOP and SOLID in Python | [Lesson](lld/02-OOP-and-SOLID-in-Python/index.html) |
+| 03 Design Patterns That Come Up | [Lesson](lld/03-Design-Patterns-That-Come-Up/index.html) |
+| 04 The LLD Method Parking Lot | [Lesson](lld/04-The-LLD-Method-Parking-Lot/index.html) |
+| 05 Cache with Pluggable Eviction | [Lesson](lld/05-Cache-with-Pluggable-Eviction/index.html) |
+| 06 Rate Limiter with Strategies | [Lesson](lld/06-Rate-Limiter-with-Strategies/index.html) |
+| 07 Key Value Store with Transactions | [Lesson](lld/07-Key-Value-Store-with-Transactions/index.html) |
+| 08 Expense Sharing App | [Lesson](lld/08-Expense-Sharing-App/index.html) |
+| 09 Vending Machine and State Machines | [Lesson](lld/09-Vending-Machine-and-State-Machines/index.html) |
+| 10 Concurrency Fundamentals | [Lesson](lld/10-Concurrency-Fundamentals/index.html) |
+| 11 Classic Concurrency Problems | [Lesson](lld/11-Classic-Concurrency-Problems/index.html) |
+| 12 Thread Safe Designs | [Lesson](lld/12-Thread-Safe-Designs/index.html) |
+| 13 Practical Coding Rounds | [Lesson](lld/13-Practical-Coding-Rounds/index.html) |
+| 14 Practice Plan and Prompt Bank | [Lesson](lld/14-Practice-Plan-and-Prompt-Bank/index.html) |
 
 ## AI Engineering Dictionary
 
