@@ -24,6 +24,7 @@ behavioral/                Course 13 (index.html, review.html, cheatsheet.html, 
 projects/                  Course 14 (index.html, portfolio.html, 01…16 with lesson-data.js, _shared/pj.js engine)
 lld/                       Course 15 (index.html, prompt-bank.html, 01…14 with lesson-data.js, _shared/lc.js engine, _tests/ harness)
 english/                   Course 16 (index.html, phrasebook.html, 01…15 with lesson-data.js, _shared/en.js engine)
+infra/                     Course 17 (index.html, question-bank.html, 01…12 with lesson-data.js, _shared/lc.js engine, _tests/ harness)
 shared/                    concept-card styles, renderer and illustrations.js (analogy pictures) used by every concepts.html
 glossary/                  AI Engineering Dictionary: every term across courses (terms-*.js data, compare.js tables)
 ```
@@ -386,6 +387,29 @@ Course index: [english/index.html](english/index.html) · Phrasebook: [english/p
 | 13 The Daily 20 Minute Routine | [Lesson](english/13-The-Daily-20-Minute-Routine/index.html) |
 | 14 Role Play Scripts | [Lesson](english/14-Role-Play-Scripts/index.html) |
 | 15 The 30 Day Plan | [Lesson](english/15-The-30-Day-Plan/index.html) |
+
+## Course 17 · Infrastructure Deep Dives
+
+Written from scratch for this site, for the infrastructure-heavy companies that probe internals. Part A (01–02): what each company's deep dives cover, a seven-step method for "how does X work inside?", and the distributed-systems core (replication, quorums, Raft, partitioning, clocks). Part B (03–07): storage engines (pages, WAL, B+trees vs LSM trees, compaction, Bloom filters), transactions and isolation (MVCC, anomalies, write skew, 2PC), columnar warehouses (compression, vectorised execution, micro-partitions and pruning, separated storage and compute, time travel), Kafka internals (segments, ISR and acks, consumer groups, exactly-once, compaction, KRaft, tiered storage), and Spark and Delta Lake (stages and shuffles, join strategies, skew and salting, AQE, the transaction log). Part C (08–09): backup and storage systems (snapshots, incremental-forever, content-defined chunking, erasure coding, immutability) and payments-grade APIs (idempotency keys, versioning, double-entry ledgers, webhooks, reconciliation). Part D (10–11): GPU and CUDA fundamentals (SMs and warps, memory hierarchy, roofline, tiling, FlashAttention) and LLM inference serving (prefill vs decode, KV cache sizing, continuous batching, PagedAttention, quantization, speculative decoding, parallelism, serving stacks). Part E (12): a 60-question bank and five-to-seven-day study plans per company.
+
+Every exercise has hints, a reference solution and the tests it passes. To re-run everything (from `infra/`): `node _tests/extract.js . _tests/all.json && python3 _tests/run.py _tests/all.json`. Hardware figures are approximate; check current documentation before quoting exact numbers. Content pages only.
+
+Course index: [infra/index.html](infra/index.html) · Question bank: [infra/question-bank.html](infra/question-bank.html)
+
+| Lesson | Page |
+|---|---|
+| 01 What Infra Interviews Probe | [Lesson](infra/01-What-Infra-Interviews-Probe/index.html) |
+| 02 Distributed Systems Core | [Lesson](infra/02-Distributed-Systems-Core/index.html) |
+| 03 Storage Engines B Trees and LSM | [Lesson](infra/03-Storage-Engines-B-Trees-and-LSM/index.html) |
+| 04 Transactions and Isolation | [Lesson](infra/04-Transactions-and-Isolation/index.html) |
+| 05 Columnar Warehouses Snowflake Style | [Lesson](infra/05-Columnar-Warehouses-Snowflake-Style/index.html) |
+| 06 Kafka Internals | [Lesson](infra/06-Kafka-Internals/index.html) |
+| 07 Spark and Lakehouse Internals | [Lesson](infra/07-Spark-and-Lakehouse-Internals/index.html) |
+| 08 Backup and Storage Systems | [Lesson](infra/08-Backup-and-Storage-Systems/index.html) |
+| 09 Payments Grade APIs | [Lesson](infra/09-Payments-Grade-APIs/index.html) |
+| 10 GPU and CUDA Fundamentals | [Lesson](infra/10-GPU-and-CUDA-Fundamentals/index.html) |
+| 11 LLM Inference Serving | [Lesson](infra/11-LLM-Inference-Serving/index.html) |
+| 12 Question Bank and Study Plan | [Lesson](infra/12-Question-Bank-and-Study-Plan/index.html) |
 
 ## AI Engineering Dictionary
 

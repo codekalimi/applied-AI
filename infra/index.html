@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Infrastructure Deep Dives</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="_shared/style.css">
+<script src="../shared/theme.js"></script>
+</head>
+<body data-mode="home">
+<header class="top"><div class="wrap"><a class="brand" href="index.html" style="text-decoration:none">Infrastructure Deep Dives</a><nav class="nav" aria-label="Pages"><a href="../index.html">All courses</a><a href="01-What-Infra-Interviews-Probe/index.html">Lesson 01</a><a href="question-bank.html">Question bank</a></nav></div></header>
+<section class="band hero homehero"><div class="wrap">
+ <p class="part" style="color:inherit;opacity:.85">Course 17 · 12 lessons</p>
+ <h1>Infrastructure Deep Dives</h1>
+ <p class="lead" style="margin-top:14px">Infrastructure-heavy companies go one level deeper than general system design: not just "use Kafka", but how Kafka keeps data safe when a broker dies. This course covers the internals those interviews probe: storage engines and transactions, columnar warehouses, Kafka, Spark and the lakehouse, backup and deduplication, payments-grade APIs, GPUs and LLM inference serving. Each lesson explains the mechanism in plain English, gives the numbers worth knowing, and includes runnable Python that was checked.</p>
+ <div class="bigbtns" style="margin-top:22px"><a href="01-What-Infra-Interviews-Probe/index.html">Start with Lesson 01 →</a><a class="ghost" href="question-bank.html">Question bank →</a></div>
+</div></section>
+<main class="band"><div class="wrap">
+ <h2>Study only what your next interview needs</h2>
+ <div class="how4">
+  <div><h3>Everyone</h3><p>Lessons 01–02: what's probed, and the distributed-systems core that every other lesson builds on.</p></div>
+  <div><h3>Snowflake · Databricks · Confluent</h3><p>Lessons 03–07: storage engines, transactions, columnar warehouses, Kafka, Spark and Delta Lake.</p></div>
+  <div><h3>Rubrik · Stripe</h3><p>Lesson 08 for backup and storage; Lesson 09 for idempotency, ledgers and webhooks.</p></div>
+  <div><h3>NVIDIA (and AI infra roles)</h3><p>Lessons 10–11: GPU fundamentals and LLM inference serving, with sizing maths.</p></div>
+ </div>
+ <div id="tiles"></div>
+</div></main>
+<footer class="band"><div class="wrap small">Course 17 of the study site, written from scratch. Reference code is Python 3 and was run against the checks shown. Hardware numbers are approximate and product details change between versions; check current documentation before quoting exact figures.</div></footer>
+<script src="_shared/lessons.js"></script>
+<script src="_shared/lc.js"></script>
+</body>
+</html>
