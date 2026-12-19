@@ -23,6 +23,7 @@ problem-solving/           Course 12 (index.html, review.html, cheatsheet.html, 
 behavioral/                Course 13 (index.html, review.html, cheatsheet.html, 01…21 with lesson-data.js, _shared/bh.js engine)
 projects/                  Course 14 (index.html, portfolio.html, 01…16 with lesson-data.js, _shared/pj.js engine)
 lld/                       Course 15 (index.html, prompt-bank.html, 01…14 with lesson-data.js, _shared/lc.js engine, _tests/ harness)
+english/                   Course 16 (index.html, phrasebook.html, 01…15 with lesson-data.js, _shared/en.js engine)
 shared/                    concept-card styles, renderer and illustrations.js (analogy pictures) used by every concepts.html
 glossary/                  AI Engineering Dictionary: every term across courses (terms-*.js data, compare.js tables)
 ```
@@ -359,6 +360,32 @@ Course index: [lld/index.html](lld/index.html) · Prompt bank: [lld/prompt-bank.
 | 12 Thread Safe Designs | [Lesson](lld/12-Thread-Safe-Designs/index.html) |
 | 13 Practical Coding Rounds | [Lesson](lld/13-Practical-Coding-Rounds/index.html) |
 | 14 Practice Plan and Prompt Bank | [Lesson](lld/14-Practice-Plan-and-Prompt-Bank/index.html) |
+
+## Course 16 · Interview English
+
+Written from scratch for this site: spoken English for interviews, built on ready-made phrases ("chunks") instead of grammar rules. Part A (01–04): what interviewers actually judge, phrases that buy thinking time and replace fillers, common Indian-English phrasings to adjust for global interviewers (with natural alternatives and why), and pace, pausing, word stress and numbers. Part B (05–12): phrase banks, before/after fixes and sample dialogues for the opening and introduction, clarifying questions, thinking aloud while coding, explaining design trade-offs, behavioural storytelling, pushback and not knowing, your questions and closing, and recruiter calls, salary conversations and four message templates. Part C (13–15): a daily 20-minute routine (shadowing, reading aloud, phrase practice, Claude voice mode), five full role-play scripts, and a 30-day plan with a weekly self-check.
+
+Every lesson ends with a speaking drill and a ready-to-paste practice prompt for Claude's voice mode. Content pages only (no browser storage).
+
+Course index: [english/index.html](english/index.html) · Phrasebook: [english/phrasebook.html](english/phrasebook.html)
+
+| Lesson | Page |
+|---|---|
+| 01 How Interview English Is Judged | [Lesson](english/01-How-Interview-English-Is-Judged/index.html) |
+| 02 The Thinking Time Toolkit | [Lesson](english/02-The-Thinking-Time-Toolkit/index.html) |
+| 03 Indian English Habits to Adjust | [Lesson](english/03-Indian-English-Habits-to-Adjust/index.html) |
+| 04 Pronunciation and Pace for Clarity | [Lesson](english/04-Pronunciation-and-Pace-for-Clarity/index.html) |
+| 05 Opening Small Talk and Introduction | [Lesson](english/05-Opening-Small-Talk-and-Introduction/index.html) |
+| 06 Clarifying Questions | [Lesson](english/06-Clarifying-Questions/index.html) |
+| 07 Thinking Aloud While Coding | [Lesson](english/07-Thinking-Aloud-While-Coding/index.html) |
+| 08 Explaining Trade offs in Design | [Lesson](english/08-Explaining-Trade-offs-in-Design/index.html) |
+| 09 Behavioural Storytelling Language | [Lesson](english/09-Behavioural-Storytelling-Language/index.html) |
+| 10 Under Pressure | [Lesson](english/10-Under-Pressure/index.html) |
+| 11 Your Questions and Closing | [Lesson](english/11-Your-Questions-and-Closing/index.html) |
+| 12 Recruiter Calls Salary and Writing | [Lesson](english/12-Recruiter-Calls-Salary-and-Writing/index.html) |
+| 13 The Daily 20 Minute Routine | [Lesson](english/13-The-Daily-20-Minute-Routine/index.html) |
+| 14 Role Play Scripts | [Lesson](english/14-Role-Play-Scripts/index.html) |
+| 15 The 30 Day Plan | [Lesson](english/15-The-30-Day-Plan/index.html) |
 
 ## AI Engineering Dictionary
 
